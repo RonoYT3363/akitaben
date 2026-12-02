@@ -1,4 +1,4 @@
-import { createBall, stepBall } from "./physics.js";
+import { createBall, stepBall, setPhysicsConfig, resolveBallCollisions } from "./physics.js";
 import { drawOutcome } from "./lottery.js";
 import { showEffect } from "./effects/effects.js";
 
@@ -19,29 +19,48 @@ const jackpotCountElement = document.querySelector("#jackpot-count");
 const jackpotRateElement = document.querySelector("#jackpot-rate");
 const holdCountElement = document.querySelector("#hold-count");
 const holdLamps = [...document.querySelectorAll("#hold-lamps i")];
+const spentElement=document.querySelector("#spent-count");
+const paidElement=document.querySelector("#paid-count");
+const netElement=document.querySelector("#net-count");
+const payoutRateElement=document.querySelector("#payout-rate");
+const roundElement=document.querySelector("#round-progress");
 
-const pegs = [];
-// 実機風の密な千鳥配置。液晶まわりとヘソの入口だけを避ける。
+const STORAGE_KEY = "akitaPachinkoBoardV1";
+const BOARD_WIDTH = 600;
+const SCALE_X = BOARD_WIDTH / 420;
+const defaultPegs = [];
+// 初期盤面。エディターで保存した配置があればそちらを優先します。
 for (let row = 0; row < 17; row++) {
   const y = 88 + row * 27;
   for (let column = 0; column < 15; column++) {
-    const x = 34 + column * 25 + (row % 2 ? 12 : 0);
-    if (x > 395 || y > 535) continue;
-    // 大型液晶の領域は避け、左右の脇と下側に釘を密集させる。
-    if (x > 72 && x < 348 && y > 145 && y < 382) continue;
-    // ヘソ直前には玉が通れる細い入賞ルートを残す。
-    if (y > 505 && x > 157 && x < 263) continue;
-    const jitterX = (Math.random() - 0.5) * 3;
-    const jitterY = (Math.random() - 0.5) * 3;
-    pegs.push({ x: x + jitterX, y: y + jitterY, radius: 3.2 });
+    const x = (34 + column * 25 + (row % 2 ? 12 : 0)) * SCALE_X;
+    if (x > BOARD_WIDTH - 25 || y > 535) continue;
+    if (x > 72 * SCALE_X && x < 348 * SCALE_X && y > 145 && y < 382) continue;
+    if (y > 505 && x > 157 * SCALE_X && x < 263 * SCALE_X) continue;
+    defaultPegs.push({ x: x + (Math.random() - 0.5) * 3 * SCALE_X, y: y + (Math.random() - 0.5) * 3, radius: 3.2 });
   }
 }
-// 左下から中央ヘソへ向かう導線の両脇にガイド釘を追加。
 for (let i = 0; i < 6; i++) {
-  pegs.push({ x: 82 + i * 13, y: 465 + i * 10, radius: 3.5 });
-  pegs.push({ x: 270 - i * 9, y: 465 + i * 10, radius: 3.5 });
+  defaultPegs.push({ x: (82 + i * 13) * SCALE_X, y: 465 + i * 10, radius: 3.5 });
+  defaultPegs.push({ x: (270 - i * 9) * SCALE_X, y: 465 + i * 10, radius: 3.5 });
 }
-
+let boardConfig = null;
+try {
+  boardConfig = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (boardConfig && boardConfig.version < 2) {
+    boardConfig.pegs?.forEach(peg => peg.x *= SCALE_X);
+    if (boardConfig.launcher) boardConfig.launcher.x *= SCALE_X;
+    boardConfig.version = 2;
+  }
+} catch {
+  boardConfig = null;
+}
+const pegs = Array.isArray(boardConfig?.pegs) ? boardConfig.pegs : defaultPegs;
+const physicsConfig = boardConfig?.physics || {};
+const launcher = { x: 48 * SCALE_X, y: 72, vx: 265, vy: -125, intervalMs: 340, ...(boardConfig?.launcher || {}) };
+const hesoHitbox = boardConfig?.hitbox || { x: 228.6, y: 542, width: 142.9, height: 20 };
+const attackerBox=boardConfig?.attacker||{x:230,y:478,width:140,height:30};
+setPhysicsConfig(physicsConfig);
 let balls = [];
 let firing = false;
 let previousTime = 0;
@@ -53,6 +72,17 @@ let jackpotCount = 0;
 let holds = 0;
 let spinning = false;
 let lastLaunchAt = 0;
+let totalSpent=0,totalPaid=0;
+let outcomeQueue=[];
+let rainbowActive=false;
+let jackpotActive=false;
+let attackerOpen=false;
+let attackerHits=0;
+let jackpotRoundTarget=0;
+let completedRounds=0;
+let attackerReopenAt=0;
+
+function updatePayoutStats(){const net=totalPaid-totalSpent;spentElement.textContent=totalSpent.toLocaleString();paidElement.textContent=totalPaid.toLocaleString();netElement.textContent=(net>0?"+":"")+net.toLocaleString();payoutRateElement.textContent=totalSpent?`${(totalPaid/totalSpent*100).toFixed(2)}%`:"—";roundElement.textContent=jackpotActive?`${completedRounds}/${jackpotRoundTarget}R（${attackerHits}/10）`:"—";}
 
 function updateStats() {
   spinCountElement.textContent = spinCount.toLocaleString();
@@ -61,6 +91,7 @@ function updateStats() {
   jackpotRateElement.textContent = spinCount
     ? `${(jackpotCount / spinCount * 100).toFixed(2)}%`
     : "0.00%";
+  updatePayoutStats();
 }
 
 function updateHolds() {
@@ -70,9 +101,10 @@ function updateHolds() {
 
 function launchBall() {
   // 左側から右方向へ打ち出し、重力と釘で盤面中央下部へ流す。
-  const vx = 265 + (Math.random() - 0.5) * 24;
-  const vy = -125 + (Math.random() - 0.5) * 16;
-  balls.push(createBall(48 + (Math.random() - 0.5) * 4, 72, vx, vy));
+  const vx = (launcher.vx ?? 265) + (Math.random() - 0.5) * 24;
+  const vy = (launcher.vy ?? -125) + (Math.random() - 0.5) * 16;
+  balls.push(createBall((launcher.x ?? 48) + (Math.random() - 0.5) * 4, launcher.y ?? 72, vx, vy));
+  totalSpent+=1;updatePayoutStats();
 }
 
 function addHold() {
@@ -81,10 +113,15 @@ function addHold() {
     return;
   }
   holds += 1;
+  outcomeQueue.push(drawOutcome());
   updateHolds();
-  statusElement.textContent = "ヘソ入賞！ 抽選を保留しました";
+  statusElement.textContent = "ヘソ入賞！ 抽選結果を保留しました";
   processQueue();
 }
+
+function getRoundCount(symbol){if(["2","4","6","8"].includes(symbol))return 5;if(["1","5","9"].includes(symbol))return 10;if(["3","7"].includes(symbol))return 20;return [30,40,50][Math.floor(Math.random()*3)];}
+function startJackpot(outcome){const symbol=outcome.symbols[0];jackpotRoundTarget=getRoundCount(symbol);completedRounds=0;attackerHits=0;attackerOpen=true;jackpotActive=true;attackerReopenAt=0;statusElement.textContent=`${symbol}図柄大当たり！ ${jackpotRoundTarget}R・10C15`;updatePayoutStats();ensureAnimation();}
+function registerAttackerHit(){if(!jackpotActive||!attackerOpen)return;attackerHits+=1;totalPaid+=15;if(attackerHits>=10){completedRounds+=1;attackerHits=0;attackerOpen=false;if(completedRounds>=jackpotRoundTarget){jackpotActive=false;attackerReopenAt=0;statusElement.textContent=`大当たり終了！ ${jackpotRoundTarget*150}玉払い出し`;processQueue();}else{attackerReopenAt=performance.now()+450;statusElement.textContent=`${completedRounds}R終了。次のラウンドへ`;}}updatePayoutStats();}
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -153,7 +190,11 @@ async function playOutcome(outcome, queuedHolds = 0) {
   resultElement.textContent = outcome.type === "jackpot" ? "大当たり！" : "はずれ";
   resultElement.classList.toggle("result-label--jackpot", outcome.type === "jackpot");
   if (outcome.type === "jackpot") {
-    statusElement.textContent = "大当たり！ おめでとう！";
+    statusElement.textContent = "大当たり！ 虹色演出中…";
+    rainbowActive=true;
+    await sleep(3000);
+    rainbowActive=false;
+    startJackpot(outcome);
   } else {
     statusElement.textContent = "変動終了。次の入賞を待っています";
   }
@@ -162,23 +203,26 @@ async function playOutcome(outcome, queuedHolds = 0) {
   if (outcome.reach) reachCount += 1;
   if (outcome.type === "jackpot") jackpotCount += 1;
   updateStats();
-  // 全リール停止後、停止図柄を約1秒見せてから次の変動へ。
-  await sleep(1000);
+  // 通常時は停止図柄を約1秒表示。大当たり時は3秒の虹演出後にアタッカーへ移行。
+  if(outcome.type!=="jackpot") await sleep(1000);
   spinning = false;
   processQueue();
 }
 
 async function processQueue() {
-  if (spinning || holds <= 0) return;
+  if (spinning || jackpotActive || holds <= 0) return;
   holds -= 1;
   updateHolds();
-  await playOutcome(drawOutcome(), holds);
+  const outcome=outcomeQueue.shift() || drawOutcome();
+  await playOutcome(outcome, holds);
 }
 
 function drawMachine() {
   if (!context || !canvas) return;
   const ctx = context;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.scale(SCALE_X, 1);
 
   // 外枠・盤面ガラス
   const bg = ctx.createLinearGradient(0, 0, 420, 640);
@@ -221,16 +265,9 @@ function drawMachine() {
   ctx.fillStyle = "#f5d98f";
   ctx.font = "bold 18px sans-serif";
   ctx.fillText("AKITA CHANCE", 210, 145);
+  if(rainbowActive){const hue=(performance.now()/9)%360;const rainbow=ctx.createLinearGradient(85,158,335,366);for(let i=0;i<=6;i++)rainbow.addColorStop(i/6,`hsl(${(hue+i*55)%360} 100% 58%)`);ctx.save();ctx.beginPath();ctx.rect(85,158,250,208);ctx.clip();ctx.globalAlpha=.72;ctx.fillStyle=rainbow;ctx.shadowColor="#fff";ctx.shadowBlur=28;ctx.fillRect(85,158,250,208);ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.font="bold 28px sans-serif";ctx.shadowBlur=14;ctx.fillText("大当たり！",210,275);ctx.restore();}
 
-  // 釘・風車
-  for (const peg of pegs) {
-    ctx.fillStyle = "#536b87";
-    ctx.beginPath(); ctx.arc(peg.x + 1, peg.y + 2, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e8edf5";
-    ctx.beginPath(); ctx.arc(peg.x, peg.y, peg.radius, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(peg.x - 1, peg.y - 1, 1.5, 0, Math.PI * 2); ctx.fill();
-  }
+  // 釘は600px座標のまま、静的な筐体アートとは別スケールで描画する。
   // 左右の風車風パーツ
   for (const x of [54, 366]) {
     ctx.save(); ctx.translate(x, 390); ctx.rotate(Math.PI / 4);
@@ -257,6 +294,17 @@ function drawMachine() {
   ctx.fillStyle = "#a7b8d0";
   ctx.fillText("OUT", 210, 598);
 
+  ctx.restore();
+  ctx.save();ctx.fillStyle=attackerOpen?"rgba(255,75,75,.75)":"rgba(110,125,145,.55)";ctx.fillRect(attackerBox.x,attackerBox.y,attackerBox.width,attackerBox.height);ctx.strokeStyle=attackerOpen?"#fff1a8":"#aab6c8";ctx.lineWidth=2;ctx.strokeRect(attackerBox.x,attackerBox.y,attackerBox.width,attackerBox.height);ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(attackerOpen?`アタッカー OPEN ${attackerHits}/10`:"アタッカー",attackerBox.x+attackerBox.width/2,attackerBox.y+attackerBox.height/2+4);ctx.restore();
+  // 釘と玉は盤面の600×640座標で描画する。
+  for (const peg of pegs) {
+    ctx.fillStyle = "#536b87";
+    ctx.beginPath(); ctx.arc(peg.x + 1, peg.y + 2, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8edf5";
+    ctx.beginPath(); ctx.arc(peg.x, peg.y, peg.radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(peg.x - 1, peg.y - 1, 1.5, 0, Math.PI * 2); ctx.fill();
+  }
   // 玉の描画
   for (const ball of balls) {
     const shine = ctx.createRadialGradient(ball.x - 2, ball.y - 2, 1, ball.x, ball.y, ball.radius + 1);
@@ -273,26 +321,30 @@ function animate(time) {
   previousTime = time;
   launchAccumulator += delta;
 
-  if (firing && launchAccumulator >= 0.34) {
-    launchAccumulator = 0;
+  const launchInterval = Math.max(50, Number(launcher.intervalMs) || 340) / 1000;
+  if (firing && launchAccumulator >= launchInterval) {
+    launchAccumulator %= launchInterval;
     launchBall();
   }
 
+  // まず全玉を個別に進め、その後に玉同士の衝突をまとめて解決する。
+  balls = balls.filter(ball => stepBall(ball, { width: BOARD_WIDTH, height: 610 }, pegs, delta));
+  resolveBallCollisions(balls);
+  if(attackerReopenAt && time>=attackerReopenAt){attackerReopenAt=0;attackerOpen=true;statusElement.textContent=`${completedRounds+1}R開始`;updatePayoutStats();}
   balls = balls.filter(ball => {
-    const alive = stepBall(ball, { width: canvas.width, height: 610 }, pegs, delta);
-    if (!alive) return false;
+    if(attackerOpen&&ball.x>=attackerBox.x&&ball.x<=attackerBox.x+attackerBox.width&&ball.y>=attackerBox.y&&ball.y<=attackerBox.y+attackerBox.height){registerAttackerHit();return false;}
     // ヘソの入賞エリアに到達した玉は入賞扱い。
-    if (ball.y >= 542 && ball.x >= 160 && ball.x <= 260) {
+    if (ball.x >= hesoHitbox.x && ball.x <= hesoHitbox.x + hesoHitbox.width && ball.y >= hesoHitbox.y && ball.y <= hesoHitbox.y + hesoHitbox.height) {
       addHold();
       return false;
     }
     // 盤面下部・左右のアウトへ抜けた玉は回収。
-    if (ball.y > 610 || ball.x < 24 || ball.x > 396) return false;
+    if (ball.y > 610 || ball.x < 24 * SCALE_X || ball.x > 396 * SCALE_X) return false;
     return true;
   });
 
   drawMachine();
-  if (firing || balls.length || spinning || holds > 0) {
+  if (firing || balls.length || spinning || holds > 0 || jackpotActive || attackerReopenAt || rainbowActive) {
     animationId = requestAnimationFrame(animate);
   } else {
     animationId = 0;
