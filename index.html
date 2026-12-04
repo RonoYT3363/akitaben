@@ -105,8 +105,6 @@
         <button onclick="showPage('searchPage')">検索</button> 
         <button onclick="showPage('akitamonPage')">Akitamon</button>
         
-        <button onclick="showPage('minigamePage')">ミニゲーム</button>
-        <button onclick="showPage('gachaPage')">装備品ガチャ</button>
         <button id="equipmentAdminMenuBtn" onclick="showPage('equipmentAdminPage')" style="display:none;">装備品管理</button>
         <button id="accountMenuBtn" onclick="openAccountEntry()">アカウント</button>
         <button onclick="openDmPage()">DM</button>
@@ -164,88 +162,6 @@
                     位置を偽装（適用）
                 </button>
             </div>
-        </div>
-
-        <!-- ミニゲームページ -->
-        <div id="minigamePage" class="page" style="display:none;">
-            <h2>ミニゲーム</h2>
-            <div class="minigameTabs" role="tablist" aria-label="ミニゲーム一覧">
-                <button type="button" class="minigameTab is-active" id="minigameTabKanto" role="tab" aria-selected="true" aria-controls="minigamePanelKanto" onclick="switchMinigameTab('kanto')">竿灯お囃子太鼓</button>
-                <button type="button" class="minigameTab" id="minigameTabQuizEasy" role="tab" aria-selected="false" aria-controls="minigamePanelQuizEasy" onclick="switchMinigameTab('quizEasy')">秋田クイズ Easy</button>
-                <button type="button" class="minigameTab" id="minigameTabQuizHard" role="tab" aria-selected="false" aria-controls="minigamePanelQuizHard" onclick="switchMinigameTab('quizHard')">秋田クイズ Hard</button>
-            </div>
-            <section class="minigamePanel" id="minigamePanelKanto" role="tabpanel" aria-labelledby="minigameTabKanto">
-            <h3>竿灯お囃子太鼓</h3>
-            <p style="color: #65676b; margin-bottom: 20px;">流れてくる提灯が赤い判定ラインに重なった瞬間に「ドンッ！」と叩いてTokenを稼ごう！（10点先取でクリア！）</p>
-            
-            <div style="background: #fdf6e2; border: 2px solid #d97706; padding: 20px; border-radius: 12px; text-align: center;">
-                <div style="font-size: 18px; font-weight: bold; color: #b45309; margin-bottom: 10px;">
-                    スコア: <span id="gameScore">0</span> Token
-                </div>
-
-                <!-- ゲームトラック -->
-                <div id="gameTrack" style="position: relative; width: 100%; height: 120px; background: #fff; border: 2px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin-bottom: 20px;">
-                    <div style="position: absolute; left: 20%; top: 0; bottom: 0; width: 4px; background: #ef4444; z-index: 2;"></div>
-                    <div style="position: absolute; left: 19%; top: 40%; font-size: 12px; color: #ef4444; font-weight: bold; z-index: 3;">判定ライン</div>
-                </div>
-
-                <div id="gameFeedback" style="font-size: 16px; font-weight: bold; color: #64748b; height: 30px; margin-bottom: 15px;">
-                    「ゲームをはじめる」を押してね！
-                </div>
-
-                <div style="display: flex; gap: 15px; justify-content: center;">
-                    <button id="gameStartBtn" onclick="startKantoGame()" style="background-color: #d97706; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;">
-                        ゲームをはじめる
-                    </button>
-                    <button onclick="hitTaiko()" style="background-color: #dc2626; color: white; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; font-size: 18px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                        ドンッ！（叩く）
-                    </button>
-                </div>
-            </div>
-            </section>
-            <section class="minigamePanel quizGamePanel" id="minigamePanelQuizEasy" role="tabpanel" aria-labelledby="minigameTabQuizEasy" hidden>
-                <div class="quizGameHeader"><div><p class="quizGameEyebrow">AKITA QUIZ</p><h3>秋田クイズ Easy</h3></div><span class="quizRewardTag">正解 +5 ATK</span></div>
-                <p class="quizGameIntro">秋田にまつわる問題に挑戦しよう。連続正解でボーナスも獲得！</p>
-                <div id="quizGameEasy" class="quizGameStage"><p class="quizLoading">問題を読み込んでいます…</p></div>
-            </section>
-            <section class="minigamePanel quizGamePanel" id="minigamePanelQuizHard" role="tabpanel" aria-labelledby="minigameTabQuizHard" hidden>
-                <div class="quizGameHeader"><div><p class="quizGameEyebrow">AKITA QUIZ</p><h3>秋田クイズ Hard</h3></div><span class="quizRewardTag">正解 +8 ATK</span></div>
-                <p class="quizGameIntro">難問に挑戦。連続正解を伸ばして、さらに大きなボーナスを狙おう。</p>
-                <div id="quizGameHard" class="quizGameStage"><p class="quizLoading">問題を読み込んでいます…</p></div>
-            </section>
-        </div>
-
-
-        <div id="gachaPage" class="page" style="display:none;">
-            <h2>装備品ガチャ</h2>
-            <p class="gachaIntro">Akita Tokenを使って、秋田モチーフの装備品を集めよう。</p>
-            <section class="gachaMachine">
-                <div class="gachaMachineEyebrow">AKITA TOKEN COLLECTION</div>
-                <div class="gachaMachineTitle">装備品ガチャ</div>
-                <p>1回につき <strong>1 Akita Token</strong></p>
-                <div id="gachaRatesDisplay" class="gachaRates" aria-label="現在の提供割合">
-                    <span>提供割合を読み込んでいます…</span>
-                </div>
-                <div class="gachaCatalogHeading">今回のラインナップ</div>
-                <div id="gachaCatalogList" class="gachaCatalogList">
-                    <p class="gachaEmpty">装備品を読み込んでいます…</p>
-                </div>
-                <button type="button" id="gachaPullButton" onclick="pullGacha()" disabled>1回まわす</button>
-                <p id="gachaStatus" class="gachaStatus" aria-live="polite">ログインしてガチャを利用できます。</p>
-            </section>
-            <section class="gachaResult" aria-live="polite">
-                <div class="gachaSectionLabel">LATEST RESULT</div>
-                <div id="gachaLastResult" class="gachaLastResult">まだアイテムを獲得していません。</div>
-            </section>
-            <section class="gachaCollection">
-                <div class="gachaCollectionHeader">
-                    <h3>コレクション</h3>
-                    <span id="gachaCollectionCount">0種類</span>
-                </div>
-                <div id="gachaInventoryList" class="gachaInventoryList">
-                    <p class="gachaEmpty">獲得した装備品がここに表示されます。</p>
-                </div>
-            </section>
         </div>
 
         <div id="equipmentAdminPage" class="page" style="display:none;">
