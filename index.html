@@ -22,7 +22,6 @@
     </script>
 
     
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin=""/>
 </head>
 <body>
 
@@ -103,7 +102,6 @@
     <div id="leftMenu">
         <button onclick="showPage('homePage')">ホーム</button>
         <button onclick="showPage('searchPage')">検索</button> 
-        <button onclick="showPage('akitamonPage')">Akitamon</button>
         
         <button id="equipmentAdminMenuBtn" onclick="showPage('equipmentAdminPage')" style="display:none;">装備品管理</button>
         <button id="accountMenuBtn" onclick="openAccountEntry()">アカウント</button>
@@ -145,23 +143,6 @@
                 <button onclick="searchPosts()" class="searchButton">検索</button>
             </div>
             <div id="searchResults" style="margin-top: 20px; display: flex; flex-direction: column; gap: 16px;"></div>
-        </div>
-
-        <div id="akitamonPage" class="page" style="display:none;">
-            <h2>Akitamon</h2>
-            <div id="map"></div>
-
-            <div id="ownerPanel" style="display: none;">
-                <h3 style="margin-top:0;">🛠️ オーナー専用：位置情報シミュレーター</h3>
-                <p style="font-size: 13px; margin-bottom: 10px;">地図上をクリックするか、以下の座標を入力して「位置を偽装（適用）」を押してください。</p>
-                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                    <input type="number" id="spoofLat" step="any" placeholder="緯度 (例: 35.6812)">
-                    <input type="number" id="spoofLng" step="any" placeholder="経度 (例: 139.7671)">
-                </div>
-                <button onclick="applySpoofedLocation()" style="background-color: #ffc107; color: #212529; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer;">
-                    位置を偽装（適用）
-                </button>
-            </div>
         </div>
 
         <div id="equipmentAdminPage" class="page" style="display:none;">
@@ -337,7 +318,6 @@ window.fs = {
 
 </script>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 
 <script src="dictionary.js"></script>
 <script src="script.js?v=quiz-click-v7"></script>
