@@ -514,21 +514,6 @@ function renderProfile() {
 // =====================
 // ページ切替
 // =====================
-function switchMinigameTab(gameId) {
-    const suffix = ({kanto:"Kanto",quizEasy:"QuizEasy",quizHard:"QuizHard"})[gameId] || "Kanto";
-    const activeTabId = "minigameTab" + suffix;
-    const activePanelId = "minigamePanel" + suffix;
-    document.querySelectorAll(".minigameTab[role='tab']").forEach(tab => {
-        const active = tab.id === activeTabId;
-        tab.classList.toggle("is-active", active);
-        tab.setAttribute("aria-selected", active ? "true" : "false");
-        tab.tabIndex = active ? 0 : -1;
-    });
-    document.querySelectorAll(".minigamePanel").forEach(panel => { panel.hidden = panel.id !== activePanelId; });
-    if (gameId === "quizEasy") loadQuizGame("easy");
-    if (gameId === "quizHard") loadQuizGame("hard");
-}
-
 function showPage(id) {
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
