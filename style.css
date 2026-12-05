@@ -2124,3 +2124,40 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 #homePage #clearPostPhotos.photoClearButton:active {
     transform: scale(.985) !important;
 }
+
+
+/* 投稿画面：写真操作と投稿ボタンを同じ操作列にまとめる */
+#homePage .postPhotoTools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+#homePage .postPhotoTools .photoSelectButton,
+#homePage .postPhotoTools .photoClearButton,
+#homePage .postPhotoTools .postButton {
+    min-height: 40px;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+#homePage .postPhotoTools .postComposerActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+}
+#homePage .postPhotoTools .photoLimitNote {
+    font-size: 11px;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    #homePage .postPhotoTools {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    #homePage .postPhotoTools .postComposerActions {
+        margin-left: auto;
+    }
+}
