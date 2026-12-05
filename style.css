@@ -2186,3 +2186,24 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 #homePage .postPhotoTools #clearPostPhotos.photoClearButton[hidden] {
     display: none !important;
 }
+
+/* 選択写真の削除：右上に小さな黒い×だけを表示 */
+#homePage .photoPreviewItem > button.photoPreviewRemove {
+    top: 4px !important;
+    right: 4px !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #000000 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 18px !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff !important;
+}
