@@ -2096,12 +2096,12 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 }
 
 
-/* 投稿写真：ゴールドフレーム＋黒い余白（表示優先） */
+/* 投稿写真：ゴールドフレーム＋余白は周囲の背景になじませる */
 .postPhotoGrid > .postPhotoThumb {
     border: 2px solid #c5a04b !important;
-    background-color: #000000 !important;
-    box-shadow: 0 0 0 1px #8f6d2d !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
 }
 .postPhotoGrid > .postPhotoThumb > img {
-    background-color: #000000 !important;
+    background-color: transparent !important;
 }
