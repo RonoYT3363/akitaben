@@ -656,6 +656,8 @@ let dmUnsubscribe = null;
 let dmSelectedUserId = "";
 let dmCachedUsers = [];
 let dmMessages = [];
+let selectedDmFile = null;
+let selectedDmPreviewUrl = "";
 
 function openDmPage() {
     showPage("dmPage");
@@ -759,9 +761,25 @@ function renderDmConversation() {
         const sender=document.createElement("div");
         sender.className="dmSender";
         sender.textContent=message.fromNickname||"名無し";
-        const body=document.createElement("div");
-        body.className="dmBody";
-        body.textContent=message.text||"";
+        if(message.image&&message.image.url) {
+            const imageButton=document.createElement("button");
+            imageButton.type="button";
+            imageButton.className="dmPhotoMessage";
+            imageButton.dataset.photoUrl=message.image.url;
+            imageButton.setAttribute("aria-label","写真を拡大表示");
+            const image=document.createElement("img");
+            image.src=message.image.url;
+            image.alt="DMで送信された写真";
+            image.loading="lazy";
+            imageButton.appendChild(image);
+            bubble.appendChild(imageButton);
+        }
+        if(message.text) {
+            const body=document.createElement("div");
+            body.className="dmBody";
+            body.textContent=message.text;
+            bubble.appendChild(body);
+        }
         const time=document.createElement("div");
         time.className="dmTime";
         if(message.createdAt&&typeof message.createdAt.toDate==="function") {
@@ -773,6 +791,60 @@ function renderDmConversation() {
     area.scrollTop=area.scrollHeight;
 }
 
+function updateDmPhotoPreview() {
+    const preview=document.getElementById("dmPhotoPreview");
+    if(!preview) return;
+    preview.replaceChildren();
+    if(!selectedDmFile||!selectedDmPreviewUrl) return;
+    const item=document.createElement("div");
+    item.className="photoPreviewItem dmPhotoPreviewItem";
+    const image=document.createElement("img");
+    image.src=selectedDmPreviewUrl;
+    image.alt="送信する写真のプレビュー";
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="photoPreviewRemove";
+    remove.textContent="×";
+    remove.setAttribute("aria-label","この写真を外す");
+    remove.addEventListener("click",clearDmPhoto);
+    item.append(image,remove);
+    preview.appendChild(item);
+}
+
+function clearDmPhoto() {
+    if(selectedDmPreviewUrl) URL.revokeObjectURL(selectedDmPreviewUrl);
+    selectedDmFile=null;
+    selectedDmPreviewUrl="";
+    const input=document.getElementById("dmPhotoInput");
+    if(input) input.value="";
+    updateDmPhotoPreview();
+}
+
+function setupDmPhotoPicker() {
+    const input=document.getElementById("dmPhotoInput");
+    if(!input||input.dataset.ready) return;
+    input.dataset.ready="1";
+    input.addEventListener("change",()=>{
+        const file=input.files&&input.files[0];
+        if(!file) return;
+        if(!PHOTO_TYPES.includes(file.type)) {
+            alert("JPEG・PNG・WebP形式の写真を選んでください。");
+            input.value="";
+            return;
+        }
+        if(file.size>PHOTO_MAX_BYTES) {
+            alert("写真は1枚5MB以内にしてください。");
+            input.value="";
+            return;
+        }
+        if(selectedDmPreviewUrl) URL.revokeObjectURL(selectedDmPreviewUrl);
+        selectedDmFile=file;
+        selectedDmPreviewUrl=URL.createObjectURL(file);
+        input.value="";
+        updateDmPhotoPreview();
+    });
+}
+
 async function sendDirectMessage() {
     if(!currentUser||!currentUser.docId) {alert("DMを送るにはログインしてください。");return;}
     const select=document.getElementById("dmRecipient");
@@ -780,14 +852,17 @@ async function sendDirectMessage() {
     if(!select||!input) return;
     const recipientId=select.value;
     const text=input.value.trim();
+    const photoFile=selectedDmFile;
     if(!recipientId) {alert("送信先を選択してください。");return;}
-    if(!text) {alert("メッセージを入力してください。");return;}
+    if(!text&&!photoFile) {alert("メッセージまたは写真を入力してください。");return;}
     if(text.length>2000) {alert("メッセージは2,000文字以内にしてください。");return;}
     const recipient=dmCachedUsers.find(user=>user.id===recipientId);
     if(!recipient) {alert("送信先を再読み込みしてください。");return;}
     const button=document.getElementById("dmSendBtn");
     if(button) button.disabled=true;
     try {
+        let uploadedImage=null;
+        if(photoFile) uploadedImage=await uploadPhotoToCloudinary(photoFile);
         await fs.addDoc(fs.collection(db,"dmMessages"),{
             fromId:currentUser.docId,
             fromAccountId:currentUser.accountId||"",
@@ -796,12 +871,14 @@ async function sendDirectMessage() {
             toAccountId:recipient.accountId,
             toNickname:recipient.nickname,
             text,
+            ...(uploadedImage?{image:uploadedImage}:{}),
             createdAt:fs.serverTimestamp()
         });
         input.value="";
+        clearDmPhoto();
     } catch(error) {
         console.error("DM送信エラー:",error);
-        alert("送信できませんでした。Firestoreの設定を確認してください。");
+        alert("送信できませんでした。通信状況やCloudinary・Firestoreの設定を確認してください。");
     } finally {
         if(button) button.disabled=false;
     }
@@ -810,6 +887,7 @@ async function sendDirectMessage() {
 document.addEventListener("DOMContentLoaded",()=>{
     const select=document.getElementById("dmRecipient");
     const input=document.getElementById("dmMessageInput");
+    setupDmPhotoPicker();
     if(select) select.addEventListener("change",()=>{dmSelectedUserId=select.value;renderDmConversation();});
     if(input) input.addEventListener("keydown",event=>{
         if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendDirectMessage();}
