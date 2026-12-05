@@ -123,13 +123,13 @@
             <div class="postPhotoTools">
                 <label class="photoSelectButton" for="postPhotoInput">写真を追加</label>
                 <input id="postPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-                <span class="photoLimitNote">最大4枚・1枚5MBまで</span>
                 <button type="button" id="clearPostPhotos" class="photoClearButton" hidden>写真をクリア</button>
+                <span class="photoLimitNote">最大4枚・1枚5MBまで</span>
+                <div class="postComposerActions">
+                    <button class="postButton" onclick="addPost()">投稿</button>
+                </div>
             </div>
             <div id="postPhotoPreview" class="photoPreviewGrid" aria-live="polite"></div>
-            <div class="postComposerActions">
-                <button class="postButton" onclick="addPost()">投稿</button>
-            </div>
             <div id="posts"></div>
         </div>
 
