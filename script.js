@@ -700,12 +700,55 @@ async function loadDmUsers() {
             select.appendChild(option);
         });
         if(dmSelectedUserId&&dmCachedUsers.some(user=>user.id===dmSelectedUserId)) select.value=dmSelectedUserId;
-        else dmSelectedUserId="";
+        else { dmSelectedUserId=""; select.value=""; }
+        renderDmUserList();
         renderDmConversation();
     } catch(error) {
         console.error("DMユーザー取得エラー:",error);
         select.innerHTML='<option value="">ユーザーを読み込めませんでした</option>';
     }
+}
+
+function renderDmUserList() {
+    const list=document.getElementById("dmUserList");
+    if(!list) return;
+    list.replaceChildren();
+    if(!dmCachedUsers.length) {
+        const empty=document.createElement("p");
+        empty.className="dmListHint";
+        empty.textContent="ほかのユーザーはいません";
+        list.appendChild(empty);
+        return;
+    }
+    dmCachedUsers.forEach(user=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="dmUserItem"+(user.id===dmSelectedUserId?" isActive":"");
+        button.setAttribute("aria-pressed",user.id===dmSelectedUserId?"true":"false");
+        const avatar=document.createElement("span");
+        avatar.className="dmUserAvatar";
+        avatar.textContent=(user.nickname||"？").trim().charAt(0)||"？";
+        const details=document.createElement("span");
+        details.className="dmUserDetails";
+        const name=document.createElement("span");
+        name.className="dmUserName";
+        name.textContent=user.nickname||"名無し";
+        const account=document.createElement("span");
+        account.className="dmUserAccount";
+        account.textContent=user.accountId?"@"+user.accountId:"SAY";
+        details.append(name,account);
+        button.append(avatar,details);
+        button.addEventListener("click",()=>{
+            const select=document.getElementById("dmRecipient");
+            if(select) select.value=user.id;
+            dmSelectedUserId=user.id;
+            renderDmUserList();
+            renderDmConversation();
+            document.getElementById("dmPage")?.classList.add("dmHasSelection");
+            document.getElementById("dmMessageInput")?.focus();
+        });
+        list.appendChild(button);
+    });
 }
 
 function subscribeDmMessages() {
@@ -744,6 +787,10 @@ function renderDmConversation() {
         area.textContent="送信先が見つかりません。ユーザーを再読み込みしてください。";
         return;
     }
+    const activeName=document.getElementById("dmActiveName");
+    if(activeName) activeName.textContent=selected.nickname||"名無し";
+    document.getElementById("dmPage")?.classList.add("dmHasSelection");
+    renderDmUserList();
     const conversation=dmMessages.filter(message=>
         (message.fromId===currentUser.docId&&message.toId===dmSelectedUserId)||
         (message.fromId===dmSelectedUserId&&message.toId===currentUser.docId)
@@ -889,7 +936,9 @@ document.addEventListener("DOMContentLoaded",()=>{
     const select=document.getElementById("dmRecipient");
     const input=document.getElementById("dmMessageInput");
     setupDmPhotoPicker();
-    if(select) select.addEventListener("change",()=>{dmSelectedUserId=select.value;renderDmConversation();});
+    if(select) select.addEventListener("change",()=>{dmSelectedUserId=select.value;renderDmUserList();renderDmConversation();});
+    const mobileBack=document.getElementById("dmMobileBack");
+    if(mobileBack) mobileBack.addEventListener("click",()=>document.getElementById("dmPage")?.classList.remove("dmHasSelection"));
     if(input) input.addEventListener("keydown",event=>{
         if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendDirectMessage();}
     });
