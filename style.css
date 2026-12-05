@@ -2361,3 +2361,31 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     #dmPage .dmComposer {gap:6px;padding:6px;}
     #dmPage #dmSendBtn {min-width:58px;padding:7px 10px!important;}
 }
+
+/* DM送信：ゴールドの丸型・上矢印ボタン */
+#dmPage #dmSendBtn {
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 42px!important;
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:50%!important;
+    background:var(--say-gold)!important;
+    color:#211b10!important;
+    font-size:25px!important;
+    font-weight:700!important;
+    line-height:1!important;
+    box-shadow:0 2px 7px rgba(0,0,0,.12)!important;
+}
+#dmPage #dmSendBtn:hover {
+    background:var(--say-gold-deep)!important;
+    color:#fff!important;
+    transform:translateY(-1px)!important;
+}
+#dmPage #dmSendBtn:active {
+    transform:scale(.96)!important;
+}
