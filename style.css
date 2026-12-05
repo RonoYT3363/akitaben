@@ -2096,11 +2096,12 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 }
 
 
-/* 投稿写真：ゴールドフレーム＋黒い余白 */
-.postPhotoThumb {
-    border: 1px solid var(--say-gold, #b7a078) !important;
-    background: #000 !important;
+/* 投稿写真：ゴールドフレーム＋黒い余白（表示優先） */
+.postPhotoGrid > .postPhotoThumb {
+    border: 2px solid #c5a04b !important;
+    background-color: #000000 !important;
+    box-shadow: 0 0 0 1px #8f6d2d !important;
 }
-.postPhotoThumb img {
-    background: #000 !important;
+.postPhotoGrid > .postPhotoThumb > img {
+    background-color: #000000 !important;
 }
