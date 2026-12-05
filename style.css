@@ -2389,3 +2389,16 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 #dmPage #dmSendBtn:active {
     transform:scale(.96)!important;
 }
+
+#dmPage #dmSendBtn > svg {
+    display:block!important;
+    width:21px!important;
+    height:21px!important;
+    overflow:visible;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.4;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex:none;
+}
