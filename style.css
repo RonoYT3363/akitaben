@@ -2096,12 +2096,15 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 }
 
 
-/* 投稿写真：ゴールドフレーム＋余白は投稿カードと同じ背景色 */
-.page .postPhotoGrid > button.postPhotoThumb {
-    border: 2px solid #c5a04b !important;
-    background-color: var(--surface-color) !important;
+/* 投稿写真：ゴールドフレーム＋余白は投稿エリアと同じ色（ライト／ダーク対応） */
+#homePage #posts .postPhotoGrid > button.postPhotoThumb,
+#searchPage #searchResults .postPhotoGrid > button.postPhotoThumb {
+    border: 2px solid var(--say-gold, #b58b36) !important;
+    background: var(--surface-color) !important;
+    color: var(--text-main) !important;
     box-shadow: none !important;
 }
-.page .postPhotoGrid > button.postPhotoThumb > img {
-    background-color: var(--surface-color) !important;
+#homePage #posts .postPhotoGrid > button.postPhotoThumb > img,
+#searchPage #searchResults .postPhotoGrid > button.postPhotoThumb > img {
+    background: var(--surface-color) !important;
 }
