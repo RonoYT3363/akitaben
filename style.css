@@ -2108,3 +2108,19 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 #searchPage #searchResults .postPhotoGrid > button.postPhotoThumb > img {
     background: var(--surface-color) !important;
 }
+
+
+/* 写真クリアボタン：ライト／ダーク共通のゴールド */
+#homePage #clearPostPhotos.photoClearButton {
+    background: var(--say-gold-deep, #8b6828) !important;
+    border: 1px solid var(--say-gold-deep, #8b6828) !important;
+    color: #ffffff !important;
+}
+#homePage #clearPostPhotos.photoClearButton:hover {
+    background: var(--say-gold, #b58b36) !important;
+    border-color: var(--say-gold, #b58b36) !important;
+    color: #ffffff !important;
+}
+#homePage #clearPostPhotos.photoClearButton:active {
+    transform: scale(.985) !important;
+}
