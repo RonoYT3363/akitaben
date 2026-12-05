@@ -43,7 +43,6 @@ async function uploadPhotoToCloudinary(file) {
 
 function updatePostPhotoPreview() {
     const preview = document.getElementById("postPhotoPreview");
-    const clearButton = document.getElementById("clearPostPhotos");
     if (!preview) return;
     preview.replaceChildren();
     selectedPostFiles.forEach((file, index) => {
@@ -64,12 +63,10 @@ function updatePostPhotoPreview() {
         item.append(image, remove);
         preview.appendChild(item);
     });
-    if (clearButton) clearButton.hidden = selectedPostFiles.length === 0;
 }
 
 function setupPostPhotoPicker() {
     const input = document.getElementById("postPhotoInput");
-    const clearButton = document.getElementById("clearPostPhotos");
     if (!input || input.dataset.ready) return;
     input.dataset.ready = "1";
     input.addEventListener("change", () => {
@@ -90,10 +87,6 @@ function setupPostPhotoPicker() {
             selectedPostFiles.push(file);
         }
         input.value = "";
-        updatePostPhotoPreview();
-    });
-    if (clearButton) clearButton.addEventListener("click", () => {
-        selectedPostFiles = [];
         updatePostPhotoPreview();
     });
 }
