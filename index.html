@@ -121,18 +121,8 @@
 
             <textarea id="postInput" placeholder="What's on your mind?"></textarea>
             <div class="postComposerActions">
-                <button type="button" class="akitaConvertButton" onclick="previewAkitaConversion()">秋田弁に変換</button>
                 <button class="postButton" onclick="addPost()">投稿</button>
             </div>
-            <section id="akitaPreview" class="akitaPreview" hidden aria-live="polite">
-                <div class="akitaPreviewHeading">秋田弁の変換プレビュー</div>
-                <div id="akitaPreviewText" class="akitaPreviewText"></div>
-                <div class="akitaPreviewActions">
-                    <button type="button" onclick="applyAkitaConversion()">変換結果を入力欄に反映</button>
-                    <button type="button" class="akitaCancelButton" onclick="closeAkitaPreview()">閉じる</button>
-                </div>
-                <p class="akitaPreviewNote">※ 無料の辞書・ルール方式による試験版です。地域や話者による違いがあるため、投稿前に内容を確認してください。</p>
-            </section>
             <div id="posts"></div>
         </div>
 
@@ -300,7 +290,6 @@ window.fs = {
 </script>
 
 
-<script src="dictionary.js"></script>
 <script src="script.js?v=quiz-click-v7"></script>
 </body>
 </html>
