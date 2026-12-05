@@ -1,6 +1,131 @@
 let currentUser = null;
 
 // =====================
+// Cloudinary 写真アップロード（投稿）
+// =====================
+const CLOUDINARY_CLOUD_NAME = "h0rkzckh";
+const CLOUDINARY_UPLOAD_PRESET = "say_upload";
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+let selectedPostFiles = [];
+
+function escapePhotoHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function renderPhotoHtml(images) {
+    if (!Array.isArray(images) || !images.length) return "";
+    return '<div class="postPhotoGrid">' + images.map((photo, index) => {
+        const url = escapePhotoHtml(photo && photo.url);
+        if (!url) return "";
+        return '<button type="button" class="postPhotoThumb" data-photo-url="' + url +
+            '" aria-label="写真を拡大表示"><img src="' + url +
+            '" alt="投稿写真 ' + (index + 1) + '" loading="lazy"></button>';
+    }).join("") + "</div>";
+}
+
+async function uploadPhotoToCloudinary(file) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const response = await fetch(
+        "https://api.cloudinary.com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/image/upload",
+        { method: "POST", body }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.secure_url) {
+        throw new Error(result.error?.message || "写真をアップロードできませんでした。");
+    }
+    return { url: result.secure_url, publicId: result.public_id || "" };
+}
+
+function updatePostPhotoPreview() {
+    const preview = document.getElementById("postPhotoPreview");
+    const clearButton = document.getElementById("clearPostPhotos");
+    if (!preview) return;
+    preview.replaceChildren();
+    selectedPostFiles.forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "photoPreviewItem";
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(file);
+        image.alt = "選択した写真 " + (index + 1);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "photoPreviewRemove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "この写真を外す");
+        remove.addEventListener("click", () => {
+            selectedPostFiles.splice(index, 1);
+            updatePostPhotoPreview();
+        });
+        item.append(image, remove);
+        preview.appendChild(item);
+    });
+    if (clearButton) clearButton.hidden = selectedPostFiles.length === 0;
+}
+
+function setupPostPhotoPicker() {
+    const input = document.getElementById("postPhotoInput");
+    const clearButton = document.getElementById("clearPostPhotos");
+    if (!input || input.dataset.ready) return;
+    input.dataset.ready = "1";
+    input.addEventListener("change", () => {
+        const incoming = Array.from(input.files || []);
+        for (const file of incoming) {
+            if (!PHOTO_TYPES.includes(file.type)) {
+                alert("JPEG・PNG・WebP形式の写真を選んでください。");
+                continue;
+            }
+            if (file.size > PHOTO_MAX_BYTES) {
+                alert("写真は1枚5MB以内にしてください。");
+                continue;
+            }
+            if (selectedPostFiles.length >= 4) {
+                alert("投稿に添付できる写真は最大4枚です。");
+                break;
+            }
+            selectedPostFiles.push(file);
+        }
+        input.value = "";
+        updatePostPhotoPreview();
+    });
+    if (clearButton) clearButton.addEventListener("click", () => {
+        selectedPostFiles = [];
+        updatePostPhotoPreview();
+    });
+}
+
+function setupPhotoLightbox() {
+    if (document.getElementById("photoLightbox")) return;
+    const modal = document.createElement("div");
+    modal.id = "photoLightbox";
+    modal.className = "photoLightbox";
+    modal.hidden = true;
+    modal.innerHTML = '<button type="button" class="photoLightboxClose" aria-label="閉じる">×</button><img alt="拡大写真">';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", event => {
+        if (event.target === modal || event.target.closest(".photoLightboxClose")) {
+            modal.hidden = true;
+            modal.querySelector("img").src = "";
+        }
+    });
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-photo-url]");
+        if (!button) return;
+        const image = modal.querySelector("img");
+        image.src = button.dataset.photoUrl;
+        modal.hidden = false;
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.hidden) modal.hidden = true;
+    });
+}
+
+
+// =====================
 // テーマ切り替え
 // =====================
 function applyTheme(theme) {
@@ -65,6 +190,8 @@ window.addEventListener("load", () => {
     try {
         loadUser();
         updateTopRight();
+        setupPostPhotoPicker();
+        setupPhotoLightbox();
         loadPosts();
     } catch (e) {
         console.error("初期化エラー:", e);
@@ -75,21 +202,29 @@ window.addEventListener("load", () => {
 // 投稿作成
 // =====================
 async function addPost() {
+    const input = document.getElementById("postInput");
+    const text = input ? input.value.trim() : "";
+    if (!text && selectedPostFiles.length === 0) return;
+    const button = document.querySelector("#homePage .postButton");
+    if (button) button.disabled = true;
     try {
-        const input = document.getElementById("postInput");
-        const text = input.value.trim();
-        if (!text) return;
+        const uploadedPhotos = await Promise.all(selectedPostFiles.map(uploadPhotoToCloudinary));
         await fs.addDoc(fs.collection(db, "posts"), {
             text,
+            images: uploadedPhotos,
             nickname: currentUser?.nickname || "名無し",
             accountId: currentUser?.accountId || "",
             role: currentUser?.role || "user",
             createdAt: fs.serverTimestamp()
         });
-        input.value = "";
+        if (input) input.value = "";
+        selectedPostFiles = [];
+        updatePostPhotoPreview();
     } catch (e) {
         console.error("投稿の作成に失敗しました:", e);
-        alert("投稿できませんでした。時間をおいて再度お試しください。");
+        alert("投稿できませんでした。写真のアップロード状況や通信環境を確認してください。");
+    } finally {
+        if (button) button.disabled = false;
     }
 }
 
@@ -162,6 +297,7 @@ function loadPosts() {
                     <div class="postText">
                         ${p.text || ""}
                     </div>
+                    ${renderPhotoHtml(p.images)}
                     <div class="postTime">
                         ${timeText}
                     </div>
@@ -229,6 +365,7 @@ async function searchPosts() {
                     <div class="postText">
                         ${p.text || ""}
                     </div>
+                    ${renderPhotoHtml(p.images)}
                     <div class="postTime">
                         ${timeText}
                     </div>
