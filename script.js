@@ -474,19 +474,12 @@ function renderProfile() {
         if (!el || !currentUser) return;
 
         const badgeHtml = getRoleBadge(currentUser.role);
-        const userTokens = currentUser.tokens !== undefined ? currentUser.tokens : 0;
-
         el.innerHTML = `
             <p style="font-size: 16px; margin: 8px 0;"><b>ID:</b> ${currentUser.accountId}</p>
             <p style="font-size: 16px; margin: 8px 0; display: flex; align-items: center;">
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
-            <section class="profileTokenCard" aria-label="Akita Token残高">
-                <div class="profileTokenEyebrow">AKITA TOKEN BALANCE</div>
-                <div class="profileTokenAmount"><span>${Number(userTokens).toLocaleString("ja-JP")}</span><small>ATK</small></div>
-                <div class="profileTokenCaption">現在の所持残高</div>
-            </section>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
             </button>
