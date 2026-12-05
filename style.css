@@ -2094,3 +2094,13 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     object-fit: contain !important;
     background: var(--input-bg);
 }
+
+
+/* 投稿写真：ゴールドフレーム＋黒い余白 */
+.postPhotoThumb {
+    border: 1px solid var(--say-gold, #b7a078) !important;
+    background: #000 !important;
+}
+.postPhotoThumb img {
+    background: #000 !important;
+}
