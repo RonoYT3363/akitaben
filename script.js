@@ -774,6 +774,7 @@ function renderDmConversation() {
             imageButton.appendChild(image);
             bubble.appendChild(imageButton);
         }
+        bubble.appendChild(sender);
         if(message.text) {
             const body=document.createElement("div");
             body.className="dmBody";
@@ -785,7 +786,7 @@ function renderDmConversation() {
         if(message.createdAt&&typeof message.createdAt.toDate==="function") {
             time.textContent=message.createdAt.toDate().toLocaleString("ja-JP",{dateStyle:"short",timeStyle:"short"});
         } else time.textContent="送信直後";
-        bubble.append(sender,body,time);
+        bubble.appendChild(time);
         area.appendChild(bubble);
     });
     area.scrollTop=area.scrollHeight;
