@@ -1967,3 +1967,106 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     border-color: var(--say-gold) !important;
     color: #1d1a14 !important;
 }
+
+
+/* =====================
+   SAY 投稿写真
+   ===================== */
+.postPhotoTools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 12px;
+}
+.photoSelectButton,
+.photoClearButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--say-gold, #b58b36);
+    border-radius: 8px;
+    color: var(--say-gold-deep, #8b6828);
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.photoSelectButton:hover,
+.photoClearButton:hover {
+    background: color-mix(in srgb, var(--say-gold, #b58b36) 12%, transparent);
+}
+.photoLimitNote {
+    color: var(--text-sub);
+    font-size: 12px;
+}
+.photoPreviewGrid,
+.postPhotoGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+}
+.photoPreviewItem,
+.postPhotoThumb {
+    position: relative;
+    width: min(132px, 28vw);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 10px;
+}
+.photoPreviewItem img,
+.postPhotoThumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.postPhotoThumb {
+    padding: 0;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+    cursor: zoom-in;
+}
+.photoPreviewRemove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    color: white;
+    background: rgba(20, 20, 20, .72);
+    cursor: pointer;
+}
+.photoLightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, .88);
+}
+.photoLightbox[hidden] { display: none; }
+.photoLightbox img {
+    max-width:  min(100%, 1100px);
+    max-height: 90vh;
+    object-fit: contain;
+}
+.photoLightboxClose {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(255,255,255,.18);
+    font-size: 28px;
+    cursor: pointer;
+}
