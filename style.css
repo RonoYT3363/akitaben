@@ -1979,8 +1979,7 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     gap: 10px;
     margin: 4px 0 12px;
 }
-.photoSelectButton,
-.photoClearButton {
+.photoSelectButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1993,8 +1992,7 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     font-weight: 700;
     cursor: pointer;
 }
-.photoSelectButton:hover,
-.photoClearButton:hover {
+.photoSelectButton:hover {
     background: color-mix(in srgb, var(--say-gold, #b58b36) 12%, transparent);
 }
 .photoLimitNote {
@@ -2110,23 +2108,7 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 }
 
 
-/* 写真クリアボタン：ライト／ダーク共通のゴールド */
-#homePage #clearPostPhotos.photoClearButton {
-    background: var(--say-gold-deep, #8b6828) !important;
-    border: 1px solid var(--say-gold-deep, #8b6828) !important;
-    color: #ffffff !important;
-}
-#homePage #clearPostPhotos.photoClearButton:hover {
-    background: var(--say-gold, #b58b36) !important;
-    border-color: var(--say-gold, #b58b36) !important;
-    color: #ffffff !important;
-}
-#homePage #clearPostPhotos.photoClearButton:active {
-    transform: scale(.985) !important;
-}
-
-
-/* 投稿画面：写真操作と投稿ボタンを同じ操作列にまとめる */
+/* 投稿画面：写真追加と投稿ボタンを同じ操作列にまとめる */
 #homePage .postPhotoTools {
     display: flex;
     align-items: center;
@@ -2134,7 +2116,6 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     width: 100%;
 }
 #homePage .postPhotoTools .photoSelectButton,
-#homePage .postPhotoTools .photoClearButton,
 #homePage .postPhotoTools .postButton {
     min-height: 40px;
     box-sizing: border-box;
@@ -2163,9 +2144,8 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 }
 
 
-/* 投稿写真ボタン：追加・クリアのサイズを統一 */
-#homePage .postPhotoTools .photoSelectButton,
-#homePage .postPhotoTools #clearPostPhotos.photoClearButton {
+/* 写真追加ボタンのサイズ */
+#homePage .postPhotoTools .photoSelectButton {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2182,9 +2162,6 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     font-weight: 700 !important;
     line-height: 1 !important;
     white-space: nowrap !important;
-}
-#homePage .postPhotoTools #clearPostPhotos.photoClearButton[hidden] {
-    display: none !important;
 }
 
 /* 選択写真の削除：右上に小さな黒い×だけを表示 */
