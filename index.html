@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Kaisei+Tokumin:wght@400;500;700&family=Klee+One:wght@400;600&family=Kosugi+Maru&family=Kiwi+Maru:wght@400;500;700&family=M+PLUS+2:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Murecho:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&family=Stick&family=Yomogi&family=Yusei+Magic&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700&family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=say-dm-photo-20261205-1">
+    <link rel="stylesheet" href="style.css?v=say-discord-dm-20261205-1">
     <script>
         (() => {
             try {
@@ -195,26 +195,42 @@
             <div id="profileInfo"></div>
         </div>
 
-        <div id="dmPage" class="page" style="display:none;">
-            <button type="button" class="dmBackButton" onclick="showPage('homePage')">← ホームに戻る</button>
-            <h2>ダイレクトメッセージ</h2>
-            <div class="dmNotice">試験版：メッセージは宛先を指定して送れますが、現在の認証方式では他の利用者にもデータを読まれる可能性があります。個人情報や秘密の内容は送らないでください。</div>
-            <div class="dmControls">
-                <label for="dmRecipient">送信先</label>
-                <select id="dmRecipient"><option value="">ユーザーを読み込み中...</option></select>
-                <button type="button" id="dmRefreshBtn" onclick="loadDmUsers()">ユーザー再読み込み</button>
+        <div id="dmPage" class="page dmPage" style="display:none;">
+            <div class="dmWorkspace">
+                <aside class="dmSidebar">
+                    <div class="dmSidebarTop">
+                        <div class="dmSidebarHeading">メッセージ</div>
+                        <button type="button" id="dmRefreshBtn" class="dmRefreshIcon" onclick="loadDmUsers()" aria-label="友達一覧を再読み込み" title="再読み込み">↻</button>
+                    </div>
+                    <div id="dmUserList" class="dmUserList" aria-label="友達一覧">
+                        <p class="dmListHint">ユーザーを読み込み中...</p>
+                    </div>
+                    <select id="dmRecipient" aria-hidden="true" tabindex="-1"><option value="">ユーザーを読み込み中...</option></select>
+                </aside>
+                <section class="dmChatPanel">
+                    <header class="dmChatHeader">
+                        <button type="button" class="dmMobileBack" id="dmMobileBack" aria-label="友達一覧へ">‹</button>
+                        <div class="dmActiveAvatar" aria-hidden="true">●</div>
+                        <div class="dmChatHeading">
+                            <div id="dmActiveName" class="dmActiveName">会話を選択</div>
+                            <div class="dmActiveStatus">ダイレクトメッセージ</div>
+                        </div>
+                        <button type="button" class="dmBackButton" onclick="showPage('homePage')">ホームへ戻る</button>
+                    </header>
+                    <div class="dmNotice">試験版：現在の認証方式では他の利用者にもデータを読まれる可能性があります。個人情報や秘密の内容は送らないでください。</div>
+                    <div id="dmConversation" class="dmConversation" aria-live="polite"><p class="dmEmpty">左側から友達を選択してください。</p></div>
+                    <div class="dmComposerWrap">
+                        <div id="dmPhotoPreview" class="dmPhotoPreview" aria-live="polite"></div>
+                        <div class="dmComposer">
+                            <label class="dmPhotoPickButton" for="dmPhotoInput" title="写真を選択" aria-label="写真を選択">＋</label>
+                            <input id="dmPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                            <textarea id="dmMessageInput" maxlength="2000" placeholder="メッセージを入力..." aria-label="メッセージを入力"></textarea>
+                            <button type="button" id="dmSendBtn" onclick="sendDirectMessage()">送信</button>
+                        </div>
+                        <p class="dmFootnote">最大2,000文字・写真1枚5MBまで</p>
+                    </div>
+                </section>
             </div>
-            <div id="dmConversation" class="dmConversation" aria-live="polite"><p class="dmEmpty">送信先を選ぶと会話が表示されます。</p></div>
-            <div class="dmComposer">
-                <textarea id="dmMessageInput" maxlength="2000" placeholder="メッセージを入力..."></textarea>
-                <div class="dmPhotoActions">
-                    <label class="dmPhotoPickButton" for="dmPhotoInput">写真を選択</label>
-                    <input id="dmPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                    <button type="button" id="dmSendBtn" onclick="sendDirectMessage()">送信</button>
-                </div>
-            </div>
-            <div id="dmPhotoPreview" class="dmPhotoPreview" aria-live="polite"></div>
-            <p class="dmFootnote">最大2,000文字。写真は1枚・5MBまで（JPEG・PNG・WebP）。送信したメッセージはこの試験版では削除できません。</p>
         </div>
 
     </div>
@@ -273,6 +289,6 @@ window.fs = {
 </script>
 
 
-<script src="script.js?v=say-dm-photo-20261205-1"></script>
+<script src="script.js?v=say-discord-dm-20261205-1"></script>
 </body>
 </html>
