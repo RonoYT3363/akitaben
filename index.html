@@ -207,9 +207,14 @@
             <div id="dmConversation" class="dmConversation" aria-live="polite"><p class="dmEmpty">送信先を選ぶと会話が表示されます。</p></div>
             <div class="dmComposer">
                 <textarea id="dmMessageInput" maxlength="2000" placeholder="メッセージを入力..."></textarea>
-                <button type="button" id="dmSendBtn" onclick="sendDirectMessage()">送信</button>
+                <div class="dmPhotoActions">
+                    <label class="dmPhotoPickButton" for="dmPhotoInput">写真を選択</label>
+                    <input id="dmPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" id="dmSendBtn" onclick="sendDirectMessage()">送信</button>
+                </div>
             </div>
-            <p class="dmFootnote">最大2,000文字。送信したメッセージはこの試験版では削除できません。</p>
+            <div id="dmPhotoPreview" class="dmPhotoPreview" aria-live="polite"></div>
+            <p class="dmFootnote">最大2,000文字。写真は1枚・5MBまで（JPEG・PNG・WebP）。送信したメッセージはこの試験版では削除できません。</p>
         </div>
 
     </div>
