@@ -2161,3 +2161,28 @@ body:has(#dmPage[style*="display: block"]) #topRight {
         margin-left: auto;
     }
 }
+
+
+/* 投稿写真ボタン：追加・クリアのサイズを統一 */
+#homePage .postPhotoTools .photoSelectButton,
+#homePage .postPhotoTools #clearPostPhotos.photoClearButton {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 116px !important;
+    min-width: 116px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+#homePage .postPhotoTools #clearPostPhotos.photoClearButton[hidden] {
+    display: none !important;
+}
