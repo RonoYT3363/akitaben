@@ -74,41 +74,6 @@ window.addEventListener("load", () => {
 // =====================
 // 投稿作成
 // =====================
-let pendingAkitaText = "";
-
-function previewAkitaConversion() {
-    const input = document.getElementById("postInput");
-    const preview = document.getElementById("akitaPreview");
-    const previewText = document.getElementById("akitaPreviewText");
-    if (!input || !preview || !previewText) return;
-    const original = input.value.trim();
-    if (!original) {
-        alert("先に投稿文を入力してください。");
-        return;
-    }
-    if (typeof window.convertToAkita !== "function") {
-        alert("秋田弁変換エンジンを読み込めませんでした。");
-        return;
-    }
-    pendingAkitaText = window.convertToAkita(original);
-    previewText.textContent = pendingAkitaText;
-    preview.hidden = false;
-}
-
-function applyAkitaConversion() {
-    const input = document.getElementById("postInput");
-    if (!input || !pendingAkitaText) return;
-    input.value = pendingAkitaText;
-    closeAkitaPreview();
-    input.focus();
-}
-
-function closeAkitaPreview() {
-    const preview = document.getElementById("akitaPreview");
-    if (preview) preview.hidden = true;
-    pendingAkitaText = "";
-}
-
 async function addPost() {
     try {
         const input = document.getElementById("postInput");
@@ -122,7 +87,6 @@ async function addPost() {
             createdAt: fs.serverTimestamp()
         });
         input.value = "";
-        closeAkitaPreview();
     } catch (e) {
         console.error("投稿の作成に失敗しました:", e);
         alert("投稿できませんでした。時間をおいて再度お試しください。");
@@ -979,9 +943,6 @@ async function pullGacha() {
 // グローバル公開
 // =====================
 window.addPost = addPost;
-window.previewAkitaConversion = previewAkitaConversion;
-window.applyAkitaConversion = applyAkitaConversion;
-window.closeAkitaPreview = closeAkitaPreview;
 window.register = register;
 window.login = login;
 window.continueAccount = continueAccount;
