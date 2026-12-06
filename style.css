@@ -2852,3 +2852,620 @@ input, textarea, select {
     .postText, .postPhotoGrid, .postTime { margin-left: 0 !important; }
     .postPhotoGrid { width: 100% !important; }
 }
+
+
+/* ==========================================
+   SAY — visual system v2
+   Real features only: home, profile, messages.
+   ========================================== */
+:root {
+  --say-accent: #5368e8;
+  --say-accent-hover: #4054cf;
+  --say-bg: #f4f6fb;
+  --say-surface: #ffffff;
+  --say-surface-soft: #f8f9fc;
+  --say-text: #182033;
+  --say-muted: #778197;
+  --say-line: #e6eaf2;
+  --say-focus: rgba(83,104,232,.18);
+  --bg-color: var(--say-bg);
+  --surface-color: var(--say-surface);
+  --input-bg: var(--say-surface-soft);
+  --text-main: var(--say-text);
+  --text-sub: var(--say-muted);
+  --border-color: var(--say-line);
+  --primary-color: var(--say-accent);
+  --primary-hover: var(--say-accent-hover);
+  --say-gold: var(--say-accent);
+  --say-gold-deep: var(--say-accent-hover);
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  color-scheme: light;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --say-bg: #f4f6fb;
+  --say-surface: #ffffff;
+  --say-surface-soft: #f8f9fc;
+  --say-text: #182033;
+  --say-muted: #778197;
+  --say-line: #e6eaf2;
+  --say-accent: #5368e8;
+  --say-accent-hover: #4054cf;
+  --say-focus: rgba(83,104,232,.18);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --say-bg: #0b0f17;
+  --say-surface: #111827;
+  --say-surface-soft: #171f30;
+  --say-text: #edf1fb;
+  --say-muted: #98a3b8;
+  --say-line: #273247;
+  --say-accent: #8795ff;
+  --say-accent-hover: #a2adff;
+  --say-focus: rgba(135,149,255,.22);
+}
+html, body {
+  min-height: 100%;
+  background: var(--say-bg) !important;
+  color: var(--say-text) !important;
+  font-family: var(--say-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif) !important;
+}
+body { line-height: 1.55; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid var(--say-focus) !important;
+  outline-offset: 2px;
+}
+#container {
+  display: block !important;
+  width: 100%;
+  max-width: 1280px !important;
+  min-height: 100vh;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+#leftMenu {
+  position: fixed !important;
+  top: 0 !important;
+  left: max(0px, calc((100vw - 1280px) / 2)) !important;
+  width: 240px !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  box-sizing: border-box !important;
+  padding: 26px 18px 22px !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 7px !important;
+  overflow-y: auto;
+  border-right: 1px solid var(--say-line);
+  background: var(--say-bg) !important;
+  z-index: 30;
+}
+#leftMenu::before {
+  content: "SAY";
+  display: block;
+  padding: 5px 15px 34px;
+  color: var(--say-text);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -.075em;
+}
+#leftMenu button {
+  display: flex !important;
+  align-items: center;
+  gap: 15px;
+  width: 100% !important;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 11px 15px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: var(--say-text) !important;
+  box-shadow: none !important;
+  text-align: left;
+  font-size: 16px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.02em;
+  transform: none !important;
+}
+#leftMenu button::before {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  color: var(--say-muted);
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 500;
+}
+#leftMenu button:nth-of-type(1)::before { content: "⌂"; }
+#leftMenu button:nth-of-type(3)::before { content: "✉"; font-size: 18px; }
+#leftMenu button:nth-of-type(4)::before { content: "◎"; font-size: 21px; }
+#leftMenu button:hover {
+  background: color-mix(in srgb, var(--say-accent) 9%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+}
+#leftMenu button:hover::before { color: var(--say-accent); }
+#leftMenu #themeToggle {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  min-height: 46px;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 12px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-muted) !important;
+  font-size: 13px !important;
+}
+#leftMenu #themeToggle::before { content: none; }
+#leftMenu #themeToggle img { width: 19px; height: 19px; }
+#main {
+  display: block;
+  width: 760px;
+  max-width: calc(100vw - 240px);
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 0 0 calc((100vw - min(100vw, 1280px)) / 2 + 240px) !important;
+  padding: 0 0 64px !important;
+}
+.page {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 24px 48px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--say-text) !important;
+}
+.page h2 {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  margin: 0 -24px 0 !important;
+  padding: 22px 24px 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--say-line) !important;
+  background: color-mix(in srgb, var(--say-bg) 88%, transparent) !important;
+  color: var(--say-text) !important;
+  font-size: 22px !important;
+  font-weight: 850 !important;
+  letter-spacing: -.045em;
+  backdrop-filter: blur(18px);
+}
+#topRight {
+  position: fixed !important;
+  top: 14px !important;
+  right: 16px !important;
+  z-index: 40 !important;
+}
+#accountBtn {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 4px 13px 4px 5px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 999px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+  box-shadow: 0 5px 18px rgba(20,30,55,.06) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#accountBtn:hover {
+  border-color: var(--say-accent) !important;
+  background: var(--say-surface) !important;
+  color: var(--say-accent) !important;
+  transform: translateY(-1px) !important;
+}
+#accountBtn .accountAvatar {
+  display: grid;
+  place-items: center;
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--say-accent) 13%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+}
+#homePage #postInput {
+  display: block;
+  width: 100%;
+  min-height: 126px;
+  height: auto;
+  box-sizing: border-box;
+  margin: 18px 0 0 !important;
+  padding: 19px 18px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 16px 16px 0 0 !important;
+  border-bottom: 0 !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+  font-size: 17px !important;
+  line-height: 1.65;
+  resize: vertical;
+  box-shadow: none !important;
+}
+#homePage #postInput::placeholder { color: var(--say-muted); opacity: .9; }
+#homePage #postInput:focus {
+  border-color: var(--say-accent) !important;
+  border-bottom: 0 !important;
+  outline: none !important;
+}
+#homePage .postPhotoTools {
+  display: flex !important;
+  align-items: center;
+  gap: 12px !important;
+  flex-wrap: wrap;
+  margin: 0 0 15px !important;
+  padding: 12px 14px;
+  border: 1px solid var(--say-line);
+  border-top: 1px solid var(--say-line);
+  border-radius: 0 0 16px 16px;
+  background: var(--say-surface);
+}
+#homePage .photoSelectButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 35px !important;
+  height: 35px !important;
+  padding: 0 13px !important;
+  border: 1px solid color-mix(in srgb, var(--say-accent) 30%, var(--say-line)) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--say-accent) 7%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+}
+#homePage .photoLimitNote { color: var(--say-muted) !important; font-size: 11px; }
+#homePage .postComposerActions { margin-left: auto; }
+#homePage .postButton {
+  min-height: 37px;
+  padding: 8px 21px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--say-accent) !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+#homePage .postButton:hover { background: var(--say-accent-hover) !important; transform: translateY(-1px); }
+#posts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px !important;
+  margin-top: 17px !important;
+  border: 0 !important;
+}
+#posts .post {
+  margin: 0 !important;
+  padding: 18px 19px 17px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 16px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+  box-shadow: 0 3px 14px rgba(20,30,55,.025) !important;
+}
+#posts .post:hover { border-color: color-mix(in srgb, var(--say-accent) 28%, var(--say-line)) !important; }
+.postHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px !important;
+  margin-bottom: 9px !important;
+  color: var(--say-text) !important;
+  font-size: 13px !important;
+}
+.postHeader b { font-weight: 800; }
+.postAuthorAvatar {
+  width: 40px !important;
+  height: 40px !important;
+  flex-basis: 40px !important;
+  border: 0 !important;
+  background: color-mix(in srgb, var(--say-accent) 13%, var(--say-surface-soft)) !important;
+  color: var(--say-accent) !important;
+}
+.postText {
+  margin: 0 0 10px 49px !important;
+  color: var(--say-text) !important;
+  font-size: 14px !important;
+  line-height: 1.75 !important;
+  overflow-wrap: anywhere;
+}
+.postPhotoGrid {
+  width: min(calc(100% - 49px), 480px) !important;
+  margin: 10px 0 10px 49px !important;
+  gap: 5px !important;
+}
+.postPhotoThumb {
+  border: 1px solid var(--say-line) !important;
+  border-radius: 13px !important;
+  background: var(--say-surface-soft) !important;
+}
+.postTime {
+  margin: 9px 0 0 49px !important;
+  color: var(--say-muted) !important;
+  font-size: 11px !important;
+  text-align: left !important;
+}
+#profilePage #profileInfo {
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid var(--say-line);
+  border-radius: 18px;
+  background: var(--say-surface);
+  box-shadow: 0 4px 18px rgba(20,30,55,.035);
+}
+#profilePage .profilePhotoEditor {
+  max-width: none;
+  margin: 0 0 24px;
+  padding: 8px 8px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--say-line);
+  border-radius: 0;
+  background: transparent;
+}
+#profilePage .profileAvatarPreview {
+  width: 116px;
+  height: 116px;
+  border: 4px solid color-mix(in srgb, var(--say-accent) 22%, var(--say-surface));
+  background: color-mix(in srgb, var(--say-accent) 12%, var(--say-surface));
+  color: var(--say-accent);
+}
+#profilePage .profilePhotoButton {
+  padding: 10px 17px;
+  border: 1px solid color-mix(in srgb, var(--say-accent) 35%, var(--say-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--say-accent) 7%, var(--say-surface));
+  color: var(--say-accent) !important;
+  font-size: 13px;
+}
+#profilePage #profileInfo > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--say-line);
+  color: var(--say-text) !important;
+  font-size: 14px !important;
+}
+#profilePage #profileInfo > p b { min-width: 76px; color: var(--say-muted); font-size: 12px; }
+#profilePage #logoutBtn {
+  width: auto !important;
+  min-height: 40px;
+  margin-top: 22px !important;
+  padding: 9px 19px !important;
+  border: 1px solid #e25b68 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #d94b5a !important;
+  font-size: 13px !important;
+}
+#accountPage .accountIntro { color: var(--say-muted); font-size: 13px; }
+#accountPage .accountForm,
+#accountPage .accountConfirm {
+  max-width: 520px;
+  padding: 22px;
+  border: 1px solid var(--say-line);
+  border-radius: 16px;
+  background: var(--say-surface);
+}
+#accountPage .accountForm label { color: var(--say-text); }
+#accountPage .accountForm input {
+  min-height: 44px;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 10px !important;
+  background: var(--say-surface-soft) !important;
+}
+#accountPage .accountContinueButton,
+#accountPage .accountSecondaryButton {
+  min-height: 43px;
+  border-radius: 999px;
+}
+#accountPage .accountContinueButton { border-color: var(--say-accent); background: var(--say-accent); }
+#accountPage .accountSecondaryButton { border-color: var(--say-line); background: var(--say-surface); color: var(--say-text); }
+#dmPage.dmPage[style*="display: block"] {
+  left: max(240px, calc((100vw - 1280px) / 2 + 240px)) !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--say-bg) !important;
+  box-shadow: none !important;
+}
+#dmPage .dmWorkspace { background: var(--say-bg) !important; }
+#dmPage .dmSidebar {
+  width: 276px;
+  min-width: 230px;
+  background: var(--say-surface) !important;
+  border-right: 1px solid var(--say-line) !important;
+}
+#dmPage .dmSidebarTop {
+  height: 70px;
+  min-height: 70px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--say-line);
+}
+#dmPage .dmSidebarHeading { font-size: 17px; font-weight: 850; letter-spacing: -.03em; }
+#dmPage .dmRefreshIcon {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 50% !important;
+  background: var(--say-surface-soft) !important;
+  color: var(--say-muted) !important;
+}
+#dmPage .dmUserList { padding: 12px 10px; }
+#dmPage .dmUserItem {
+  min-height: 60px;
+  gap: 11px;
+  padding: 10px 11px !important;
+  border-radius: 12px !important;
+}
+#dmPage .dmUserItem:hover { background: var(--say-surface-soft) !important; }
+#dmPage .dmUserItem.isActive {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--say-accent) 10%, var(--say-surface)) !important;
+}
+#dmPage .dmUserAvatar, #dmPage .dmActiveAvatar {
+  background: color-mix(in srgb, var(--say-accent) 16%, var(--say-surface-soft)) !important;
+  color: var(--say-accent) !important;
+}
+#dmPage .dmChatPanel { background: var(--say-bg) !important; }
+#dmPage .dmChatHeader {
+  height: 70px;
+  min-height: 70px;
+  padding: 0 24px;
+  background: var(--say-surface) !important;
+  border-bottom: 1px solid var(--say-line) !important;
+}
+#dmPage .dmActiveName { font-size: 15px; font-weight: 800; }
+#dmPage .dmConversation {
+  gap: 13px;
+  padding: 26px clamp(18px, 4vw, 54px);
+  background: var(--say-bg) !important;
+}
+#dmPage .dmBubble {
+  max-width: min(68%, 560px);
+  padding: 11px 14px !important;
+  border-radius: 15px !important;
+  box-shadow: 0 2px 8px rgba(15,25,45,.035) !important;
+}
+#dmPage .dmMine {
+  border: 1px solid var(--say-accent) !important;
+  background: var(--say-accent) !important;
+  color: #fff !important;
+}
+#dmPage .dmTheirs {
+  border: 1px solid var(--say-line) !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+}
+#dmPage .dmComposerWrap {
+  padding: 13px 22px 10px;
+  background: var(--say-surface) !important;
+  border-top: 1px solid var(--say-line) !important;
+}
+#dmPage .dmComposer {
+  padding: 7px 8px;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 15px !important;
+  background: var(--say-surface-soft) !important;
+}
+#dmPage .dmComposer textarea { background: transparent !important; color: var(--say-text) !important; }
+#dmPage .dmPhotoPickButton {
+  border-color: var(--say-line) !important;
+  border-radius: 11px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-accent) !important;
+}
+#dmPage #dmSendBtn {
+  min-width: 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 8px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--say-accent) !important;
+  color: #fff !important;
+}
+#dmPage #dmSendBtn svg { width: 20px; height: 20px; }
+#dmPage #dmSendBtn svg path { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#dmPage .dmFootnote { color: var(--say-muted); }
+#dmPage #dmActiveStatus { color: var(--say-muted); }
+#container:has(#homePage[style*="display: block"]) #leftMenu button[onclick*="homePage"],
+#container:has(#dmPage[style*="display: block"]) #leftMenu button[onclick*="openDmPage"],
+#container:has(#profilePage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"],
+#container:has(#accountPage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"] {
+  background: color-mix(in srgb, var(--say-accent) 11%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+}
+#container:has(#homePage[style*="display: block"]) #leftMenu button[onclick*="homePage"]::before,
+#container:has(#dmPage[style*="display: block"]) #leftMenu button[onclick*="openDmPage"]::before,
+#container:has(#profilePage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"]::before,
+#container:has(#accountPage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"]::before {
+  color: var(--say-accent);
+}
+:root[data-theme="dark"] #posts .post,
+:root[data-theme="dark"] #profilePage #profileInfo,
+:root[data-theme="dark"] #accountPage .accountForm,
+:root[data-theme="dark"] #accountPage .accountConfirm {
+  box-shadow: none !important;
+}
+@media (min-width: 1281px) {
+  #topRight { right: calc((100vw - 1280px) / 2 + 280px) !important; }
+}
+@media (max-width: 900px) {
+  #leftMenu { width: 205px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  #main {
+    width: calc(100vw - 205px) !important;
+    max-width: calc(100vw - 205px) !important;
+    margin-left: 205px !important;
+  }
+  #dmPage.dmPage[style*="display: block"] { left: 205px !important; }
+  #dmPage .dmSidebar { width: 230px; min-width: 190px; }
+}
+@media (max-width: 640px) {
+  #leftMenu {
+    width: 66px !important;
+    padding: 16px 7px !important;
+    align-items: center;
+  }
+  #leftMenu::before { padding: 8px 0 25px; font-size: 19px; }
+  #leftMenu button {
+    justify-content: center;
+    width: 50px !important;
+    min-height: 48px;
+    padding: 8px 4px !important;
+    overflow: hidden;
+    font-size: 0 !important;
+  }
+  #leftMenu button::before { flex-basis: 25px; }
+  #leftMenu #themeToggle { justify-content: center; width: 50px !important; padding: 8px 4px !important; }
+  #leftMenu #themeToggle img { margin: 0 auto; }
+  #main {
+    width: calc(100vw - 66px) !important;
+    max-width: calc(100vw - 66px) !important;
+    margin-left: 66px !important;
+  }
+  .page { padding-right: 15px !important; padding-left: 15px !important; }
+  .page h2 { margin-right: -15px !important; margin-left: -15px !important; padding-right: 15px !important; padding-left: 15px !important; }
+  #topRight { right: 9px !important; top: 9px !important; }
+  #accountBtn .accountUserName { display: none; }
+  #homePage #postInput { font-size: 16px !important; }
+  #homePage .postPhotoTools { gap: 8px !important; }
+  .postText, .postPhotoGrid, .postTime { margin-left: 0 !important; }
+  .postPhotoGrid { width: 100% !important; }
+  #posts .post { padding: 15px 13px !important; }
+  #profilePage #profileInfo { padding: 16px; }
+  #dmPage.dmPage[style*="display: block"] { left: 0 !important; width: 100vw !important; }
+  #dmPage .dmSidebar { width: 100%; min-width: 0; }
+  #dmPage .dmChatPanel { display: none; }
+  #dmPage.dmHasSelection .dmSidebar { display: none; }
+  #dmPage.dmHasSelection .dmChatPanel { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
