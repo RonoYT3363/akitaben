@@ -1,0 +1,337 @@
+/* SAY — structural design system
+   Dedicated layout layer. Keeps application behavior in style.css/script.js. */
+:root {
+  --say-layout-width: 1240px;
+  --say-feed-width: 760px;
+  --say-sidebar-width: 204px;
+  --say-layout-gap: 54px;
+  --say-content-gutter: 28px;
+  --say-control-radius: 11px;
+}
+:root[data-theme="dark"] {
+  --say-layout-gap: 54px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  min-width: 320px;
+  background: var(--say-bg) !important;
+  color: var(--say-text) !important;
+  font-family: var(--say-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif) !important;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* App frame: one stable grid instead of competing margins and widths. */
+#container {
+  display: grid !important;
+  grid-template-columns: var(--say-sidebar-width) minmax(0, var(--say-feed-width)) !important;
+  column-gap: var(--say-layout-gap) !important;
+  align-items: start !important;
+  width: min(100%, var(--say-layout-width)) !important;
+  max-width: var(--say-layout-width) !important;
+  min-height: 100vh;
+  margin: 0 auto !important;
+  padding: 34px 30px 72px !important;
+  background: var(--say-bg) !important;
+}
+#leftMenu {
+  position: sticky !important;
+  top: 28px !important;
+  left: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: start !important;
+  width: auto !important;
+  height: calc(100vh - 56px) !important;
+  max-height: calc(100vh - 56px) !important;
+  min-height: 480px;
+  overflow: visible !important;
+  padding: 8px 0 12px !important;
+  gap: 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+#leftMenu::before {
+  padding: 7px 15px 42px !important;
+  font-size: 31px !important;
+  line-height: 1 !important;
+  letter-spacing: -.09em !important;
+  font-weight: 850 !important;
+}
+#leftMenu button {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 48px !important;
+  width: 100% !important;
+  padding: 0 15px !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--say-text) !important;
+  font-size: 14px !important;
+  font-weight: 620 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+}
+#leftMenu button:hover {
+  background: var(--say-surface-soft) !important;
+  color: var(--say-text) !important;
+}
+#leftMenu #equipmentAdminMenuBtn { display: none !important; }
+#leftMenu .sidebarSettings { margin-top: auto !important; }
+#leftMenu #themeToggle {
+  justify-content: flex-start !important;
+  min-height: 44px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 12px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-muted) !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+}
+#leftMenu #themeToggle:hover { color: var(--say-text) !important; border-color: var(--say-muted) !important; }
+
+#main {
+  display: block !important;
+  width: 100% !important;
+  max-width: var(--say-feed-width) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 60px !important;
+}
+.page {
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 48px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.page h2 {
+  position: static !important;
+  margin: 0 0 26px !important;
+  padding: 4px 0 19px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--say-line) !important;
+  background: transparent !important;
+  color: var(--say-text) !important;
+  font-size: 23px !important;
+  line-height: 1.3 !important;
+  font-weight: 780 !important;
+  letter-spacing: -.045em !important;
+  backdrop-filter: none !important;
+}
+
+/* Top-right account control belongs to the app frame, not the feed. */
+#topRight {
+  position: fixed !important;
+  top: 22px !important;
+  right: max(22px, calc((100vw - var(--say-layout-width)) / 2 + 30px)) !important;
+  z-index: 50 !important;
+}
+#accountBtn {
+  min-height: 42px !important;
+  padding: 4px 13px 4px 5px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 999px !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+#accountBtn:hover { border-color: var(--say-muted) !important; transform: none !important; }
+#accountBtn .accountAvatar { width: 32px !important; height: 32px !important; }
+
+/* Composer: a single coherent writing surface, not a stack of controls. */
+#homePage #postInput {
+  display: block;
+  width: 100%;
+  min-height: 112px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 19px 20px 13px !important;
+  border: 1px solid var(--say-line) !important;
+  border-bottom: 0 !important;
+  border-radius: 15px 15px 0 0 !important;
+  background: var(--say-surface) !important;
+  color: var(--say-text) !important;
+  font-size: 15px !important;
+  line-height: 1.75 !important;
+  resize: vertical;
+  box-shadow: none !important;
+}
+#homePage #postInput:focus { outline: none !important; border-color: var(--say-accent) !important; }
+#homePage .postPhotoTools {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  min-height: 58px;
+  margin: 0 !important;
+  padding: 10px 13px !important;
+  border: 1px solid var(--say-line) !important;
+  border-top: 1px solid var(--say-line) !important;
+  border-radius: 0 0 15px 15px !important;
+  background: var(--say-surface) !important;
+}
+#homePage .photoSelectButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--say-text) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+}
+#homePage .photoSelectButton:hover { border-color: var(--say-accent) !important; color: var(--say-accent) !important; }
+#homePage .photoLimitNote { color: var(--say-muted) !important; font-size: 11px !important; }
+#homePage .postComposerActions { margin-left: auto !important; }
+#homePage .postButton {
+  min-height: 36px !important;
+  padding: 0 19px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: var(--say-accent) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+#homePage .postButton:hover { background: var(--say-accent-hover) !important; transform: none !important; }
+#postPhotoPreview { margin-top: 12px; }
+
+/* Feed: editorial rows with a clear author/content hierarchy. */
+#posts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin-top: 27px !important;
+}
+#posts .post {
+  margin: 0 !important;
+  padding: 21px 2px 22px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--say-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#posts .post:first-child { border-top: 1px solid var(--say-line) !important; }
+#posts .post:hover { border-color: var(--say-line) !important; box-shadow: none !important; }
+.postHeader { gap: 9px !important; margin-bottom: 8px !important; font-size: 13px !important; font-weight: 650 !important; }
+.postAuthorAvatar { width: 38px !important; height: 38px !important; flex-basis: 38px !important; }
+.postText {
+  margin: 0 0 10px 47px !important;
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+  color: var(--say-text) !important;
+}
+.postPhotoGrid { margin: 11px 0 10px 47px !important; }
+.postTime { margin: 8px 0 0 47px !important; font-size: 11px !important; color: var(--say-muted) !important; text-align: left !important; }
+
+/* Account and profile: align widths and remove nested-card overload. */
+#profilePage #profileInfo {
+  margin-top: 0 !important;
+  padding: 24px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--say-line) !important;
+  border-bottom: 1px solid var(--say-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#profilePage .profilePhotoEditor { margin-bottom: 20px !important; }
+#profilePage #profileInfo > p { min-height: 46px; }
+#accountPage .accountIntro { margin: -8px 0 22px !important; color: var(--say-muted) !important; font-size: 13px !important; }
+#accountPage .accountForm, #accountPage .accountConfirm {
+  width: 100%;
+  max-width: 520px !important;
+  padding: 24px !important;
+  border: 1px solid var(--say-line) !important;
+  border-radius: 14px !important;
+  background: var(--say-surface) !important;
+  box-shadow: none !important;
+}
+#accountPage .accountForm input {
+  min-height: 44px !important;
+  border-radius: 9px !important;
+  background: var(--say-surface-soft) !important;
+}
+#accountPage .accountContinueButton, #accountPage .accountSecondaryButton { min-height: 42px !important; border-radius: 9px !important; }
+
+/* DM retains its existing two-pane behavior; only normalize its surfaces. */
+#dmPage .dmSidebar, #dmPage .dmChatHeader, #dmPage .dmComposerWrap { background: var(--say-surface) !important; }
+#dmPage .dmSidebar { border-right: 1px solid var(--say-line) !important; }
+#dmPage .dmUserItem { border-radius: 9px !important; }
+#dmPage .dmUserItem.isActive { background: var(--say-surface-soft) !important; }
+#dmPage .dmConversation { background: var(--say-bg) !important; }
+#dmPage .dmBubble { box-shadow: none !important; }
+#dmPage .dmTheirs { border: 1px solid var(--say-line) !important; background: var(--say-surface) !important; }
+#dmPage .dmComposerWrap { border-top: 1px solid var(--say-line) !important; }
+#dmPage .dmComposer { border-radius: 12px !important; box-shadow: none !important; }
+#dmPage .dmComposer textarea { font-size: 14px !important; }
+#dmPage #dmSendBtn { box-shadow: none !important; }
+
+/* Responsive: collapse the rail without squeezing the actual content. */
+@media (max-width: 980px) {
+  :root { --say-sidebar-width: 178px; --say-layout-gap: 30px; }
+  #container { padding: 28px 22px 60px !important; }
+  #topRight { right: 18px !important; top: 16px !important; }
+}
+@media (max-width: 680px) {
+  #container {
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    column-gap: 15px !important;
+    padding: 12px 10px 40px !important;
+  }
+  #leftMenu {
+    top: 12px !important;
+    height: calc(100vh - 24px) !important;
+    min-height: 0 !important;
+    padding: 5px 0 !important;
+    align-items: center !important;
+  }
+  #leftMenu::before { padding: 8px 0 25px !important; font-size: 20px !important; }
+  #leftMenu button {
+    justify-content: center !important;
+    width: 48px !important;
+    min-height: 46px !important;
+    padding: 7px 3px !important;
+    overflow: hidden !important;
+    font-size: 0 !important;
+  }
+  #leftMenu button::before { flex-basis: 24px; }
+  #leftMenu #themeToggle { justify-content: center !important; width: 48px !important; padding: 7px 3px !important; }
+  #leftMenu #themeToggle img { margin: 0 auto; }
+  #main { max-width: none !important; padding-bottom: 40px !important; }
+  .page { padding-bottom: 36px !important; }
+  .page h2 { margin-bottom: 19px !important; padding-bottom: 15px !important; font-size: 20px !important; }
+  #topRight { top: 10px !important; right: 10px !important; }
+  #accountBtn { min-height: 38px !important; }
+  #accountBtn .accountUserName { display: none !important; }
+  #homePage #postInput { min-height: 100px !important; padding: 15px !important; }
+  #homePage .postPhotoTools { flex-wrap: wrap; gap: 8px !important; padding: 9px !important; }
+  #homePage .postComposerActions { margin-left: auto !important; }
+  #posts { margin-top: 20px !important; }
+  #posts .post { padding: 17px 0 18px !important; }
+  .postText, .postPhotoGrid, .postTime { margin-left: 0 !important; }
+  .postPhotoGrid { width: 100% !important; }
+  #profilePage #profileInfo { padding: 18px 0 !important; }
+  #accountPage .accountForm, #accountPage .accountConfirm { padding: 18px !important; }
+  #dmPage.dmPage[style*="display: block"] { left: 0 !important; width: 100vw !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
