@@ -1016,14 +1016,14 @@ function handleDmTyping() {
 function subscribeDmTyping() {
     if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
     const status=document.getElementById("dmActiveStatus");
-    if(status) status.textContent="ダイレクトメッセージ";
+    if(status){status.textContent="";status.hidden=true;}
     if(!currentUser?.docId||!dmSelectedUserId) return;
     const peerId=dmSelectedUserId;
     dmTypingUnsubscribe=fs.onSnapshot(fs.doc(db,"dmTyping",dmTypingDocId(peerId,currentUser.docId)),snapshot=>{
         const data=snapshot.exists()?snapshot.data():null;
         const active=Boolean(data&&data.active&&Number(data.expiresAt)>Date.now());
         const peer=dmCachedUsers.find(user=>user.id===peerId);
-        if(status) status.textContent=active?(peer?.nickname||"User")+" is typing...":"ダイレクトメッセージ";
+        if(status){status.textContent=active?(peer?.nickname||"User")+" is typing...":"";status.hidden=!active;}
     },error=>console.warn("DM入力状態を受信できませんでした:",error));
 }
 function markDmMessagesAsRead(conversation) {
