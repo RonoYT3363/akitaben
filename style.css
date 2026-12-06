@@ -2449,3 +2449,7 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 .profilePhotoHint{margin:0;color:var(--text-sub);font-size:11px}
 #accountBtn .accountAvatar{overflow:hidden}
 #dmPage .dmUserAvatar,#dmPage .dmActiveAvatar{overflow:hidden}
+
+.postAuthorAvatar{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin-right:9px;overflow:hidden;border:1.5px solid var(--say-gold);border-radius:50%;background:color-mix(in srgb,var(--say-gold) 15%,var(--surface-color));color:var(--say-gold-deep);font-size:13px;font-weight:800;vertical-align:middle}
+.postAuthorAvatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.postHeader{display:flex;align-items:center;gap:5px}
