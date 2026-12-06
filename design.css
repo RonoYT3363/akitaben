@@ -380,3 +380,18 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Desktop DM workspace starts after the navigation rail and its gutter. */
+@media (min-width: 821px) {
+  #dmPage.dmPage[style*="display: block"] {
+    left: calc(max(0px, (100vw - var(--say-layout-width)) / 2) + 30px + var(--say-sidebar-width) + var(--say-layout-gap)) !important;
+    right: 0 !important;
+    width: auto !important;
+  }
+}
+@media (min-width: 821px) and (max-width: 980px) {
+  #dmPage.dmPage[style*="display: block"] {
+    left: calc(22px + var(--say-sidebar-width) + var(--say-layout-gap)) !important;
+  }
+}
