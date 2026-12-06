@@ -3475,3 +3475,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (min-width: 901px) and (max-width: 1280px) {
   #topRight { right: max(16px, calc(100vw - 984px)) !important; }
 }
+
+
+/* 管理画面は通常のサイドバーには表示しない */
+#leftMenu #equipmentAdminMenuBtn { display: none !important; }
