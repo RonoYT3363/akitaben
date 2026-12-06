@@ -395,3 +395,20 @@ button { -webkit-tap-highlight-color: transparent; }
     left: calc(22px + var(--say-sidebar-width) + var(--say-layout-gap)) !important;
   }
 }
+
+
+/* Keep the primary navigation at one viewport anchor in both normal and DM views. */
+@media (min-width: 681px) and (min-width: 981px) {
+  #leftMenu {
+    position: fixed !important;
+    top: 62px !important;
+    left: calc(max(0px, (100vw - var(--say-layout-width)) / 2) + 30px) !important;
+  }
+}
+@media (min-width: 681px) and (max-width: 980px) {
+  #leftMenu {
+    position: fixed !important;
+    top: 56px !important;
+    left: 22px !important;
+  }
+}
