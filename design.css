@@ -403,5 +403,7 @@ button { -webkit-tap-highlight-color: transparent; }
     position: fixed !important;
     top: 62px !important;
     left: 0 !important;
+    width: var(--say-sidebar-width) !important;
+    min-width: var(--say-sidebar-width) !important;
   }
 }
