@@ -2417,3 +2417,24 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     display:block!important;
     background:var(--bg-color)!important;
 }
+
+
+/* DMメッセージと写真を少しコンパクトに */
+#dmPage .dmConversation {
+    gap: 9px !important;
+    padding: 16px max(18px, 3vw) !important;
+}
+#dmPage .dmBubble {
+    max-width: min(62%, 520px) !important;
+    padding: 8px 11px !important;
+}
+#dmPage .dmBody {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+}
+#dmPage .dmPhotoMessage {
+    max-width: 220px !important;
+}
+#dmPage .dmPhotoMessage img {
+    max-height: 190px !important;
+}
