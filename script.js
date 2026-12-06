@@ -208,6 +208,8 @@ async function addPost() {
             nickname: currentUser?.nickname || "名無し",
             accountId: currentUser?.accountId || "",
             role: currentUser?.role || "user",
+            authorId: currentUser?.docId || "",
+            profileImage: currentUser?.profileImage || null,
             createdAt: fs.serverTimestamp()
         });
         if (input) input.value = "";
@@ -542,6 +544,22 @@ function openAccountEntry() {
 // =====================
 // 右上ボタンおよびメニュー表示の更新
 // =====================
+function createProfileAvatar(profileImage, nickname, className) {
+    const avatar=document.createElement("span");
+    avatar.className=className;
+    avatar.setAttribute("aria-hidden","true");
+    if(profileImage && profileImage.url) {
+        const image=document.createElement("img");
+        image.src=profileImage.url;
+        image.alt="";
+        image.loading="lazy";
+        avatar.appendChild(image);
+    } else {
+        avatar.textContent=(nickname||"？").trim().charAt(0)||"？";
+    }
+    return avatar;
+}
+
 function updateTopRight() {
     try {
         const btn = document.getElementById("accountBtn");
@@ -551,6 +569,15 @@ function updateTopRight() {
             btn.onclick = openAccountEntry;
             const displayName = currentUser?.nickname || "ログイン";
             if (userName) userName.textContent = displayName;
+            const avatarWrap=btn.querySelector(".accountAvatar");
+            if(avatarWrap) {
+                avatarWrap.replaceChildren();
+                if(currentUser?.profileImage?.url) {
+                    const image=document.createElement("img"); image.src=currentUser.profileImage.url; image.alt=""; avatarWrap.appendChild(image);
+                } else {
+                    avatarWrap.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg>';
+                }
+            }
             btn.setAttribute("aria-label", currentUser?.nickname
                 ? `アカウントを開く：${currentUser.nickname}`
                 : "ログイン");
@@ -577,6 +604,11 @@ function renderProfile() {
 
         const badgeHtml = getRoleBadge(currentUser.role);
         el.innerHTML = `
+            <div class="profilePhotoEditor">
+                <div id="profileAvatarPreview" class="profileAvatarPreview"></div>
+                <label class="profilePhotoButton" for="profilePhotoInput">プロフィール画像を変更</label>
+                <p class="profilePhotoHint">JPEG・PNG・WebP／5MBまで</p>
+            </div>
             <p style="font-size: 16px; margin: 8px 0;"><b>ID:</b> ${currentUser.accountId}</p>
             <p style="font-size: 16px; margin: 8px 0; display: flex; align-items: center;">
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
@@ -586,6 +618,10 @@ function renderProfile() {
                 ログアウト
             </button>
         `;
+
+        const avatarPreview=document.getElementById("profileAvatarPreview");
+        if(avatarPreview) avatarPreview.replaceWith(createProfileAvatar(currentUser.profileImage,currentUser.nickname,"profileAvatarPreview"));
+        setupProfilePhotoPicker();
 
         const logoutBtn = document.getElementById("logoutBtn");
         if (logoutBtn) {
@@ -604,6 +640,35 @@ function renderProfile() {
     } catch (e) {
         console.error("プロフィールレンダリングエラー:", e);
     }
+}
+
+
+let profilePhotoPickerReady=false;
+function setupProfilePhotoPicker() {
+    const input=document.getElementById("profilePhotoInput");
+    if(!input||profilePhotoPickerReady) return;
+    profilePhotoPickerReady=true;
+    input.addEventListener("change",async()=>{
+        const file=input.files&&input.files[0]; input.value="";
+        if(!file) return;
+        if(!PHOTO_TYPES.includes(file.type)){alert("JPEG・PNG・WebP形式の画像を選んでください。");return;}
+        if(file.size>PHOTO_MAX_BYTES){alert("画像は5MB以内にしてください。");return;}
+        const button=document.querySelector(".profilePhotoButton");
+        if(button){button.textContent="アップロード中…";button.style.pointerEvents="none";}
+        try {
+            const uploaded=await uploadPhotoToCloudinary(file);
+            await fs.updateDoc(fs.doc(db,"users",currentUser.docId),{profileImage:uploaded});
+            currentUser.profileImage=uploaded;
+            localStorage.setItem("user",JSON.stringify(currentUser));
+            updateTopRight();
+            alert("プロフィール画像を更新しました。");
+        } catch(error) {
+            console.error("プロフィール画像更新エラー:",error);
+            alert("プロフィール画像を更新できませんでした。");
+        } finally {
+            if(button){button.textContent="プロフィール画像を変更";button.style.pointerEvents="";}
+        }
+    });
 }
 
 // =====================
@@ -684,7 +749,7 @@ async function loadDmUsers() {
         snap.forEach(userDoc => {
             const user = userDoc.data();
             if (userDoc.id !== currentUser.docId) {
-                dmCachedUsers.push({id:userDoc.id,accountId:String(user.accountId||""),nickname:String(user.nickname||"名無し")});
+                dmCachedUsers.push({id:userDoc.id,accountId:String(user.accountId||""),nickname:String(user.nickname||"名無し"),profileImage:user.profileImage||null});
             }
         });
         dmCachedUsers.sort((a,b)=>a.nickname.localeCompare(b.nickname,"ja"));
@@ -725,9 +790,7 @@ function renderDmUserList() {
         button.type="button";
         button.className="dmUserItem"+(user.id===dmSelectedUserId?" isActive":"");
         button.setAttribute("aria-pressed",user.id===dmSelectedUserId?"true":"false");
-        const avatar=document.createElement("span");
-        avatar.className="dmUserAvatar";
-        avatar.textContent=(user.nickname||"？").trim().charAt(0)||"？";
+        const avatar=createProfileAvatar(user.profileImage,user.nickname,"dmUserAvatar");
         const details=document.createElement("span");
         details.className="dmUserDetails";
         const name=document.createElement("span");
@@ -789,6 +852,11 @@ function renderDmConversation() {
     }
     const activeName=document.getElementById("dmActiveName");
     if(activeName) activeName.textContent=selected.nickname||"名無し";
+    const activeAvatar=document.querySelector("#dmPage .dmActiveAvatar");
+    if(activeAvatar) {
+        const nextAvatar=createProfileAvatar(selected.profileImage,selected.nickname,"dmActiveAvatar");
+        activeAvatar.replaceWith(nextAvatar);
+    }
     document.getElementById("dmPage")?.classList.add("dmHasSelection");
     renderDmUserList();
     const conversation=dmMessages.filter(message=>
@@ -915,9 +983,11 @@ async function sendDirectMessage() {
             fromId:currentUser.docId,
             fromAccountId:currentUser.accountId||"",
             fromNickname:currentUser.nickname||"名無し",
+            fromProfileImage:currentUser.profileImage||null,
             toId:recipientId,
             toAccountId:recipient.accountId,
             toNickname:recipient.nickname,
+            toProfileImage:recipient.profileImage||null,
             text,
             ...(uploadedImage?{image:uploadedImage}:{}),
             createdAt:fs.serverTimestamp()
