@@ -2402,3 +2402,18 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     stroke-linejoin:round;
     flex:none;
 }
+
+
+/* DM送信写真：青い既定ボタン色を打ち消し、ゴールド枠＋チャット背景の余白に統一 */
+#dmPage .dmBubble .dmPhotoMessage,
+#dmPage .dmBubble button.dmPhotoMessage {
+    box-sizing:border-box!important;
+    border:2px solid var(--say-gold,#b58b36)!important;
+    background:var(--bg-color)!important;
+    color:var(--text-main)!important;
+    box-shadow:none!important;
+}
+#dmPage .dmBubble .dmPhotoMessage > img {
+    display:block!important;
+    background:var(--bg-color)!important;
+}
