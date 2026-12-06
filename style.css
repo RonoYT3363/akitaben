@@ -2496,3 +2496,8 @@ body:has(#dmPage[style*="display: block"]) #topRight {
     cursor:pointer;
     accent-color:var(--say-gold);
 }
+
+
+/* DM既読・入力中表示 */
+#dmPage .dmReadReceipt{margin-top:4px;color:var(--text-sub);font-size:10px;font-weight:700;line-height:1.2;text-align:right}
+#dmPage #dmActiveStatus{min-height:14px;font-size:11px;color:var(--text-sub)}
