@@ -169,6 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
     })();
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     applyTheme(savedTheme || document.documentElement.dataset.theme || preferredTheme);
+    // 起動時は必ずホームから開始する
+    showPage("homePage");
 
     const button = document.getElementById("themeToggle");
     if (button) button.addEventListener("click", toggleTheme);
