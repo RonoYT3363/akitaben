@@ -101,7 +101,6 @@
 
     <div id="leftMenu">
         <button onclick="showPage('homePage')">ホーム</button>
-        <button onclick="showPage('searchPage')">検索</button> 
         
         <button id="equipmentAdminMenuBtn" onclick="showPage('equipmentAdminPage')" style="display:none;">管理画面</button>
         <button id="accountMenuBtn" onclick="openAccountEntry()">アカウント</button>
@@ -130,15 +129,6 @@
             </div>
             <div id="postPhotoPreview" class="photoPreviewGrid" aria-live="polite"></div>
             <div id="posts"></div>
-        </div>
-
-        <div id="searchPage" class="page" style="display:none;">
-            <h2>投稿検索</h2>
-            <div class="searchForm">
-                <input id="searchInput" placeholder="What are you looking for?">
-                <button onclick="searchPosts()" class="searchButton">検索</button>
-            </div>
-            <div id="searchResults" style="margin-top: 20px; display: flex; flex-direction: column; gap: 16px;"></div>
         </div>
 
         <div id="equipmentAdminPage" class="page" style="display:none;">
