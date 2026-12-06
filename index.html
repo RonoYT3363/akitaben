@@ -204,7 +204,7 @@
                         <div class="dmActiveAvatar" aria-hidden="true">●</div>
                         <div class="dmChatHeading">
                             <div id="dmActiveName" class="dmActiveName">会話を選択</div>
-                            <div class="dmActiveStatus">ダイレクトメッセージ</div>
+                            <div id="dmActiveStatus" class="dmActiveStatus">ダイレクトメッセージ</div>
                         </div>
                     </header>
                     <div id="dmConversation" class="dmConversation" aria-live="polite"><p class="dmEmpty">左側から友達を選択してください。</p></div>
@@ -243,7 +243,8 @@ import {
     serverTimestamp,
     doc,        
     deleteDoc,
-    updateDoc
+    updateDoc,
+    setDoc
 }
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -272,7 +273,8 @@ window.fs = {
     serverTimestamp,
     doc,        
     deleteDoc,
-    updateDoc
+    updateDoc,
+    setDoc
 };
 
 </script>
