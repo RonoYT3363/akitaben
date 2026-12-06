@@ -2475,3 +2475,24 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 .profileCropActions .profileCropSave{background:var(--say-gold-deep);border-color:var(--say-gold-deep);color:#fff}
 .profileCropActions button:disabled{opacity:.6;cursor:wait}
 .profileCropHint{margin-top:12px;text-align:center}
+
+
+/* プロフィール画像ズームスライダーの可動域を広げる */
+.profileCropZoomLabel{
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    width:100%!important;
+    max-width:100%!important;
+    gap:9px!important;
+}
+.profileCropZoomLabel input[type="range"]{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:0!important;
+    cursor:pointer;
+    accent-color:var(--say-gold);
+}
