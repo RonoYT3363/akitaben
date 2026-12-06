@@ -1,3 +1,48 @@
+/* SAY — restrained blue identity */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --say-bg: #f4f7fb;
+  --say-surface: #ffffff;
+  --say-surface-soft: #edf3fa;
+  --say-text: #1f2d40;
+  --say-muted: #748399;
+  --say-line: #dce5f0;
+  --say-accent: #4779b8;
+  --say-accent-hover: #345f98;
+  --bg-color: var(--say-bg);
+  --surface-color: var(--say-surface);
+  --input-bg: var(--say-surface-soft);
+  --text-main: var(--say-text);
+  --text-sub: var(--say-muted);
+  --border-color: var(--say-line);
+  --primary-color: var(--say-accent);
+  --primary-hover: var(--say-accent-hover);
+  --say-gold: var(--say-accent);
+  --say-gold-deep: var(--say-accent-hover);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --say-bg: #101827;
+  --say-surface: #162235;
+  --say-surface-soft: #1d2d44;
+  --say-text: #e8eef7;
+  --say-muted: #9aaac0;
+  --say-line: #2b3d56;
+  --say-accent: #6b9bd3;
+  --say-accent-hover: #8ab3e2;
+  --bg-color: var(--say-bg);
+  --surface-color: var(--say-surface);
+  --input-bg: var(--say-surface-soft);
+  --text-main: var(--say-text);
+  --text-sub: var(--say-muted);
+  --border-color: var(--say-line);
+  --primary-color: var(--say-accent);
+  --primary-hover: var(--say-accent-hover);
+  --say-gold: var(--say-accent);
+  --say-gold-deep: var(--say-accent-hover);
+}
+
 /* SAY — structural design system
    Dedicated layout layer. Keeps application behavior in style.css/script.js. */
 :root {
