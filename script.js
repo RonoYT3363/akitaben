@@ -297,6 +297,7 @@ function loadPosts() {
                         ${timeText}
                     </div>
                 `;
+                div.querySelector(".postHeader")?.prepend(createProfileAvatar(p.profileImage,p.nickname,"postAuthorAvatar"));
                 posts.appendChild(div);
             });
         });
@@ -365,6 +366,7 @@ async function searchPosts() {
                         ${timeText}
                     </div>
                 `;
+                div.querySelector(".postHeader")?.prepend(createProfileAvatar(p.profileImage,p.nickname,"postAuthorAvatar"));
                 resultsDiv.appendChild(div);
             }
         });
