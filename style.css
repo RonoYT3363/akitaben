@@ -3479,3 +3479,172 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 /* 管理画面は通常のサイドバーには表示しない */
 #leftMenu #equipmentAdminMenuBtn { display: none !important; }
+
+
+/* SAY — visual refinement v3 */
+/* A quieter, warmer visual identity. Layout and existing controls remain intact. */
+:root {
+  --say-bg: #f6f4ef;
+  --say-surface: #fffefa;
+  --say-surface-soft: #f2f0e9;
+  --say-text: #292b27;
+  --say-muted: #85847b;
+  --say-line: #e7e3d9;
+  --say-accent: #9b7942;
+  --say-accent-hover: #806236;
+  --say-focus: rgba(155,121,66,.2);
+  --bg-color: var(--say-bg);
+  --surface-color: var(--say-surface);
+  --input-bg: var(--say-surface-soft);
+  --text-main: var(--say-text);
+  --text-sub: var(--say-muted);
+  --border-color: var(--say-line);
+  --primary-color: var(--say-accent);
+  --primary-hover: var(--say-accent-hover);
+  --say-gold: var(--say-accent);
+  --say-gold-deep: var(--say-accent-hover);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --say-bg: #f6f4ef;
+  --say-surface: #fffefa;
+  --say-surface-soft: #f2f0e9;
+  --say-text: #292b27;
+  --say-muted: #85847b;
+  --say-line: #e7e3d9;
+  --say-accent: #9b7942;
+  --say-accent-hover: #806236;
+  --say-focus: rgba(155,121,66,.2);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --say-bg: #111310;
+  --say-surface: #191c18;
+  --say-surface-soft: #22261f;
+  --say-text: #eeece4;
+  --say-muted: #a09f92;
+  --say-line: #30342c;
+  --say-accent: #c6a66b;
+  --say-accent-hover: #ddc18b;
+  --say-focus: rgba(198,166,107,.24);
+}
+#container { background: var(--say-bg) !important; }
+#leftMenu {
+  background: var(--say-bg) !important;
+  border-right-color: var(--say-line) !important;
+}
+#leftMenu::before {
+  padding: 8px 15px 38px;
+  font-size: 30px;
+  letter-spacing: -.085em;
+}
+#leftMenu button {
+  min-height: 49px;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.015em;
+}
+#leftMenu button::before { transition: color .16s ease, transform .16s ease; }
+#leftMenu button:hover {
+  background: color-mix(in srgb, var(--say-accent) 8%, var(--say-surface)) !important;
+}
+#container:has(#homePage[style*="display: block"]) #leftMenu button[onclick*="homePage"],
+#container:has(#dmPage[style*="display: block"]) #leftMenu button[onclick*="openDmPage"],
+#container:has(#profilePage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"],
+#container:has(#accountPage[style*="display: block"]) #leftMenu button[onclick*="openAccountEntry"] {
+  background: color-mix(in srgb, var(--say-accent) 12%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+}
+#leftMenu #themeToggle {
+  border-color: var(--say-line) !important;
+  background: var(--say-surface) !important;
+}
+.page h2 {
+  font-size: 21px !important;
+  letter-spacing: -.04em;
+  backdrop-filter: blur(20px) saturate(120%);
+}
+#accountBtn {
+  border-color: var(--say-line) !important;
+  box-shadow: 0 2px 10px rgba(35,32,24,.045) !important;
+}
+#homePage #postInput {
+  min-height: 116px;
+  border-radius: 18px 18px 0 0 !important;
+  background: var(--say-surface) !important;
+}
+#homePage .postPhotoTools {
+  border-radius: 0 0 18px 18px;
+  background: var(--say-surface) !important;
+}
+#homePage .photoSelectButton {
+  border-color: color-mix(in srgb, var(--say-accent) 28%, var(--say-line)) !important;
+  background: color-mix(in srgb, var(--say-accent) 7%, var(--say-surface)) !important;
+}
+#homePage .postButton,
+#accountPage .accountContinueButton {
+  background: var(--say-accent) !important;
+  border-color: var(--say-accent) !important;
+}
+#homePage .postButton:hover,
+#accountPage .accountContinueButton:hover { background: var(--say-accent-hover) !important; }
+#posts { gap: 12px !important; }
+#posts .post {
+  border-color: var(--say-line) !important;
+  border-radius: 17px !important;
+  box-shadow: 0 2px 9px rgba(35,32,24,.025) !important;
+}
+#posts .post:hover {
+  border-color: color-mix(in srgb, var(--say-accent) 32%, var(--say-line)) !important;
+}
+.postAuthorAvatar,
+#accountBtn .accountAvatar,
+#dmPage .dmUserAvatar,
+#dmPage .dmActiveAvatar {
+  background: color-mix(in srgb, var(--say-accent) 13%, var(--say-surface-soft)) !important;
+  color: var(--say-accent) !important;
+}
+#profilePage #profileInfo,
+#accountPage .accountForm,
+#accountPage .accountConfirm {
+  border-color: var(--say-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 12px rgba(35,32,24,.025) !important;
+}
+#profilePage .profileAvatarPreview {
+  border-color: color-mix(in srgb, var(--say-accent) 25%, var(--say-surface)) !important;
+}
+#profilePage .profilePhotoButton {
+  border-color: color-mix(in srgb, var(--say-accent) 35%, var(--say-line)) !important;
+  background: color-mix(in srgb, var(--say-accent) 8%, var(--say-surface)) !important;
+  color: var(--say-accent) !important;
+}
+#dmPage .dmSidebar,
+#dmPage .dmChatHeader,
+#dmPage .dmComposerWrap { background: var(--say-surface) !important; }
+#dmPage .dmSidebar { border-right-color: var(--say-line) !important; }
+#dmPage .dmUserItem.isActive {
+  background: color-mix(in srgb, var(--say-accent) 11%, var(--say-surface)) !important;
+}
+#dmPage .dmMine,
+#dmPage #dmSendBtn {
+  border-color: var(--say-accent) !important;
+  background: var(--say-accent) !important;
+  color: #fffefa !important;
+}
+#dmPage .dmTheirs {
+  border-color: var(--say-line) !important;
+  background: var(--say-surface) !important;
+}
+#dmPage .dmComposer {
+  border-radius: 17px !important;
+  background: var(--say-surface-soft) !important;
+}
+#dmPage .dmComposer textarea { background: transparent !important; }
+:root[data-theme="dark"] #posts .post,
+:root[data-theme="dark"] #profilePage #profileInfo,
+:root[data-theme="dark"] #accountPage .accountForm,
+:root[data-theme="dark"] #accountPage .accountConfirm {
+  box-shadow: none !important;
+}
+#leftMenu #equipmentAdminMenuBtn { display: none !important; }
