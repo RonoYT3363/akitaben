@@ -3469,3 +3469,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Keep the account shortcut aligned with the right edge of the feed. */
+.sidebarSettings { margin-top: auto; }
+@media (min-width: 901px) and (max-width: 1280px) {
+  #topRight { right: calc(100vw - 984px) !important; }
+}
