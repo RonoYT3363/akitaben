@@ -834,6 +834,10 @@ function setupProfilePhotoPicker() {
 // ページ切替
 // =====================
 function showPage(id) {
+    if(id!=="dmPage") {
+        stopDmTyping();
+        if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+    }
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });
@@ -930,6 +934,7 @@ async function loadDmUsers() {
         });
         if(dmSelectedUserId&&dmCachedUsers.some(user=>user.id===dmSelectedUserId)) select.value=dmSelectedUserId;
         else { dmSelectedUserId=""; select.value=""; }
+        subscribeDmTyping();
         renderDmUserList();
         renderDmConversation();
     } catch(error) {
