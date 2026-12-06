@@ -646,30 +646,187 @@ function renderProfile() {
 
 
 let profilePhotoPickerReady=false;
+let profileCropState=null;
+
+function closeProfileCropper() {
+    const modal=document.getElementById("profileCropModal");
+    if(modal) modal.remove();
+    if(profileCropState?.imageUrl) URL.revokeObjectURL(profileCropState.imageUrl);
+    profileCropState=null;
+}
+
+function openProfileCropper(file) {
+    closeProfileCropper();
+    const imageUrl=URL.createObjectURL(file);
+    const modal=document.createElement("div");
+    modal.id="profileCropModal";
+    modal.className="profileCropModal";
+    modal.innerHTML=[
+        '<div class="profileCropBackdrop"></div>',
+        '<section class="profileCropDialog" role="dialog" aria-modal="true" aria-labelledby="profileCropTitle">',
+        '<div class="profileCropHeader"><div><h3 id="profileCropTitle">プロフィール画像を調整</h3><p>写真をドラッグして位置を調整できます。</p></div><button type="button" class="profileCropClose" aria-label="閉じる">×</button></div>',
+        '<div class="profileCropViewport"><img class="profileCropImage" alt="切り抜き位置の調整"></div>',
+        '<label class="profileCropZoomLabel" for="profileCropZoom"><span>拡大・縮小</span><input id="profileCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>',
+        '<div class="profileCropActions"><button type="button" class="profileCropReset">リセット</button><div><button type="button" class="profileCropCancel">キャンセル</button><button type="button" class="profileCropSave">この範囲で保存</button></div></div>',
+        '<p class="profileCropHint">円形のアイコンとして表示されます。</p></section>'
+    ].join("");
+    document.body.appendChild(modal);
+    const viewport=modal.querySelector(".profileCropViewport");
+    const image=modal.querySelector(".profileCropImage");
+    const zoom=modal.querySelector("#profileCropZoom");
+    profileCropState={file,imageUrl,image,viewport,baseWidth:0,baseHeight:0,offsetX:0,offsetY:0,zoom:1,dragging:false,pointerX:0,pointerY:0};
+
+    function clampCropOffsets() {
+        const state=profileCropState;
+        if(!state) return;
+        const size=state.viewport.clientWidth;
+        state.offsetX=Math.min(0,Math.max(size-state.baseWidth*state.zoom,state.offsetX));
+        state.offsetY=Math.min(0,Math.max(size-state.baseHeight*state.zoom,state.offsetY));
+    }
+    function updateProfileCropPosition() {
+        const state=profileCropState;
+        if(!state) return;
+        const size=state.viewport.clientWidth;
+        const width=state.baseWidth*state.zoom;
+        const height=state.baseHeight*state.zoom;
+        clampCropOffsets();
+        state.image.style.width=width+"px";
+        state.image.style.height=height+"px";
+        state.image.style.left=((size-width)/2+state.offsetX)+"px";
+        state.image.style.top=((size-height)/2+state.offsetY)+"px";
+    }
+    image.onload=()=>{
+        const size=viewport.clientWidth;
+        const scale=Math.max(size/image.naturalWidth,size/image.naturalHeight);
+        profileCropState.baseWidth=image.naturalWidth*scale;
+        profileCropState.baseHeight=image.naturalHeight*scale;
+        updateProfileCropPosition();
+    };
+    image.src=imageUrl;
+
+    zoom.addEventListener("input",()=>{
+        const state=profileCropState;
+        if(!state) return;
+        const ratio=Number(zoom.value)/state.zoom;
+        state.zoom=Number(zoom.value);
+        state.offsetX*=ratio;
+        state.offsetY*=ratio;
+        updateProfileCropPosition();
+    });
+    modal.querySelector(".profileCropReset").addEventListener("click",()=>{
+        if(!profileCropState) return;
+        profileCropState.zoom=1;
+        profileCropState.offsetX=0;
+        profileCropState.offsetY=0;
+        zoom.value="1";
+        updateProfileCropPosition();
+    });
+    modal.querySelector(".profileCropClose").addEventListener("click",closeProfileCropper);
+    modal.querySelector(".profileCropCancel").addEventListener("click",closeProfileCropper);
+    modal.querySelector(".profileCropBackdrop").addEventListener("click",closeProfileCropper);
+    image.addEventListener("pointerdown",event=>{
+        if(!profileCropState) return;
+        profileCropState.dragging=true;
+        profileCropState.pointerX=event.clientX;
+        profileCropState.pointerY=event.clientY;
+        image.setPointerCapture(event.pointerId);
+    });
+    image.addEventListener("pointermove",event=>{
+        const state=profileCropState;
+        if(!state?.dragging) return;
+        state.offsetX+=event.clientX-state.pointerX;
+        state.offsetY+=event.clientY-state.pointerY;
+        state.pointerX=event.clientX;
+        state.pointerY=event.clientY;
+        updateProfileCropPosition();
+    });
+    const stopDragging=()=>{if(profileCropState) profileCropState.dragging=false;};
+    image.addEventListener("pointerup",stopDragging);
+    image.addEventListener("pointercancel",stopDragging);
+
+    modal.querySelector(".profileCropSave").addEventListener("click",async event=>{
+        const state=profileCropState;
+        if(!state||!state.image.naturalWidth) return;
+        const saveButton=event.currentTarget;
+        saveButton.disabled=true;
+        saveButton.textContent="準備中…";
+        try {
+            const size=state.viewport.clientWidth;
+            const width=state.baseWidth*state.zoom;
+            const left=(size-width)/2+state.offsetX;
+            const top=(size-state.baseHeight*state.zoom)/2+state.offsetY;
+            const scale=width/state.image.naturalWidth;
+            const sourceX=Math.max(0,-left/scale);
+            const sourceY=Math.max(0,-top/scale);
+            const sourceSize=size/scale;
+            const canvas=document.createElement("canvas");
+            canvas.width=512;
+            canvas.height=512;
+            canvas.getContext("2d").drawImage(state.image,sourceX,sourceY,sourceSize,sourceSize,0,0,512,512);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+            if(!blob) throw new Error("画像を加工できませんでした。");
+            const croppedFile=new File([blob],"say-profile.jpg",{type:"image/jpeg"});
+            if(croppedFile.size>PHOTO_MAX_BYTES) throw new Error("調整後の画像が5MBを超えています。");
+            closeProfileCropper();
+            await saveProfilePhoto(croppedFile);
+        } catch(error) {
+            console.error("プロフィール画像の調整エラー:",error);
+            alert(error.message||"画像を調整できませんでした。");
+            saveButton.disabled=false;
+            saveButton.textContent="この範囲で保存";
+        }
+    });
+}
+
+async function saveProfilePhoto(file) {
+    const button=document.querySelector(".profilePhotoButton");
+    if(button){button.textContent="アップロード中…";button.style.pointerEvents="none";}
+    try {
+        const uploaded=await uploadPhotoToCloudinary(file);
+        await fs.updateDoc(fs.doc(db,"users",currentUser.docId),{profileImage:uploaded});
+        currentUser.profileImage=uploaded;
+        localStorage.setItem("user",JSON.stringify(currentUser));
+        await updateExistingPostAvatars(uploaded);
+        updateTopRight();
+        if(typeof dmCachedUsers!=="undefined") {
+            dmCachedUsers=dmCachedUsers.map(user=>user.id===currentUser.docId?{...user,profileImage:uploaded}:user);
+            renderDmUserList();
+        }
+        alert("プロフィール画像を更新しました。");
+    } catch(error) {
+        console.error("プロフィール画像更新エラー:",error);
+        alert(error.message||"プロフィール画像を更新できませんでした。");
+    } finally {
+        if(button){button.textContent="プロフィール画像を変更";button.style.pointerEvents="";}
+    }
+}
+
+async function updateExistingPostAvatars(profileImage) {
+    try {
+        const snapshot=await fs.getDocs(fs.collection(db,"posts"));
+        const updates=[];
+        snapshot.forEach(postDoc=>{
+            if(postDoc.data().authorId===currentUser.docId) {
+                updates.push(fs.updateDoc(fs.doc(db,"posts",postDoc.id),{profileImage}));
+            }
+        });
+        await Promise.all(updates);
+    } catch(error) {
+        console.warn("過去の投稿へのプロフィール画像反映を一部完了できませんでした:",error);
+    }
+}
+
 function setupProfilePhotoPicker() {
     const input=document.getElementById("profilePhotoInput");
     if(!input||profilePhotoPickerReady) return;
     profilePhotoPickerReady=true;
-    input.addEventListener("change",async()=>{
-        const file=input.files&&input.files[0]; input.value="";
+    input.addEventListener("change",()=>{
+        const file=input.files&&input.files[0];
+        input.value="";
         if(!file) return;
         if(!PHOTO_TYPES.includes(file.type)){alert("JPEG・PNG・WebP形式の画像を選んでください。");return;}
         if(file.size>PHOTO_MAX_BYTES){alert("画像は5MB以内にしてください。");return;}
-        const button=document.querySelector(".profilePhotoButton");
-        if(button){button.textContent="アップロード中…";button.style.pointerEvents="none";}
-        try {
-            const uploaded=await uploadPhotoToCloudinary(file);
-            await fs.updateDoc(fs.doc(db,"users",currentUser.docId),{profileImage:uploaded});
-            currentUser.profileImage=uploaded;
-            localStorage.setItem("user",JSON.stringify(currentUser));
-            updateTopRight();
-            alert("プロフィール画像を更新しました。");
-        } catch(error) {
-            console.error("プロフィール画像更新エラー:",error);
-            alert("プロフィール画像を更新できませんでした。");
-        } finally {
-            if(button){button.textContent="プロフィール画像を変更";button.style.pointerEvents="";}
-        }
+        openProfileCropper(file);
     });
 }
 
