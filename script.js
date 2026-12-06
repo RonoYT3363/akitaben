@@ -882,6 +882,11 @@ let dmCachedUsers = [];
 let dmMessages = [];
 let selectedDmFile = null;
 let selectedDmPreviewUrl = "";
+let dmTypingUnsubscribe = null;
+let dmTypingTimer = null;
+let dmTypingLastWrite = 0;
+let dmTypingActive = false;
+const dmReadPending = new Set();
 
 function openDmPage() {
     showPage("dmPage");
@@ -963,7 +968,9 @@ function renderDmUserList() {
         button.addEventListener("click",()=>{
             const select=document.getElementById("dmRecipient");
             if(select) select.value=user.id;
+            stopDmTyping();
             dmSelectedUserId=user.id;
+            subscribeDmTyping();
             renderDmUserList();
             renderDmConversation();
             document.getElementById("dmPage")?.classList.add("dmHasSelection");
@@ -973,6 +980,57 @@ function renderDmUserList() {
     });
 }
 
+function dmTypingDocId(fromId,toId) {
+    return String(fromId)+"_"+String(toId);
+}
+async function writeDmTyping(active,recipientId=dmSelectedUserId) {
+    if(!currentUser?.docId||!recipientId) return;
+    try {
+        await fs.setDoc(fs.doc(db,"dmTyping",dmTypingDocId(currentUser.docId,recipientId)),{
+            fromId:currentUser.docId,toId:recipientId,active:Boolean(active),
+            expiresAt:active?Date.now()+5000:0,updatedAt:fs.serverTimestamp()
+        });
+    } catch(error) { console.warn("DM入力状態を更新できませんでした:",error); }
+}
+function stopDmTyping() {
+    if(dmTypingTimer) clearTimeout(dmTypingTimer);
+    dmTypingTimer=null;
+    if(dmTypingActive){dmTypingActive=false;writeDmTyping(false);}
+}
+function handleDmTyping() {
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    dmTypingActive=true;
+    const now=Date.now();
+    if(now-dmTypingLastWrite>=2000){dmTypingLastWrite=now;writeDmTyping(true);}
+    if(dmTypingTimer) clearTimeout(dmTypingTimer);
+    dmTypingTimer=setTimeout(()=>{
+        dmTypingTimer=null;
+        if(dmTypingActive){dmTypingActive=false;writeDmTyping(false);}
+    },1500);
+}
+function subscribeDmTyping() {
+    if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+    const status=document.getElementById("dmActiveStatus");
+    if(status) status.textContent="ダイレクトメッセージ";
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    const peerId=dmSelectedUserId;
+    dmTypingUnsubscribe=fs.onSnapshot(fs.doc(db,"dmTyping",dmTypingDocId(peerId,currentUser.docId)),snapshot=>{
+        const data=snapshot.exists()?snapshot.data():null;
+        const active=Boolean(data&&data.active&&Number(data.expiresAt)>Date.now());
+        const peer=dmCachedUsers.find(user=>user.id===peerId);
+        if(status) status.textContent=active?(peer?.nickname||"User")+" is typing...":"ダイレクトメッセージ";
+    },error=>console.warn("DM入力状態を受信できませんでした:",error));
+}
+function markDmMessagesAsRead(conversation) {
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    conversation.forEach(message=>{
+        if(message.toId!==currentUser.docId||message.fromId!==dmSelectedUserId||message.readAt||dmReadPending.has(message.id)) return;
+        dmReadPending.add(message.id);
+        fs.updateDoc(fs.doc(db,"dmMessages",message.id),{readAt:fs.serverTimestamp()})
+            .catch(error=>console.warn("DM既読状態を更新できませんでした:",error))
+            .finally(()=>dmReadPending.delete(message.id));
+    });
+}
 function subscribeDmMessages() {
     if(dmUnsubscribe||!currentUser) return;
     try {
@@ -1022,6 +1080,10 @@ function renderDmConversation() {
         (message.fromId===currentUser.docId&&message.toId===dmSelectedUserId)||
         (message.fromId===dmSelectedUserId&&message.toId===currentUser.docId)
     ).reverse();
+    markDmMessagesAsRead(conversation);
+    const latestReadMessageId=[...conversation].reverse().find(message=>
+        message.fromId===currentUser.docId&&message.readAt
+    )?.id||"";
     if(!conversation.length) {
         const empty=document.createElement("p");
         empty.className="dmEmpty";
@@ -1061,6 +1123,12 @@ function renderDmConversation() {
             time.textContent=message.createdAt.toDate().toLocaleString("ja-JP",{dateStyle:"short",timeStyle:"short"});
         } else time.textContent="送信直後";
         bubble.appendChild(time);
+        if(message.id===latestReadMessageId) {
+            const receipt=document.createElement("div");
+            receipt.className="dmReadReceipt";
+            receipt.textContent="Read";
+            bubble.appendChild(receipt);
+        }
         area.appendChild(bubble);
     });
     area.scrollTop=area.scrollHeight;
@@ -1135,6 +1203,7 @@ async function sendDirectMessage() {
     if(!recipient) {alert("送信先を再読み込みしてください。");return;}
     const button=document.getElementById("dmSendBtn");
     if(button) button.disabled=true;
+    stopDmTyping();
     try {
         let uploadedImage=null;
         if(photoFile) uploadedImage=await uploadPhotoToCloudinary(photoFile);
@@ -1165,12 +1234,23 @@ document.addEventListener("DOMContentLoaded",()=>{
     const select=document.getElementById("dmRecipient");
     const input=document.getElementById("dmMessageInput");
     setupDmPhotoPicker();
-    if(select) select.addEventListener("change",()=>{dmSelectedUserId=select.value;renderDmUserList();renderDmConversation();});
-    const mobileBack=document.getElementById("dmMobileBack");
-    if(mobileBack) mobileBack.addEventListener("click",()=>document.getElementById("dmPage")?.classList.remove("dmHasSelection"));
-    if(input) input.addEventListener("keydown",event=>{
-        if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendDirectMessage();}
+    if(select) select.addEventListener("change",()=>{
+        stopDmTyping();dmSelectedUserId=select.value;subscribeDmTyping();renderDmUserList();renderDmConversation();
     });
+    const mobileBack=document.getElementById("dmMobileBack");
+    if(mobileBack) mobileBack.addEventListener("click",()=>{
+        stopDmTyping();
+        if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+        document.getElementById("dmPage")?.classList.remove("dmHasSelection");
+    });
+    if(input) {
+        input.addEventListener("input",handleDmTyping);
+        input.addEventListener("blur",stopDmTyping);
+        input.addEventListener("keydown",event=>{
+            if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendDirectMessage();}
+        });
+    }
+    window.addEventListener("pagehide",stopDmTyping);
 });
 
 
