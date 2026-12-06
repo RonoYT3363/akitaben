@@ -3473,5 +3473,5 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* Keep the account shortcut aligned with the right edge of the feed. */
 .sidebarSettings { margin-top: auto; }
 @media (min-width: 901px) and (max-width: 1280px) {
-  #topRight { right: calc(100vw - 984px) !important; }
+  #topRight { right: max(16px, calc(100vw - 984px)) !important; }
 }
