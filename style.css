@@ -2501,3 +2501,15 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 /* DM既読・入力中表示 */
 #dmPage .dmReadReceipt{margin-top:4px;color:var(--text-sub);font-size:10px;font-weight:700;line-height:1.2;text-align:right}
 #dmPage #dmActiveStatus{min-height:14px;font-size:11px;color:var(--text-sub)}
+
+
+/* 入力中表示をメッセージ一覧と入力欄の間に配置 */
+#dmPage #dmActiveStatus {
+    min-height: 14px;
+    margin: 0 3px 7px;
+    padding: 0;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--text-sub);
+}
+#dmPage #dmActiveStatus[hidden] { display: none !important; }
