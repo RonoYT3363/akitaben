@@ -2453,3 +2453,25 @@ body:has(#dmPage[style*="display: block"]) #topRight {
 .postAuthorAvatar{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin-right:9px;overflow:hidden;border:1.5px solid var(--say-gold);border-radius:50%;background:color-mix(in srgb,var(--say-gold) 15%,var(--surface-color));color:var(--say-gold-deep);font-size:13px;font-weight:800;vertical-align:middle}
 .postAuthorAvatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .postHeader{display:flex;align-items:center;gap:5px}
+
+
+/* プロフィール画像の正方形クロップ編集 */
+.profileCropModal{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px}
+.profileCropBackdrop{position:absolute;inset:0;background:rgba(0,0,0,.72)}
+.profileCropDialog{position:relative;z-index:1;width:min(100%,440px);max-height:calc(100vh - 36px);overflow:auto;padding:20px;border:1px solid var(--border-color);border-radius:14px;background:var(--surface-color);color:var(--text-main);box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.profileCropHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.profileCropHeader h3{margin:0 0 5px;font-size:18px}
+.profileCropHeader p,.profileCropHint{margin:0;color:var(--text-sub);font-size:12px}
+.profileCropClose{width:32px;height:32px;min-width:32px;padding:0;border:1px solid var(--border-color);border-radius:50%;background:transparent;color:var(--text-main);font-size:22px;line-height:1}
+.profileCropViewport{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto 18px;overflow:hidden;border:2px solid var(--say-gold);border-radius:50%;background:#171717;touch-action:none}
+.profileCropImage{position:absolute;max-width:none;max-height:none;object-fit:fill;user-select:none;-webkit-user-drag:none;cursor:grab;touch-action:none}
+.profileCropImage:active{cursor:grabbing}
+.profileCropZoomLabel{display:flex;align-items:center;gap:14px;margin:0 auto 18px;max-width:300px;font-size:13px;font-weight:700}
+.profileCropZoomLabel input{flex:1;min-width:0;accent-color:var(--say-gold)}
+.profileCropActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profileCropActions>div{display:flex;gap:8px}
+.profileCropActions button{min-height:38px;padding:8px 12px;border:1px solid var(--say-gold);border-radius:7px;background:transparent;color:var(--say-gold-deep);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .profileCropActions button{color:var(--say-gold)}
+.profileCropActions .profileCropSave{background:var(--say-gold-deep);border-color:var(--say-gold-deep);color:#fff}
+.profileCropActions button:disabled{opacity:.6;cursor:wait}
+.profileCropHint{margin-top:12px;text-align:center}
