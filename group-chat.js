@@ -224,9 +224,36 @@
         area.scrollTop = area.scrollHeight;
     }
 
-    function showCreateGroupDialog() {
+    async function showCreateGroupDialog() {
         const user = typeof currentUser !== "undefined" ? currentUser : null;
         if (!user?.docId) { alert("グループを作成するにはログインしてください。"); return; }
+        const createButton = byId("dmCreateGroupBtn");
+        if (createButton) createButton.disabled = true;
+        try {
+            // グループ作成を開く時点で最新のusersを取得する。
+            // DM一覧の初回読み込み完了タイミングに依存させない。
+            const snapshot = await fs.getDocs(fs.collection(db, "users"));
+            dmCachedUsers = [];
+            snapshot.forEach(userDoc => {
+                const data = userDoc.data();
+                if (userDoc.id !== user.docId) {
+                    dmCachedUsers.push({
+                        id: userDoc.id,
+                        accountId: String(data.accountId || ""),
+                        nickname: String(data.nickname || "名無し"),
+                        profileImage: data.profileImage || null
+                    });
+                }
+            });
+            dmCachedUsers.sort((a,b) => a.nickname.localeCompare(b.nickname, "ja"));
+        } catch (error) {
+            console.error("グループメンバー一覧の取得に失敗しました:", error);
+            alert("ユーザー一覧を読み込めませんでした。通信状況やFirestoreの設定を確認してください。");
+            if (createButton) createButton.disabled = false;
+            return;
+        } finally {
+            if (createButton) createButton.disabled = false;
+        }
         let modal = byId("dmCreateGroupModal");
         if (!modal) {
             modal = document.createElement("div");
