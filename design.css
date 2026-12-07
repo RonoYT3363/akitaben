@@ -417,8 +417,8 @@ button { -webkit-tap-highlight-color: transparent; }
 #dmPage .dmGroupToolbar[hidden],#dmPage .dmGroupList[hidden]{display:none!important}
 #dmPage #dmCreateGroupBtn{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border:1px solid var(--say-line)!important;border-radius:50%!important;background:var(--say-surface-soft)!important;color:var(--say-accent)!important;font-size:19px!important}
 #dmPage .dmGroupAvatar{display:grid;place-items:center;font-size:12px;font-weight:800}
-#dmPage .dmGroupModal{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.42)}
-#dmPage .dmGroupModal[hidden]{display:none!important}
+.dmGroupModal{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.42)}
+.dmGroupModal[hidden]{display:none!important}
 .dmGroupDialog{width:min(460px,100%);max-height:min(680px,90vh);display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--say-line);border-radius:16px;background:var(--say-surface);color:var(--say-text);box-shadow:0 18px 60px rgba(0,0,0,.2)}
 .dmGroupDialogHeader{display:flex;align-items:center;justify-content:space-between;font-size:17px}
 .dmGroupDialogHeader button{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--say-line)!important;border-radius:50%!important;background:var(--say-surface-soft)!important;color:var(--say-muted)!important;font-size:20px!important}
