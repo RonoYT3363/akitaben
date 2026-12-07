@@ -407,3 +407,31 @@ button { -webkit-tap-highlight-color: transparent; }
     min-width: var(--say-sidebar-width) !important;
   }
 }
+
+
+/* SAY group chat — reuses the existing DM workspace and theme tokens. */
+#dmPage .dmModeTabs{display:flex;gap:5px;padding:10px 12px 4px;border-bottom:1px solid var(--say-line);background:var(--say-surface)}
+#dmPage .dmModeTab{flex:1;min-height:34px!important;padding:6px 10px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:var(--say-muted)!important;font-size:12px!important;font-weight:700}
+#dmPage .dmModeTab.isActive{border-color:var(--say-line)!important;background:var(--say-surface-soft)!important;color:var(--say-accent)!important}
+#dmPage .dmGroupToolbar{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 5px;color:var(--say-muted);font-size:11px;font-weight:700}
+#dmPage .dmGroupToolbar[hidden],#dmPage .dmGroupList[hidden]{display:none!important}
+#dmPage #dmCreateGroupBtn{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border:1px solid var(--say-line)!important;border-radius:50%!important;background:var(--say-surface-soft)!important;color:var(--say-accent)!important;font-size:19px!important}
+#dmPage .dmGroupAvatar{display:grid;place-items:center;font-size:12px;font-weight:800}
+#dmPage .dmGroupModal{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.42)}
+#dmPage .dmGroupModal[hidden]{display:none!important}
+.dmGroupDialog{width:min(460px,100%);max-height:min(680px,90vh);display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--say-line);border-radius:16px;background:var(--say-surface);color:var(--say-text);box-shadow:0 18px 60px rgba(0,0,0,.2)}
+.dmGroupDialogHeader{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+.dmGroupDialogHeader button{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--say-line)!important;border-radius:50%!important;background:var(--say-surface-soft)!important;color:var(--say-muted)!important;font-size:20px!important}
+.dmGroupNameLabel,.dmGroupMemberHeading{font-size:12px;font-weight:750;color:var(--say-muted)}
+#dmGroupNameInput{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--say-line)!important;border-radius:9px!important;background:var(--say-surface-soft)!important;color:var(--say-text)!important}
+.dmGroupMemberChoices{min-height:100px;max-height:280px;overflow:auto;border:1px solid var(--say-line);border-radius:10px;padding:6px}
+.dmGroupMemberChoice{display:flex;align-items:center;gap:10px;padding:9px;border-radius:7px;font-size:13px;cursor:pointer}
+.dmGroupMemberChoice:hover{background:var(--say-surface-soft)}
+.dmGroupMemberChoice input{width:16px;min-height:16px;accent-color:var(--say-accent)}
+.dmGroupNoMembers{padding:14px;color:var(--say-muted);font-size:12px;text-align:center}
+.dmGroupDialogActions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.dmGroupDialogActions button{min-height:38px!important;padding:8px 15px!important;border-radius:8px!important;font-size:12px!important}
+.dmGroupDialogActions .dmGroupCancel{border:1px solid var(--say-line)!important;background:transparent!important;color:var(--say-muted)!important}
+.dmGroupDialogActions .dmGroupCreate{border:1px solid var(--say-accent)!important;background:var(--say-accent)!important;color:#fff!important}
+#dmPage .dmGroupAvatar{background:color-mix(in srgb,var(--say-accent) 16%,var(--say-surface-soft))!important;color:var(--say-accent)!important}
+@media(max-width:640px){.dmGroupDialog{padding:17px}.dmGroupMemberChoices{max-height:38vh}}
