@@ -194,6 +194,15 @@
                         <div class="dmSidebarHeading">メッセージ</div>
                         <button type="button" id="dmRefreshBtn" class="dmRefreshIcon" onclick="loadDmUsers()" aria-label="友達一覧を再読み込み" title="再読み込み">↻</button>
                     </div>
+                    <div class="dmModeTabs" role="tablist" aria-label="会話の種類">
+                        <button type="button" class="dmModeTab isActive" id="dmDirectTab" role="tab" aria-selected="true">個人</button>
+                        <button type="button" class="dmModeTab" id="dmGroupTab" role="tab" aria-selected="false">グループ</button>
+                    </div>
+                    <div class="dmGroupToolbar" id="dmGroupToolbar" hidden>
+                        <span>グループ</span>
+                        <button type="button" id="dmCreateGroupBtn" aria-label="グループを作成">＋</button>
+                    </div>
+                    <div id="dmGroupList" class="dmUserList dmGroupList" aria-label="グループ一覧" hidden></div>
                     <div id="dmUserList" class="dmUserList" aria-label="友達一覧">
                         <p class="dmListHint">ユーザーを読み込み中...</p>
                     </div>
@@ -238,6 +247,7 @@ import {
     collection,
     addDoc,
     query,
+    where,
     orderBy,
     limit,
     onSnapshot,
@@ -268,6 +278,7 @@ window.fs = {
     collection,
     addDoc,
     query,
+    where,
     orderBy,
     limit,
     onSnapshot,
@@ -283,5 +294,6 @@ window.fs = {
 
 
 <script src="script.js?v=say-dm-typing-position-20261206-1"></script>
+<script src="group-chat.js?v=say-group-chat-20261207-1"></script>
 </body>
 </html>
