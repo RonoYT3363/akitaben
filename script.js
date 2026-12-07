@@ -1,6 +1,124 @@
 let currentUser = null;
 
 // =====================
+// Cloudinary 写真アップロード（投稿）
+// =====================
+const CLOUDINARY_CLOUD_NAME = "h0rkzckh";
+const CLOUDINARY_UPLOAD_PRESET = "say_upload";
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+let selectedPostFiles = [];
+
+function escapePhotoHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function renderPhotoHtml(images) {
+    if (!Array.isArray(images) || !images.length) return "";
+    return '<div class="postPhotoGrid">' + images.map((photo, index) => {
+        const url = escapePhotoHtml(photo && photo.url);
+        if (!url) return "";
+        return '<button type="button" class="postPhotoThumb" data-photo-url="' + url +
+            '" aria-label="写真を拡大表示"><img src="' + url +
+            '" alt="投稿写真 ' + (index + 1) + '" loading="lazy"></button>';
+    }).join("") + "</div>";
+}
+
+async function uploadPhotoToCloudinary(file) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const response = await fetch(
+        "https://api.cloudinary.com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/image/upload",
+        { method: "POST", body }
+    );
+    const result = await response.json();
+    if (!response.ok || !result.secure_url) {
+        throw new Error(result.error?.message || "写真をアップロードできませんでした。");
+    }
+    return { url: result.secure_url, publicId: result.public_id || "" };
+}
+
+function updatePostPhotoPreview() {
+    const preview = document.getElementById("postPhotoPreview");
+    if (!preview) return;
+    preview.replaceChildren();
+    selectedPostFiles.forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "photoPreviewItem";
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(file);
+        image.alt = "選択した写真 " + (index + 1);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "photoPreviewRemove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "この写真を外す");
+        remove.addEventListener("click", () => {
+            selectedPostFiles.splice(index, 1);
+            updatePostPhotoPreview();
+        });
+        item.append(image, remove);
+        preview.appendChild(item);
+    });
+}
+
+function setupPostPhotoPicker() {
+    const input = document.getElementById("postPhotoInput");
+    if (!input || input.dataset.ready) return;
+    input.dataset.ready = "1";
+    input.addEventListener("change", () => {
+        const incoming = Array.from(input.files || []);
+        for (const file of incoming) {
+            if (!PHOTO_TYPES.includes(file.type)) {
+                alert("JPEG・PNG・WebP形式の写真を選んでください。");
+                continue;
+            }
+            if (file.size > PHOTO_MAX_BYTES) {
+                alert("写真は1枚5MB以内にしてください。");
+                continue;
+            }
+            if (selectedPostFiles.length >= 4) {
+                alert("投稿に添付できる写真は最大4枚です。");
+                break;
+            }
+            selectedPostFiles.push(file);
+        }
+        input.value = "";
+        updatePostPhotoPreview();
+    });
+}
+
+function setupPhotoLightbox() {
+    if (document.getElementById("photoLightbox")) return;
+    const modal = document.createElement("div");
+    modal.id = "photoLightbox";
+    modal.className = "photoLightbox";
+    modal.hidden = true;
+    modal.innerHTML = '<button type="button" class="photoLightboxClose" aria-label="閉じる">×</button><img alt="拡大写真">';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", event => {
+        if (event.target === modal || event.target.closest(".photoLightboxClose")) {
+            modal.hidden = true;
+            modal.querySelector("img").src = "";
+        }
+    });
+    document.addEventListener("click", event => {
+        const button = event.target.closest("[data-photo-url]");
+        if (!button) return;
+        const image = modal.querySelector("img");
+        image.src = button.dataset.photoUrl;
+        modal.hidden = false;
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.hidden) modal.hidden = true;
+    });
+}
+
+
+// =====================
 // テーマ切り替え
 // =====================
 function applyTheme(theme) {
@@ -8,10 +126,19 @@ function applyTheme(theme) {
     document.documentElement.dataset.theme = selectedTheme;
 
     const button = document.getElementById("themeToggle");
+    const label = document.getElementById("themeToggleLabel");
+    const icon = document.getElementById("themeToggleIcon");
+    const nextLabel = selectedTheme === "dark" ? "ライトモード" : "ダークモード";
+    const nextAria = selectedTheme === "dark" ? "ライトモードに切り替える" : "ダークモードに切り替える";
+    if (label) label.textContent = nextLabel;
     if (button) {
-        button.textContent = selectedTheme === "dark" ? "☀️ ライト" : "🌙 ダーク";
-        button.setAttribute("aria-label", selectedTheme === "dark" ? "ライトテーマに切り替える" : "ダークテーマに切り替える");
-        button.title = selectedTheme === "dark" ? "ライトテーマに切り替える" : "ダークテーマに切り替える";
+        button.setAttribute("aria-label", nextAria);
+        button.title = nextAria;
+    }
+    if (icon) {
+        icon.src = selectedTheme === "dark"
+            ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42'/%3E%3C/svg%3E"
+            : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777e79' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z'/%3E%3C/svg%3E";
     }
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -42,6 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
     })();
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     applyTheme(savedTheme || document.documentElement.dataset.theme || preferredTheme);
+    // 起動時は必ずホームから開始する
+    showPage("homePage");
 
     const button = document.getElementById("themeToggle");
     if (button) button.addEventListener("click", toggleTheme);
@@ -56,6 +185,8 @@ window.addEventListener("load", () => {
     try {
         loadUser();
         updateTopRight();
+        setupPostPhotoPicker();
+        setupPhotoLightbox();
         loadPosts();
     } catch (e) {
         console.error("初期化エラー:", e);
@@ -65,58 +196,32 @@ window.addEventListener("load", () => {
 // =====================
 // 投稿作成
 // =====================
-let pendingAkitaText = "";
-
-function previewAkitaConversion() {
-    const input = document.getElementById("postInput");
-    const preview = document.getElementById("akitaPreview");
-    const previewText = document.getElementById("akitaPreviewText");
-    if (!input || !preview || !previewText) return;
-    const original = input.value.trim();
-    if (!original) {
-        alert("先に投稿文を入力してください。");
-        return;
-    }
-    if (typeof window.convertToAkita !== "function") {
-        alert("秋田弁変換エンジンを読み込めませんでした。");
-        return;
-    }
-    pendingAkitaText = window.convertToAkita(original);
-    previewText.textContent = pendingAkitaText;
-    preview.hidden = false;
-}
-
-function applyAkitaConversion() {
-    const input = document.getElementById("postInput");
-    if (!input || !pendingAkitaText) return;
-    input.value = pendingAkitaText;
-    closeAkitaPreview();
-    input.focus();
-}
-
-function closeAkitaPreview() {
-    const preview = document.getElementById("akitaPreview");
-    if (preview) preview.hidden = true;
-    pendingAkitaText = "";
-}
-
 async function addPost() {
+    const input = document.getElementById("postInput");
+    const text = input ? input.value.trim() : "";
+    if (!text && selectedPostFiles.length === 0) return;
+    const button = document.querySelector("#homePage .postButton");
+    if (button) button.disabled = true;
     try {
-        const input = document.getElementById("postInput");
-        const text = input.value.trim();
-        if (!text) return;
+        const uploadedPhotos = await Promise.all(selectedPostFiles.map(uploadPhotoToCloudinary));
         await fs.addDoc(fs.collection(db, "posts"), {
             text,
+            images: uploadedPhotos,
             nickname: currentUser?.nickname || "名無し",
             accountId: currentUser?.accountId || "",
             role: currentUser?.role || "user",
+            authorId: currentUser?.docId || "",
+            profileImage: currentUser?.profileImage || null,
             createdAt: fs.serverTimestamp()
         });
-        input.value = "";
-        closeAkitaPreview();
+        if (input) input.value = "";
+        selectedPostFiles = [];
+        updatePostPhotoPreview();
     } catch (e) {
         console.error("投稿の作成に失敗しました:", e);
-        alert("投稿できませんでした。時間をおいて再度お試しください。");
+        alert("投稿できませんでした。写真のアップロード状況や通信環境を確認してください。");
+    } finally {
+        if (button) button.disabled = false;
     }
 }
 
@@ -189,10 +294,12 @@ function loadPosts() {
                     <div class="postText">
                         ${p.text || ""}
                     </div>
+                    ${renderPhotoHtml(p.images)}
                     <div class="postTime">
                         ${timeText}
                     </div>
                 `;
+                div.querySelector(".postHeader")?.prepend(createProfileAvatar(p.profileImage,p.nickname,"postAuthorAvatar"));
                 posts.appendChild(div);
             });
         });
@@ -256,10 +363,12 @@ async function searchPosts() {
                     <div class="postText">
                         ${p.text || ""}
                     </div>
+                    ${renderPhotoHtml(p.images)}
                     <div class="postTime">
                         ${timeText}
                     </div>
                 `;
+                div.querySelector(".postHeader")?.prepend(createProfileAvatar(p.profileImage,p.nickname,"postAuthorAvatar"));
                 resultsDiv.appendChild(div);
             }
         });
@@ -275,75 +384,133 @@ async function searchPosts() {
 }
 
 // =====================
-// 登録
+// アカウント統合フロー
 // =====================
-async function register() {
-    try {
-        const id = document.getElementById("regId").value.trim();
-        const name = document.getElementById("regName").value.trim();
-        const pw = document.getElementById("regPw").value;
+let accountFlowStage = "initial";
+let accountPending = null;
 
-        if (!id || !name || !pw) {
-            alert("すべての項目を入力してください。");
+function resetAccountFlow() {
+    accountFlowStage = "initial";
+    accountPending = null;
+    const credentials = document.getElementById("accountCredentialsStep");
+    const registration = document.getElementById("accountRegistrationStep");
+    const confirm = document.getElementById("accountConfirmWrap");
+    const continueBtn = document.getElementById("accountContinueBtn");
+    const status = document.getElementById("accountStatus");
+    const nickname = document.getElementById("accountNicknameInput");
+    const password = document.getElementById("accountPasswordInput");
+    if (credentials) credentials.hidden = false;
+    if (registration) registration.hidden = true;
+    if (confirm) confirm.hidden = true;
+    if (continueBtn) continueBtn.disabled = false;
+    if (status) status.textContent = "";
+    if (nickname) nickname.value = "";
+    if (password) { password.value = ""; password.autocomplete = "current-password"; }
+}
+
+function backToAccountDetails() {
+    accountFlowStage = "nickname";
+    const registration = document.getElementById("accountRegistrationStep");
+    const confirm = document.getElementById("accountConfirmWrap");
+    if (confirm) confirm.hidden = true;
+    if (registration) registration.hidden = false;
+}
+
+async function continueAccount() {
+    const idInput = document.getElementById("accountIdInput");
+    const passwordInput = document.getElementById("accountPasswordInput");
+    const credentials = document.getElementById("accountCredentialsStep");
+    const registration = document.getElementById("accountRegistrationStep");
+    const nicknameInput = document.getElementById("accountNicknameInput");
+    const continueBtn = document.getElementById("accountContinueBtn");
+    const registrationContinueBtn = document.getElementById("accountRegistrationContinueBtn");
+    const status = document.getElementById("accountStatus");
+    if (!idInput || !passwordInput) return;
+
+    if (accountFlowStage === "nickname") {
+        const name = nicknameInput ? nicknameInput.value.trim() : "";
+        if (!name) { alert("ニックネームを入力してください。"); return; }
+        accountPending = { id: idInput.value.trim(), pw: passwordInput.value, name };
+        document.getElementById("accountConfirmId").textContent = accountPending.id;
+        document.getElementById("accountConfirmName").textContent = name;
+        if (registration) registration.hidden = true;
+        document.getElementById("accountConfirmWrap").hidden = false;
+        return;
+    }
+
+    const id = idInput.value.trim();
+    const pw = passwordInput.value;
+    if (!id || !pw) { alert("ユーザーIDとパスワードを入力してください。"); return; }
+
+    if (continueBtn) continueBtn.disabled = true;
+    if (status) status.textContent = "アカウントを確認しています…";
+    try {
+        const snap = await fs.getDocs(fs.collection(db, "users"));
+        let found = null;
+        snap.forEach(userDoc => {
+            const user = userDoc.data();
+            if (String(user.accountId || "") === id) found = { docId: userDoc.id, ...user };
+        });
+        if (found) {
+            if (found.password !== pw) { if (status) status.textContent = ""; alert("パスワードが違います。"); return; }
+            currentUser = { ...found, tokens: found.tokens !== undefined && found.tokens !== null ? found.tokens : 0 };
+            localStorage.setItem("user", JSON.stringify(currentUser));
+            updateTopRight();
+            resetAccountFlow();
+            showPage("homePage");
+            alert("ログインしました。");
             return;
         }
 
-        await fs.addDoc(
-            fs.collection(db, "users"),
-            {
-                accountId: id,
-                nickname: name,
-                password: pw,
-                role: "user",
-                tokens: 0
-            }
-        );
-
-        alert("登録が完了しました。ログインしてください。");
-        showPage("loginPage");
-    } catch (e) {
-        console.error("登録エラー:", e);
+        accountFlowStage = "nickname";
+        const idSummary = document.getElementById("accountStepIdValue");
+        if (idSummary) idSummary.textContent = id;
+        if (credentials) credentials.hidden = true;
+        if (registration) registration.hidden = false;
+        passwordInput.autocomplete = "new-password";
+        if (status) status.textContent = "";
+        if (nicknameInput) nicknameInput.focus();
+    } catch (error) {
+        console.error("アカウント確認エラー:", error);
+        alert("アカウントを確認できませんでした。時間をおいて再度お試しください。");
+    } finally {
+        if (continueBtn) continueBtn.disabled = false;
+        if (registrationContinueBtn) registrationContinueBtn.disabled = false;
     }
 }
 
-// =====================
-// ログイン
-// =====================
-async function login() {
+async function createAccount() {
+    if (!accountPending) return;
+    const createBtn = document.getElementById("accountCreateBtn");
+    if (createBtn) createBtn.disabled = true;
     try {
-        const id = document.getElementById("loginId").value.trim();
-        const pw = document.getElementById("loginPw").value;
-
-        const snap = await fs.getDocs(
-            fs.collection(db, "users")
-        );
-
-        let loggedInUser = null;
-
-        snap.forEach(docSnap => {
-            const u = docSnap.data();
-            if (u.accountId === id && u.password === pw) {
-                loggedInUser = {
-                    docId: docSnap.id, // FirestoreのドキュメントIDを保持
-                    ...u,
-                    // tokensが未設定の古いアカウントでも安全に0をセット
-                    tokens: (u.tokens !== undefined && u.tokens !== null) ? u.tokens : 0
-                };
-            }
-        });
-
-        if (loggedInUser) {
-            currentUser = loggedInUser;
-            localStorage.setItem("user", JSON.stringify(loggedInUser));
-            updateTopRight();
-            showPage("homePage");
-        } else {
-            alert("IDまたはパスワードが間違っています。");
+        const snap = await fs.getDocs(fs.collection(db, "users"));
+        let duplicate = false;
+        snap.forEach(userDoc => { if (String(userDoc.data().accountId || "") === accountPending.id) duplicate = true; });
+        if (duplicate) {
+            alert("このユーザーIDはすでに登録されています。最初からやり直してください。");
+            resetAccountFlow();
+            return;
         }
-    } catch (e) {
-        console.error("ログインエラー:", e);
+        const newUser = { accountId: accountPending.id, nickname: accountPending.name, password: accountPending.pw, role: "user", tokens: 0 };
+        const created = await fs.addDoc(fs.collection(db, "users"), newUser);
+        currentUser = { docId: created.id, ...newUser };
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        updateTopRight();
+        resetAccountFlow();
+        showPage("homePage");
+        alert("アカウントを作成しました。");
+    } catch (error) {
+        console.error("アカウント作成エラー:", error);
+        alert("アカウントを作成できませんでした。時間をおいて再度お試しください。");
+    } finally {
+        if (createBtn) createBtn.disabled = false;
     }
 }
+
+// 旧画面との互換用
+async function register() { return continueAccount(); }
+async function login() { return continueAccount(); }
 
 // =====================
 // ユーザー読込
@@ -367,79 +534,68 @@ function loadUser() {
 // =====================
 // トークン加算およびFirestore更新関数
 // =====================
-async function addTokensToUser(amount) {
-    if (!currentUser) {
-        alert("ログインしていません。");
-        return;
-    }
-
-    try {
-        currentUser.tokens = (currentUser.tokens || 0) + amount;
-        if (currentUser.tokens < 0) currentUser.tokens = 0; // マイナス防止
-
-        // Firestoreのドキュメントを更新
-        if (currentUser.docId) {
-            const userRef = fs.doc(db, "users", currentUser.docId);
-            await fs.updateDoc(userRef, { tokens: currentUser.tokens });
-        }
-
-        // ローカルストレージも更新
-        localStorage.setItem("user", JSON.stringify(currentUser));
-        
-        // 画面の表示を最新に更新
-        updateTopRight();
-    } catch (e) {
-        console.error("トークン更新エラー:", e);
+// 右上ボタンおよびメニュー表示の更新
+// =====================
+function openAccountEntry() {
+    if (currentUser) {
+        showPage("profilePage");
+    } else {
+        resetAccountFlow();
+        showPage("accountPage");
     }
 }
 
 // =====================
 // 右上ボタンおよびメニュー表示の更新
 // =====================
+function createProfileAvatar(profileImage, nickname, className) {
+    const avatar=document.createElement("span");
+    avatar.className=className;
+    avatar.setAttribute("aria-hidden","true");
+    if(profileImage && profileImage.url) {
+        const image=document.createElement("img");
+        image.src=profileImage.url;
+        image.alt="";
+        image.loading="lazy";
+        avatar.appendChild(image);
+    } else {
+        avatar.textContent=(nickname||"？").trim().charAt(0)||"？";
+    }
+    return avatar;
+}
+
 function updateTopRight() {
     try {
         const btn = document.getElementById("accountBtn");
-        const headerToken = document.getElementById("headerToken");
-        const tokenCountSpan = document.getElementById("tokenCount");
-        
-        const loginBtn = document.querySelector("#leftMenu button[onclick*='loginPage']");
-        const registerBtn = document.querySelector("#leftMenu button[onclick*='registerPage']");
-        const profileBtn = document.querySelector("#leftMenu button[onclick*='profilePage']");
-
-        if (!btn) return;
-
-        if (!currentUser) {
-            btn.textContent = "アカウント作成";
-            btn.onclick = () => {
-                showPage("registerPage");
-            };
-
-            if (headerToken) headerToken.style.display = "none";
-
-            if (loginBtn) loginBtn.style.display = "block";
-            if (registerBtn) registerBtn.style.display = "block";
-            if (profileBtn) profileBtn.style.display = "none";
-
-        } else {
-            btn.textContent = currentUser.nickname;
-            btn.onclick = () => {
-                showPage("profilePage");
-            };
-
-            if (headerToken && tokenCountSpan) {
-                tokenCountSpan.textContent = currentUser.tokens !== undefined ? currentUser.tokens : 0;
-                headerToken.style.display = "block";
+        const userName = document.getElementById("accountUserName");
+        const menuBtn = document.getElementById("accountMenuBtn");
+        if (btn) {
+            btn.onclick = openAccountEntry;
+            const displayName = currentUser?.nickname || "ログイン";
+            if (userName) userName.textContent = displayName;
+            const avatarWrap=btn.querySelector(".accountAvatar");
+            if(avatarWrap) {
+                avatarWrap.replaceChildren();
+                if(currentUser?.profileImage?.url) {
+                    const image=document.createElement("img"); image.src=currentUser.profileImage.url; image.alt=""; avatarWrap.appendChild(image);
+                } else {
+                    avatarWrap.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg>';
+                }
             }
-
-            if (loginBtn) loginBtn.style.display = "none";
-            if (registerBtn) registerBtn.style.display = "none";
-            if (profileBtn) profileBtn.style.display = "block";
-
+            btn.setAttribute("aria-label", currentUser?.nickname
+                ? `アカウントを開く：${currentUser.nickname}`
+                : "ログイン");
+            btn.title = currentUser?.nickname || "ログイン";
+        }
+        if (menuBtn) {
+            menuBtn.textContent = "アカウント";
+            menuBtn.onclick = openAccountEntry;
+            menuBtn.style.display = "block";
+        }
+        if (currentUser) {
             renderProfile();
         }
-    } catch (e) {
-        console.error("UI更新エラー:", e);
-    }
+    } catch (e) { console.error("UI更新エラー:", e); }
 }
 
 // =====================
@@ -451,19 +607,25 @@ function renderProfile() {
         if (!el || !currentUser) return;
 
         const badgeHtml = getRoleBadge(currentUser.role);
-        const userTokens = currentUser.tokens !== undefined ? currentUser.tokens : 0;
-
         el.innerHTML = `
+            <div class="profilePhotoEditor">
+                <div id="profileAvatarPreview" class="profileAvatarPreview"></div>
+                <label class="profilePhotoButton" for="profilePhotoInput">プロフィール画像を変更</label>
+                <p class="profilePhotoHint">JPEG・PNG・WebP／5MBまで</p>
+            </div>
             <p style="font-size: 16px; margin: 8px 0;"><b>ID:</b> ${currentUser.accountId}</p>
             <p style="font-size: 16px; margin: 8px 0; display: flex; align-items: center;">
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
-            <p style="font-size: 16px; margin: 8px 0; color: #d97706; font-weight: bold;"><b>所持 Akita Token:</b> 🪙 ${userTokens} 枚</p>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
             </button>
         `;
+
+        const avatarPreview=document.getElementById("profileAvatarPreview");
+        if(avatarPreview) avatarPreview.replaceWith(createProfileAvatar(currentUser.profileImage,currentUser.nickname,"profileAvatarPreview"));
+        setupProfilePhotoPicker();
 
         const logoutBtn = document.getElementById("logoutBtn");
         if (logoutBtn) {
@@ -484,10 +646,200 @@ function renderProfile() {
     }
 }
 
+
+let profilePhotoPickerReady=false;
+let profileCropState=null;
+
+function closeProfileCropper() {
+    const modal=document.getElementById("profileCropModal");
+    if(modal) modal.remove();
+    if(profileCropState?.imageUrl) URL.revokeObjectURL(profileCropState.imageUrl);
+    profileCropState=null;
+}
+
+function openProfileCropper(file) {
+    closeProfileCropper();
+    const imageUrl=URL.createObjectURL(file);
+    const modal=document.createElement("div");
+    modal.id="profileCropModal";
+    modal.className="profileCropModal";
+    modal.innerHTML=[
+        '<div class="profileCropBackdrop"></div>',
+        '<section class="profileCropDialog" role="dialog" aria-modal="true" aria-labelledby="profileCropTitle">',
+        '<div class="profileCropHeader"><div><h3 id="profileCropTitle">プロフィール画像を調整</h3><p>写真をドラッグして位置を調整できます。</p></div><button type="button" class="profileCropClose" aria-label="閉じる">×</button></div>',
+        '<div class="profileCropViewport"><img class="profileCropImage" alt="切り抜き位置の調整"></div>',
+        '<label class="profileCropZoomLabel" for="profileCropZoom"><span>拡大・縮小</span><input id="profileCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>',
+        '<div class="profileCropActions"><button type="button" class="profileCropReset">リセット</button><div><button type="button" class="profileCropCancel">キャンセル</button><button type="button" class="profileCropSave">この範囲で保存</button></div></div>',
+        '<p class="profileCropHint">円形のアイコンとして表示されます。</p></section>'
+    ].join("");
+    document.body.appendChild(modal);
+    const viewport=modal.querySelector(".profileCropViewport");
+    const image=modal.querySelector(".profileCropImage");
+    const zoom=modal.querySelector("#profileCropZoom");
+    profileCropState={file,imageUrl,image,viewport,baseWidth:0,baseHeight:0,offsetX:0,offsetY:0,zoom:1,dragging:false,pointerX:0,pointerY:0};
+
+    function clampCropOffsets() {
+        const state=profileCropState;
+        if(!state) return;
+        const size=state.viewport.clientWidth;
+        state.offsetX=Math.min(0,Math.max(size-state.baseWidth*state.zoom,state.offsetX));
+        state.offsetY=Math.min(0,Math.max(size-state.baseHeight*state.zoom,state.offsetY));
+    }
+    function updateProfileCropPosition() {
+        const state=profileCropState;
+        if(!state) return;
+        const size=state.viewport.clientWidth;
+        const width=state.baseWidth*state.zoom;
+        const height=state.baseHeight*state.zoom;
+        clampCropOffsets();
+        state.image.style.width=width+"px";
+        state.image.style.height=height+"px";
+        state.image.style.left=((size-width)/2+state.offsetX)+"px";
+        state.image.style.top=((size-height)/2+state.offsetY)+"px";
+    }
+    image.onload=()=>{
+        const size=viewport.clientWidth;
+        const scale=Math.max(size/image.naturalWidth,size/image.naturalHeight);
+        profileCropState.baseWidth=image.naturalWidth*scale;
+        profileCropState.baseHeight=image.naturalHeight*scale;
+        updateProfileCropPosition();
+    };
+    image.src=imageUrl;
+
+    zoom.addEventListener("input",()=>{
+        const state=profileCropState;
+        if(!state) return;
+        const ratio=Number(zoom.value)/state.zoom;
+        state.zoom=Number(zoom.value);
+        state.offsetX*=ratio;
+        state.offsetY*=ratio;
+        updateProfileCropPosition();
+    });
+    modal.querySelector(".profileCropReset").addEventListener("click",()=>{
+        if(!profileCropState) return;
+        profileCropState.zoom=1;
+        profileCropState.offsetX=0;
+        profileCropState.offsetY=0;
+        zoom.value="1";
+        updateProfileCropPosition();
+    });
+    modal.querySelector(".profileCropClose").addEventListener("click",closeProfileCropper);
+    modal.querySelector(".profileCropCancel").addEventListener("click",closeProfileCropper);
+    modal.querySelector(".profileCropBackdrop").addEventListener("click",closeProfileCropper);
+    image.addEventListener("pointerdown",event=>{
+        if(!profileCropState) return;
+        profileCropState.dragging=true;
+        profileCropState.pointerX=event.clientX;
+        profileCropState.pointerY=event.clientY;
+        image.setPointerCapture(event.pointerId);
+    });
+    image.addEventListener("pointermove",event=>{
+        const state=profileCropState;
+        if(!state?.dragging) return;
+        state.offsetX+=event.clientX-state.pointerX;
+        state.offsetY+=event.clientY-state.pointerY;
+        state.pointerX=event.clientX;
+        state.pointerY=event.clientY;
+        updateProfileCropPosition();
+    });
+    const stopDragging=()=>{if(profileCropState) profileCropState.dragging=false;};
+    image.addEventListener("pointerup",stopDragging);
+    image.addEventListener("pointercancel",stopDragging);
+
+    modal.querySelector(".profileCropSave").addEventListener("click",async event=>{
+        const state=profileCropState;
+        if(!state||!state.image.naturalWidth) return;
+        const saveButton=event.currentTarget;
+        saveButton.disabled=true;
+        saveButton.textContent="準備中…";
+        try {
+            const size=state.viewport.clientWidth;
+            const width=state.baseWidth*state.zoom;
+            const left=(size-width)/2+state.offsetX;
+            const top=(size-state.baseHeight*state.zoom)/2+state.offsetY;
+            const scale=width/state.image.naturalWidth;
+            const sourceX=Math.max(0,-left/scale);
+            const sourceY=Math.max(0,-top/scale);
+            const sourceSize=size/scale;
+            const canvas=document.createElement("canvas");
+            canvas.width=512;
+            canvas.height=512;
+            canvas.getContext("2d").drawImage(state.image,sourceX,sourceY,sourceSize,sourceSize,0,0,512,512);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+            if(!blob) throw new Error("画像を加工できませんでした。");
+            const croppedFile=new File([blob],"say-profile.jpg",{type:"image/jpeg"});
+            if(croppedFile.size>PHOTO_MAX_BYTES) throw new Error("調整後の画像が5MBを超えています。");
+            closeProfileCropper();
+            await saveProfilePhoto(croppedFile);
+        } catch(error) {
+            console.error("プロフィール画像の調整エラー:",error);
+            alert(error.message||"画像を調整できませんでした。");
+            saveButton.disabled=false;
+            saveButton.textContent="この範囲で保存";
+        }
+    });
+}
+
+async function saveProfilePhoto(file) {
+    const button=document.querySelector(".profilePhotoButton");
+    if(button){button.textContent="アップロード中…";button.style.pointerEvents="none";}
+    try {
+        const uploaded=await uploadPhotoToCloudinary(file);
+        await fs.updateDoc(fs.doc(db,"users",currentUser.docId),{profileImage:uploaded});
+        currentUser.profileImage=uploaded;
+        localStorage.setItem("user",JSON.stringify(currentUser));
+        await updateExistingPostAvatars(uploaded);
+        updateTopRight();
+        if(typeof dmCachedUsers!=="undefined") {
+            dmCachedUsers=dmCachedUsers.map(user=>user.id===currentUser.docId?{...user,profileImage:uploaded}:user);
+            renderDmUserList();
+        }
+        alert("プロフィール画像を更新しました。");
+    } catch(error) {
+        console.error("プロフィール画像更新エラー:",error);
+        alert(error.message||"プロフィール画像を更新できませんでした。");
+    } finally {
+        if(button){button.textContent="プロフィール画像を変更";button.style.pointerEvents="";}
+    }
+}
+
+async function updateExistingPostAvatars(profileImage) {
+    try {
+        const snapshot=await fs.getDocs(fs.collection(db,"posts"));
+        const updates=[];
+        snapshot.forEach(postDoc=>{
+            if(postDoc.data().authorId===currentUser.docId) {
+                updates.push(fs.updateDoc(fs.doc(db,"posts",postDoc.id),{profileImage}));
+            }
+        });
+        await Promise.all(updates);
+    } catch(error) {
+        console.warn("過去の投稿へのプロフィール画像反映を一部完了できませんでした:",error);
+    }
+}
+
+function setupProfilePhotoPicker() {
+    const input=document.getElementById("profilePhotoInput");
+    if(!input||profilePhotoPickerReady) return;
+    profilePhotoPickerReady=true;
+    input.addEventListener("change",()=>{
+        const file=input.files&&input.files[0];
+        input.value="";
+        if(!file) return;
+        if(!PHOTO_TYPES.includes(file.type)){alert("JPEG・PNG・WebP形式の画像を選んでください。");return;}
+        if(file.size>PHOTO_MAX_BYTES){alert("画像は5MB以内にしてください。");return;}
+        openProfileCropper(file);
+    });
+}
+
 // =====================
 // ページ切替
 // =====================
 function showPage(id) {
+    if(id!=="dmPage") {
+        stopDmTyping();
+        if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+    }
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });
@@ -496,6 +848,7 @@ function showPage(id) {
     if (target) {
         target.style.display = "block";
     }
+
 }
 
 // =====================
@@ -513,264 +866,498 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// ==========================================
-// 🏮 竿灯お囃子太鼓ミニゲームロジック
-// ==========================================
-let gameInterval = null;
-let notes = [];
-let gameScore = 0;
-let gameActive = false;
-
-function startKantoGame() {
-    const startBtn = document.getElementById("gameStartBtn");
-    const scoreDisplay = document.getElementById("gameScore");
-    const feedback = document.getElementById("gameFeedback");
-
-    gameScore = 0;
-    notes = [];
-    gameActive = true;
-    if (startBtn) startBtn.style.display = "none";
-    if (scoreDisplay) scoreDisplay.textContent = gameScore;
-    if (feedback) feedback.textContent = "どっこいしょー！リズムに乗ろう！";
-
-    if (gameInterval) clearInterval(gameInterval);
-
-    gameInterval = setInterval(() => {
-        if (!gameActive) return;
-
-        const note = {
-            id: Math.random(),
-            x: 100
-        };
-        notes.push(note);
-    }, 1200);
-
-    window.requestAnimationFrame(updateGameLoop);
-}
-
-function updateGameLoop() {
-    if (!gameActive) return;
-
-    for (let i = notes.length - 1; i >= 0; i--) {
-        notes[i].x -= 1.0;
-
-        if (notes[i].x < -5) {
-            notes.splice(i, 1);
-            showFeedback("MISS...", "#ef4444");
-        }
-    }
-
-    renderGame();
-
-    if (gameActive) {
-        window.requestAnimationFrame(updateGameLoop);
-    }
-}
-
-function renderGame() {
-    const track = document.getElementById("gameTrack");
-    if (!track) return;
-
-    let html = `
-        <div style="position: absolute; left: 20%; top: 0; bottom: 0; width: 4px; background: #ef4444; z-index: 2;"></div>
-        <div style="position: absolute; left: 19%; top: 40%; font-size: 12px; color: #ef4444; font-weight: bold; z-index: 3;">判定ライン</div>
-    `;
-
-    notes.forEach(note => {
-        html += `
-            <div style="position: absolute; left: ${note.x}%; top: 20px; width: 40px; height: 80px; background-color: #dc2626; border-radius: 20px; border: 2px solid #b91c1c; display: flex; align-items: center; justify-content: center; color: #fbbf24; font-weight: bold; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                🏮
-            </div>
-        `;
-    });
-
-    track.innerHTML = html;
-}
-
-function hitTaiko() {
-    if (!gameActive) return;
-
-    let hitIndex = -1;
-    let minDiff = 999;
-
-    notes.forEach((note, index) => {
-        const diff = Math.abs(note.x - 20);
-        if (diff < minDiff) {
-            minDiff = diff;
-            hitIndex = index;
-        }
-    });
-
-    if (hitIndex !== -1 && minDiff < 7) {
-        let earned = 0;
-        if (minDiff < 2.5) {
-            showFeedback("✨ PERFECT! ドンッ！！ (+3 Token)", "#10b981");
-            earned = 3;
-        } else if (minDiff < 5) {
-            showFeedback("👍 GREAT! ポンッ！ (+1 Token)", "#3b82f6");
-            earned = 1;
-        } else {
-            showFeedback("🙂 GOOD (+1 Token)", "#f59e0b");
-            earned = 1;
-        }
-
-        gameScore += earned;
-        const scoreDisplay = document.getElementById("gameScore");
-        if (scoreDisplay) scoreDisplay.textContent = gameScore;
-
-        notes.splice(hitIndex, 1);
-
-        if (gameScore >= 10) {
-            endKantoGame(true);
-        }
-    } else {
-        showFeedback("💥 スカッ…！", "#ef4444");
-    }
-}
-
-function showFeedback(text, color) {
-    const feedback = document.getElementById("gameFeedback");
-    if (feedback) {
-        feedback.textContent = text;
-        feedback.style.color = color;
-    }
-}
-
-async function endKantoGame(success) {
-    gameActive = false;
-    if (gameInterval) clearInterval(gameInterval);
-
-    const startBtn = document.getElementById("gameStartBtn");
-    const feedback = document.getElementById("gameFeedback");
-
-    if (startBtn) startBtn.style.display = "inline-block";
-
-    if (success) {
-        if (feedback) feedback.textContent = `🎉 大成功！ Akita Token ${gameScore}枚ゲットしました！`;
-        await addTokensToUser(gameScore);
-        alert(`お見事！竿灯お囃子ゲームクリア！\n🪙 ${gameScore} Akita Tokenを獲得しました！`);
-    } else {
-        if (feedback) feedback.textContent = "ゲーム終了！";
-    }
-}
-
-// ==========================================
-// 🎁 ガチャ機能ロジック
-// ==========================================
-const gachaItems = [
-    { name: "【ノーマル】 お祭りハッピ", rate: 50 },
-    { name: "【ノーマル】 ババヘラアイス引換券", rate: 30 },
-    { name: "【レア】 黄金の提灯ホルダー", rate: 15 },
-    { name: "【激レア】 伝説の竿灯達人称号", rate: 5 }
-];
-
-async function pullGacha() {
-    const cost = 1; // 1回あたりのコスト
-
-    if (!currentUser || (currentUser.tokens || 0) < cost) {
-        alert("Tokenが足りません！竿灯リズム太鼓ゲームで遊んでTokenを稼ごう！");
-        return;
-    }
-
-    // Tokenを1枚消費してクラウド＆ローカルを更新
-    await addTokensToUser(-cost);
-
-    // 抽選処理
-    const wonItem = lotteryGacha();
-
-    // 結果表示モーダル操作
-    const modal = document.getElementById("gachaModal");
-    const resultText = document.getElementById("gachaResultText");
-    
-    if (modal && resultText) {
-        resultText.textContent = `✨ ${wonItem} をゲット！`;
-        modal.style.display = "flex";
-    }
-}
-
-function lotteryGacha() {
-    const randomNum = Math.random() * 100;
-    let cumulative = 0;
-
-    for (const item of gachaItems) {
-        cumulative += item.rate;
-        if (randomNum < cumulative) {
-            return item.name;
-        }
-    }
-    return gachaItems[0].name;
-}
-
-function closeGachaModal() {
-    const modal = document.getElementById("gachaModal");
-    if (modal) {
-        modal.style.display = "none";
-    }
-}
-
 // =====================
 // グローバル公開
 // =====================
 window.addPost = addPost;
-window.previewAkitaConversion = previewAkitaConversion;
-window.applyAkitaConversion = applyAkitaConversion;
-window.closeAkitaPreview = closeAkitaPreview;
 window.register = register;
 window.login = login;
+window.continueAccount = continueAccount;
+window.createAccount = createAccount;
+window.resetAccountFlow = resetAccountFlow;
+window.backToAccountDetails = backToAccountDetails;
 window.showPage = showPage;
 window.searchPosts = searchPosts;
-window.startKantoGame = startKantoGame;
-window.hitTaiko = hitTaiko;
-window.pullGacha = pullGacha;
-window.closeGachaModal = closeGachaModal;
 
-// ==========================================
-// 地図（Leaflet）初期化
-// ==========================================
-document.addEventListener("DOMContentLoaded", () => {
-    if (!document.getElementById('map')) return;
+// =====================
+// DM 試験版（dm-test ブランチ専用）
+// =====================
+let dmUnsubscribe = null;
+let dmSelectedUserId = "";
+let dmCachedUsers = [];
+let dmMessages = [];
+let selectedDmFile = null;
+let selectedDmPreviewUrl = "";
+let dmTypingUnsubscribe = null;
+let dmTypingTimer = null;
+let dmTypingLastWrite = 0;
+let dmTypingActive = false;
+const dmReadPending = new Set();
 
-    const map = L.map('map').setView([39.7169, 140.1267], 15);
+function openDmPage() {
+    showPage("dmPage");
+    if (!currentUser) {
+        const conversation = document.getElementById("dmConversation");
+        if (conversation) conversation.textContent = "DMを使うにはログインしてください。";
+        return;
+    }
+    loadDmUsers();
+    if (!dmUnsubscribe) subscribeDmMessages();
+}
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
-
-    const userMarker = L.marker([39.7169, 140.1267]).addTo(map)
-        .bindPopup('あなたの現在地（読み込み中...）');
-
-    if ("geolocation" in navigator) {
-        navigator.geolocation.watchPosition(
-            (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-
-                userMarker.setLatLng([lat, lng]);
-                userMarker.getPopup().setContent('現在地にピンを配置しました');
-                map.panTo([lat, lng]);
-            },
-            (error) => {
-                console.error("位置情報の取得失敗:", error.message);
-                userMarker.getPopup().setContent('GPSをONにしてください。');
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
+async function loadDmUsers() {
+    const select = document.getElementById("dmRecipient");
+    if (!select) return;
+    if (!currentUser) {
+        select.innerHTML = '<option value="">ログインしてください</option>';
+        return;
+    }
+    select.innerHTML = '<option value="">ユーザーを読み込み中...</option>';
+    try {
+        const snap = await fs.getDocs(fs.collection(db, "users"));
+        dmCachedUsers = [];
+        snap.forEach(userDoc => {
+            const user = userDoc.data();
+            if (userDoc.id !== currentUser.docId) {
+                dmCachedUsers.push({id:userDoc.id,accountId:String(user.accountId||""),nickname:String(user.nickname||"名無し"),profileImage:user.profileImage||null});
             }
-        );
-    } else {
-        alert("お使いのブラウザは位置情報（GPS）に対応していません。");
+        });
+        dmCachedUsers.sort((a,b)=>a.nickname.localeCompare(b.nickname,"ja"));
+        select.replaceChildren();
+        const placeholder=document.createElement("option");
+        placeholder.value="";
+        placeholder.textContent=dmCachedUsers.length?"送信先を選択":"ほかのユーザーはいません";
+        select.appendChild(placeholder);
+        dmCachedUsers.forEach(user=>{
+            const option=document.createElement("option");
+            option.value=user.id;
+            option.textContent=user.nickname+(user.accountId?" (@"+user.accountId+")":"");
+            select.appendChild(option);
+        });
+        if(dmSelectedUserId&&dmCachedUsers.some(user=>user.id===dmSelectedUserId)) select.value=dmSelectedUserId;
+        else { dmSelectedUserId=""; select.value=""; }
+        subscribeDmTyping();
+        renderDmUserList();
+        renderDmConversation();
+    } catch(error) {
+        console.error("DMユーザー取得エラー:",error);
+        select.innerHTML='<option value="">ユーザーを読み込めませんでした</option>';
+    }
+}
+
+function renderDmUserList() {
+    const list=document.getElementById("dmUserList");
+    if(!list) return;
+    list.replaceChildren();
+    if(!dmCachedUsers.length) {
+        const empty=document.createElement("p");
+        empty.className="dmListHint";
+        empty.textContent="ほかのユーザーはいません";
+        list.appendChild(empty);
+        return;
+    }
+    dmCachedUsers.forEach(user=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="dmUserItem"+(user.id===dmSelectedUserId?" isActive":"");
+        button.setAttribute("aria-pressed",user.id===dmSelectedUserId?"true":"false");
+        const avatar=createProfileAvatar(user.profileImage,user.nickname,"dmUserAvatar");
+        const details=document.createElement("span");
+        details.className="dmUserDetails";
+        const name=document.createElement("span");
+        name.className="dmUserName";
+        name.textContent=user.nickname||"名無し";
+        const account=document.createElement("span");
+        account.className="dmUserAccount";
+        account.textContent=user.accountId?"@"+user.accountId:"SAY";
+        details.append(name,account);
+        button.append(avatar,details);
+        button.addEventListener("click",()=>{
+            const select=document.getElementById("dmRecipient");
+            if(select) select.value=user.id;
+            stopDmTyping();
+            dmSelectedUserId=user.id;
+            subscribeDmTyping();
+            renderDmUserList();
+            renderDmConversation();
+            document.getElementById("dmPage")?.classList.add("dmHasSelection");
+            document.getElementById("dmMessageInput")?.focus();
+        });
+        list.appendChild(button);
+    });
+}
+
+function dmTypingDocId(fromId,toId) {
+    return String(fromId)+"_"+String(toId);
+}
+async function writeDmTyping(active,recipientId=dmSelectedUserId) {
+    if(!currentUser?.docId||!recipientId) return;
+    try {
+        await fs.setDoc(fs.doc(db,"dmTyping",dmTypingDocId(currentUser.docId,recipientId)),{
+            fromId:currentUser.docId,toId:recipientId,active:Boolean(active),
+            expiresAt:active?Date.now()+5000:0,updatedAt:fs.serverTimestamp()
+        });
+    } catch(error) { console.warn("DM入力状態を更新できませんでした:",error); }
+}
+function stopDmTyping() {
+    if(dmTypingTimer) clearTimeout(dmTypingTimer);
+    dmTypingTimer=null;
+    if(dmTypingActive){dmTypingActive=false;writeDmTyping(false);}
+}
+function handleDmTyping() {
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    dmTypingActive=true;
+    const now=Date.now();
+    if(now-dmTypingLastWrite>=2000){dmTypingLastWrite=now;writeDmTyping(true);}
+    if(dmTypingTimer) clearTimeout(dmTypingTimer);
+    dmTypingTimer=setTimeout(()=>{
+        dmTypingTimer=null;
+        if(dmTypingActive){dmTypingActive=false;writeDmTyping(false);}
+    },1500);
+}
+function subscribeDmTyping() {
+    if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+    const status=document.getElementById("dmActiveStatus");
+    if(status){status.textContent="";status.hidden=true;}
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    const peerId=dmSelectedUserId;
+    dmTypingUnsubscribe=fs.onSnapshot(fs.doc(db,"dmTyping",dmTypingDocId(peerId,currentUser.docId)),snapshot=>{
+        const data=snapshot.exists()?snapshot.data():null;
+        const active=Boolean(data&&data.active&&Number(data.expiresAt)>Date.now());
+        const peer=dmCachedUsers.find(user=>user.id===peerId);
+        if(status){status.textContent=active?(peer?.nickname||"User")+" is typing...":"";status.hidden=!active;}
+    },error=>console.warn("DM入力状態を受信できませんでした:",error));
+}
+function markDmMessagesAsRead(conversation) {
+    if(!currentUser?.docId||!dmSelectedUserId) return;
+    conversation.forEach(message=>{
+        if(message.toId!==currentUser.docId||message.fromId!==dmSelectedUserId||message.readAt||dmReadPending.has(message.id)) return;
+        dmReadPending.add(message.id);
+        fs.updateDoc(fs.doc(db,"dmMessages",message.id),{readAt:fs.serverTimestamp()})
+            .catch(error=>console.warn("DM既読状態を更新できませんでした:",error))
+            .finally(()=>dmReadPending.delete(message.id));
+    });
+}
+function subscribeDmMessages() {
+    if(dmUnsubscribe||!currentUser) return;
+    try {
+        const q=fs.query(fs.collection(db,"dmMessages"),fs.orderBy("createdAt","desc"),fs.limit(100));
+        dmUnsubscribe=fs.onSnapshot(q,snapshot=>{
+            dmMessages=[];
+            snapshot.forEach(messageDoc=>dmMessages.push({id:messageDoc.id,...messageDoc.data()}));
+            renderDmConversation();
+        },error=>{
+            console.error("DM受信エラー:",error);
+            const area=document.getElementById("dmConversation");
+            if(area) area.textContent="メッセージを読み込めませんでした。";
+        });
+    } catch(error) {
+        console.error("DM初期化エラー:",error);
+    }
+}
+
+function renderDmConversation() {
+    const area=document.getElementById("dmConversation");
+    const select=document.getElementById("dmRecipient");
+    if(!area||!currentUser) return;
+    if(select&&select.value!==dmSelectedUserId) dmSelectedUserId=select.value;
+    area.replaceChildren();
+    if(!dmSelectedUserId) {
+        const empty=document.createElement("p");
+        empty.className="dmEmpty";
+        empty.textContent="送信先を選ぶと会話が表示されます。";
+        area.appendChild(empty);
+        return;
+    }
+    const selected=dmCachedUsers.find(user=>user.id===dmSelectedUserId);
+    if(!selected) {
+        area.textContent="送信先が見つかりません。ユーザーを再読み込みしてください。";
+        return;
+    }
+    const activeName=document.getElementById("dmActiveName");
+    if(activeName) activeName.textContent=selected.nickname||"名無し";
+    const activeAvatar=document.querySelector("#dmPage .dmActiveAvatar");
+    if(activeAvatar) {
+        const nextAvatar=createProfileAvatar(selected.profileImage,selected.nickname,"dmActiveAvatar");
+        activeAvatar.replaceWith(nextAvatar);
+    }
+    document.getElementById("dmPage")?.classList.add("dmHasSelection");
+    renderDmUserList();
+    const conversation=dmMessages.filter(message=>
+        (message.fromId===currentUser.docId&&message.toId===dmSelectedUserId)||
+        (message.fromId===dmSelectedUserId&&message.toId===currentUser.docId)
+    ).reverse();
+    markDmMessagesAsRead(conversation);
+    const latestReadMessageId=[...conversation].reverse().find(message=>
+        message.fromId===currentUser.docId&&message.readAt
+    )?.id||"";
+    if(!conversation.length) {
+        const empty=document.createElement("p");
+        empty.className="dmEmpty";
+        empty.textContent=selected.nickname+" さんとのメッセージはまだありません。";
+        area.appendChild(empty);
+        return;
+    }
+    conversation.forEach(message=>{
+        const bubble=document.createElement("div");
+        bubble.className="dmBubble"+(message.fromId===currentUser.docId?" dmMine":" dmTheirs");
+        const sender=document.createElement("div");
+        sender.className="dmSender";
+        sender.textContent=message.fromNickname||"名無し";
+        if(message.image&&message.image.url) {
+            const imageButton=document.createElement("button");
+            imageButton.type="button";
+            imageButton.className="dmPhotoMessage";
+            imageButton.dataset.photoUrl=message.image.url;
+            imageButton.setAttribute("aria-label","写真を拡大表示");
+            const image=document.createElement("img");
+            image.src=message.image.url;
+            image.alt="DMで送信された写真";
+            image.loading="lazy";
+            imageButton.appendChild(image);
+            bubble.appendChild(imageButton);
+        }
+        bubble.appendChild(sender);
+        if(message.text) {
+            const body=document.createElement("div");
+            body.className="dmBody";
+            body.textContent=message.text;
+            bubble.appendChild(body);
+        }
+        const time=document.createElement("div");
+        time.className="dmTime";
+        if(message.createdAt&&typeof message.createdAt.toDate==="function") {
+            time.textContent=message.createdAt.toDate().toLocaleString("ja-JP",{dateStyle:"short",timeStyle:"short"});
+        } else time.textContent="送信直後";
+        bubble.appendChild(time);
+        if(message.id===latestReadMessageId) {
+            const receipt=document.createElement("div");
+            receipt.className="dmReadReceipt";
+            receipt.textContent="Read";
+            bubble.appendChild(receipt);
+        }
+        area.appendChild(bubble);
+    });
+    area.scrollTop=area.scrollHeight;
+}
+
+function updateDmPhotoPreview() {
+    const preview=document.getElementById("dmPhotoPreview");
+    if(!preview) return;
+    preview.replaceChildren();
+    if(!selectedDmFile||!selectedDmPreviewUrl) return;
+    const item=document.createElement("div");
+    item.className="photoPreviewItem dmPhotoPreviewItem";
+    const image=document.createElement("img");
+    image.src=selectedDmPreviewUrl;
+    image.alt="送信する写真のプレビュー";
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="photoPreviewRemove";
+    remove.textContent="×";
+    remove.setAttribute("aria-label","この写真を外す");
+    remove.addEventListener("click",clearDmPhoto);
+    item.append(image,remove);
+    preview.appendChild(item);
+}
+
+function clearDmPhoto() {
+    if(selectedDmPreviewUrl) URL.revokeObjectURL(selectedDmPreviewUrl);
+    selectedDmFile=null;
+    selectedDmPreviewUrl="";
+    const input=document.getElementById("dmPhotoInput");
+    if(input) input.value="";
+    updateDmPhotoPreview();
+}
+
+function setupDmPhotoPicker() {
+    const input=document.getElementById("dmPhotoInput");
+    if(!input||input.dataset.ready) return;
+    input.dataset.ready="1";
+    input.addEventListener("change",()=>{
+        const file=input.files&&input.files[0];
+        if(!file) return;
+        if(!PHOTO_TYPES.includes(file.type)) {
+            alert("JPEG・PNG・WebP形式の写真を選んでください。");
+            input.value="";
+            return;
+        }
+        if(file.size>PHOTO_MAX_BYTES) {
+            alert("写真は1枚5MB以内にしてください。");
+            input.value="";
+            return;
+        }
+        if(selectedDmPreviewUrl) URL.revokeObjectURL(selectedDmPreviewUrl);
+        selectedDmFile=file;
+        selectedDmPreviewUrl=URL.createObjectURL(file);
+        input.value="";
+        updateDmPhotoPreview();
+    });
+}
+
+async function sendDirectMessage() {
+    if(!currentUser||!currentUser.docId) {alert("DMを送るにはログインしてください。");return;}
+    const select=document.getElementById("dmRecipient");
+    const input=document.getElementById("dmMessageInput");
+    if(!select||!input) return;
+    const recipientId=select.value;
+    const text=input.value.trim();
+    const photoFile=selectedDmFile;
+    if(!recipientId) {alert("送信先を選択してください。");return;}
+    if(!text&&!photoFile) {alert("メッセージまたは写真を入力してください。");return;}
+    if(text.length>2000) {alert("メッセージは2,000文字以内にしてください。");return;}
+    const recipient=dmCachedUsers.find(user=>user.id===recipientId);
+    if(!recipient) {alert("送信先を再読み込みしてください。");return;}
+    const button=document.getElementById("dmSendBtn");
+    if(button) button.disabled=true;
+    stopDmTyping();
+    try {
+        let uploadedImage=null;
+        if(photoFile) uploadedImage=await uploadPhotoToCloudinary(photoFile);
+        await fs.addDoc(fs.collection(db,"dmMessages"),{
+            fromId:currentUser.docId,
+            fromAccountId:currentUser.accountId||"",
+            fromNickname:currentUser.nickname||"名無し",
+            fromProfileImage:currentUser.profileImage||null,
+            toId:recipientId,
+            toAccountId:recipient.accountId,
+            toNickname:recipient.nickname,
+            toProfileImage:recipient.profileImage||null,
+            text,
+            ...(uploadedImage?{image:uploadedImage}:{}),
+            createdAt:fs.serverTimestamp()
+        });
+        input.value="";
+        clearDmPhoto();
+    } catch(error) {
+        console.error("DM送信エラー:",error);
+        alert("送信できませんでした。通信状況やCloudinary・Firestoreの設定を確認してください。");
+    } finally {
+        if(button) button.disabled=false;
+    }
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+    const select=document.getElementById("dmRecipient");
+    const input=document.getElementById("dmMessageInput");
+    setupDmPhotoPicker();
+    if(select) select.addEventListener("change",()=>{
+        stopDmTyping();dmSelectedUserId=select.value;subscribeDmTyping();renderDmUserList();renderDmConversation();
+    });
+    const mobileBack=document.getElementById("dmMobileBack");
+    if(mobileBack) mobileBack.addEventListener("click",()=>{
+        stopDmTyping();
+        if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
+        document.getElementById("dmPage")?.classList.remove("dmHasSelection");
+    });
+    if(input) {
+        input.addEventListener("input",handleDmTyping);
+        input.addEventListener("blur",stopDmTyping);
+        input.addEventListener("keydown",event=>{
+            if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendDirectMessage();}
+        });
+    }
+    window.addEventListener("pagehide",stopDmTyping);
+});
+
+
+// =====================
+// サイト全体のフォント選択・プレビュー
+// =====================
+(() => {
+    const STORAGE_KEY = "say-font-family";
+    const DEFAULT_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif';
+    const modal = () => document.getElementById("fontPickerModal");
+    const select = () => document.getElementById("fontPickerSelect");
+    const sample = () => document.getElementById("fontPickerSample");
+    const currentLabel = () => document.getElementById("fontPickerCurrent");
+
+    function familyStack(name) {
+        return '"' + name.replace(/"/g, "") + '", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    }
+    function applyFont(name, save) {
+        const family = name ? familyStack(name) : DEFAULT_FONT;
+        document.documentElement.style.setProperty("--say-font-family", family);
+        if (save) {
+            try {
+                if (name) localStorage.setItem(STORAGE_KEY, name);
+                else localStorage.removeItem(STORAGE_KEY);
+            } catch (error) {
+                console.warn("フォント設定を保存できませんでした:", error);
+            }
+        }
+        if (currentLabel()) currentLabel().textContent = name || "標準フォント";
+    }
+    function previewFont(name) {
+        if (sample()) sample().style.fontFamily = name ? familyStack(name) : DEFAULT_FONT;
+        if (currentLabel()) currentLabel().textContent = name || "標準フォント";
+    }
+    function openPicker() {
+        const panel = modal();
+        if (!panel) return;
+        let saved = "";
+        try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (error) {}
+        if (select()) select().value = saved;
+        previewFont(saved);
+        panel.hidden = false;
+        panel.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        if (select()) select().focus();
+    }
+    function closePicker() {
+        const panel = modal();
+        if (!panel) return;
+        panel.hidden = true;
+        panel.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        let saved = "";
+        try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (error) {}
+        applyFont(saved, false);
+        const opener = document.getElementById("fontPickerOpen");
+        if (opener) opener.focus();
     }
 
-    const originalShowPage = window.showPage;
-    window.showPage = function(id) {
-        originalShowPage(id);
-        if (id === 'akitamonPage') {
-            setTimeout(() => {
-                map.invalidateSize();
-            }, 100);
-        }
-    };
-});
+    document.addEventListener("DOMContentLoaded", () => {
+        let saved = "";
+        try { saved = localStorage.getItem(STORAGE_KEY) || ""; } catch (error) {}
+        applyFont(saved, false);
+
+        const opener = document.getElementById("fontPickerOpen");
+        const picker = select();
+        const done = document.getElementById("fontPickerDone");
+        const reset = document.getElementById("fontPickerReset");
+        if (opener) opener.addEventListener("click", openPicker);
+        if (picker) picker.addEventListener("change", () => {
+            previewFont(picker.value);
+            applyFont(picker.value, false);
+        });
+        if (done) done.addEventListener("click", () => {
+            applyFont(picker ? picker.value : "", true);
+            closePicker();
+        });
+        if (reset) reset.addEventListener("click", () => {
+            if (picker) picker.value = "";
+            previewFont("");
+            applyFont("", true);
+        });
+        document.querySelectorAll("[data-font-close]").forEach(button => {
+            button.addEventListener("click", closePicker);
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && modal() && !modal().hidden) closePicker();
+        });
+    });
+})();
+
+
+// ==========================================
+// GitHub連携：装備品管理（オーナー用）
+// ==========================================
+function isEquipmentOwner() {
+    return !!currentUser && String(currentUser.role || "").toLowerCase() === "owner";
+}
+
+function updateEquipmentAdminAccess() {
+    const button = document.getElementById("equipmentAdminMenuBtn");
+    if (button) button.style.display = isEquipmentOwner() ? "block" : "none";
+}
