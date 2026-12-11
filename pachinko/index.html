@@ -3,32 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Akita Pachinko</title>
+  <meta name="theme-color" content="#17130b">
+  <title>SAY クルーンゲーム（テスト）</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main class="machine">
-    <header class="machine__header">
-      <p class="eyebrow">SAY-さい- MINI GAME</p>
-      <h1>AKITA PACHINKO</h1>
-      <p class="muted">演出・物理演算テスト</p>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="back-link" href="../">← SAYに戻る</a>
+      <span class="test-label">TEST MODE</span>
     </header>
 
-    <section class="settings" aria-label="ゲーム設定">
-      <label for="rate">1回転あたりのレート（Token）</label>
-      <div class="settings__row">
-        <input id="rate" type="number" min="1" step="1" value="1">
-        <button id="start-button" type="button">玉を発射</button>
-      </div>
-      <p class="muted">現在は試作画面です。既存のToken残高とはまだ接続していません。</p>
+    <section class="intro">
+      <p class="eyebrow">SAY MINI GAME</p>
+      <h1>クルーンチャレンジ</h1>
+      <p>2つのNEXTを突破して、3段目の景品抽選へ。</p>
     </section>
 
-    <section class="playfield" aria-label="パチンコ盤面">
-      <canvas id="machine-canvas" width="420" height="640">
-        Canvasに対応したブラウザで開いてください。
-      </canvas>
-      <div id="status" class="status" role="status">発射ボタンでテストできます</div>
+    <section class="status-panel" aria-label="ゲーム状態">
+      <div><span class="stat-label">所持玉</span><strong>∞</strong></div>
+      <div><span class="stat-label">プレイ</span><strong id="play-count">0回</strong></div>
+      <div><span class="stat-label">景品到達</span><strong id="prize-count">0回</strong></div>
     </section>
+
+    <section class="machine-card">
+      <div class="stage-heading">
+        <div>
+          <span class="stage-kicker" id="stage-kicker">STAGE 1 / 3</span>
+          <h2 id="stage-title">第1クルーン</h2>
+        </div>
+        <span class="probability" id="stage-probability">NEXT 1 / 10</span>
+      </div>
+      <div class="bowl-wrap">
+        <canvas id="bowl" width="720" height="470" aria-label="10穴のクルーン"></canvas>
+      </div>
+      <p class="machine-message" id="machine-message" role="status" aria-live="polite">投入ボタンで玉を発射！</p>
+      <button class="launch-button" id="launch-button" type="button">● 玉を投入</button>
+      <p class="fairness-note">各段階の10穴はすべて均等確率。抽選結果の操作・確率補正はありません。</p>
+    </section>
+
+    <section class="stage-track" aria-label="ゲーム進行">
+      <div class="track-step is-current" id="track-1"><span>1</span><b>第1クルーン</b><small>NEXTを狙え</small></div>
+      <div class="track-line"></div>
+      <div class="track-step" id="track-2"><span>2</span><b>第2クルーン</b><small>NEXTを狙え</small></div>
+      <div class="track-line"></div>
+      <div class="track-step" id="track-3"><span>3</span><b>景品抽選</b><small>10種類から抽選</small></div>
+    </section>
+
+    <section class="result-panel">
+      <div class="section-heading"><h2>抽選履歴</h2><span>最新10件</span></div>
+      <ol id="history" class="history-list"><li class="empty-history">まだ履歴はありません。</li></ol>
+    </section>
+    <footer>テスト用の仮景品です。ゲーム内に現金・換金可能な価値はありません。</footer>
   </main>
   <script type="module" src="./game.js"></script>
 </body>
