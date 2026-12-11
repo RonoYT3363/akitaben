@@ -1,23 +1,66 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #10131c;
-  color: #f4f5f8;
+  font-family: "Noto Sans JP", system-ui, sans-serif;
+  background: #100e0a;
+  color: #f7f0df;
+  --gold: #d8b45e;
+  --gold-light: #f4dda0;
+  --panel: #1d1911;
+  --line: #514329;
+  --muted: #b9ad91;
 }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 24px 14px 40px; }
-.machine { width: min(100%, 560px); margin: 0 auto; }
-.machine__header { text-align: center; margin-bottom: 22px; }
-.machine__header h1 { margin: 4px 0; letter-spacing: .12em; font-size: clamp(1.5rem, 6vw, 2.2rem); }
-.eyebrow { color: #8ea7ff; font-size: .75rem; letter-spacing: .18em; }
-.muted { color: #aab0c0; font-size: .85rem; }
-.settings { padding: 16px; border: 1px solid #353c50; border-radius: 14px; background: #1a2030; margin-bottom: 16px; }
-.settings label { display: block; margin-bottom: 8px; font-weight: 650; }
-.settings__row { display: flex; gap: 10px; }
-input, button { min-height: 44px; border-radius: 9px; font: inherit; }
-input { min-width: 0; flex: 1; padding: 8px 12px; color: inherit; background: #0e1320; border: 1px solid #48516b; }
-button { padding: 8px 18px; border: 0; color: #10131c; background: #9eb2ff; font-weight: 700; cursor: pointer; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-.playfield { position: relative; width: min(100%, 420px); margin: auto; }
-canvas { display: block; width: 100%; height: auto; border: 2px solid #56617d; border-radius: 14px; background: #111a2a; }
-.status { padding: 12px; text-align: center; color: #dce3ff; }
+body { margin: 0; min-height: 100vh; padding: 22px 14px 42px; background: radial-gradient(ellipse at 50% 0%, #3b2c12 0, #17130c 44%, #100e0a 78%); }
+button { font: inherit; }
+.game-shell { width: min(100%, 860px); margin: 0 auto; }
+.topbar { display:flex; justify-content:space-between; align-items:center; }
+.back-link { color:var(--muted); text-decoration:none; font-size:.88rem; }
+.test-label { border:1px solid #806a37; border-radius:99px; padding:5px 11px; color:var(--gold-light); font-size:.7rem; letter-spacing:.16em; }
+.intro { text-align:center; padding:27px 0 21px; }
+.eyebrow,.stage-kicker { color:var(--gold); font-size:.72rem; letter-spacing:.2em; font-weight:700; }
+.intro h1 { margin:7px 0; font-size:clamp(1.7rem,5vw,2.5rem); letter-spacing:.08em; }
+.intro p:last-child { color:var(--muted); margin:8px 0 0; font-size:.9rem; }
+.status-panel { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.status-panel>div { background:linear-gradient(145deg,#2a2418,#1a160f); border:1px solid var(--line); border-radius:12px; padding:11px 14px; text-align:center; }
+.stat-label { display:block; color:var(--muted); font-size:.72rem; margin-bottom:3px; }
+.status-panel strong { color:var(--gold-light); font-size:1.25rem; }
+.machine-card,.result-panel { background:linear-gradient(160deg,#262014,#19150e); border:1px solid #66532d; border-radius:17px; padding:18px; box-shadow:0 14px 38px #0006,inset 0 1px #ffffff0b; }
+.stage-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.stage-heading h2 { margin:4px 0 0; font-size:1.25rem; }
+.probability { color:var(--gold-light); background:#4a391b; border:1px solid #806a37; border-radius:99px; padding:6px 11px; font-size:.78rem; white-space:nowrap; }
+.bowl-wrap { margin:12px auto 0; max-width:720px; }
+canvas { display:block; width:100%; height:auto; }
+.machine-message { min-height:1.7em; text-align:center; color:var(--gold-light); font-weight:700; margin:2px 0 12px; }
+.launch-button { display:block; width:min(100%,340px); margin:0 auto; border:1px solid #f3d68b; border-radius:12px; padding:14px 20px; color:#251b08; background:linear-gradient(180deg,#f4d98e,#c99c42); font-weight:800; font-size:1.05rem; box-shadow:0 4px 0 #80602b,0 8px 20px #0005; cursor:pointer; transition:transform .12s,filter .12s; }
+.launch-button:hover { filter:brightness(1.08); }
+.launch-button:active { transform:translateY(2px); }
+.launch-button:disabled { opacity:.55; cursor:wait; }
+.fairness-note { color:var(--muted); text-align:center; font-size:.72rem; margin:17px 0 0; line-height:1.6; }
+.stage-track { display:flex; align-items:center; gap:7px; margin:14px 0; }
+.track-step { flex:1; min-width:0; display:grid; grid-template-columns:28px 1fr; column-gap:7px; align-items:center; padding:10px 8px; border:1px solid #453a26; border-radius:10px; background:#1a160f; opacity:.58; }
+.track-step>span { grid-row:span 2; display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#514329; color:#fff0c6; font-weight:800; }
+.track-step b { font-size:.75rem; white-space:nowrap; }
+.track-step small { color:var(--muted); font-size:.62rem; }
+.track-step.is-current,.track-step.is-done { opacity:1; border-color:#a88742; }
+.track-step.is-current>span,.track-step.is-done>span { background:var(--gold); color:#211806; }
+.track-line { width:12px; height:1px; background:#806a37; flex:none; }
+.result-panel { padding:16px 18px; }
+.section-heading { display:flex; justify-content:space-between; align-items:center; }
+.section-heading h2 { margin:0; font-size:1rem; }
+.section-heading span { color:var(--muted); font-size:.72rem; }
+.history-list { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px; }
+.history-list li { display:flex; justify-content:space-between; gap:10px; padding:9px 11px; background:#100e0a80; border-radius:8px; font-size:.8rem; }
+.history-list .empty-history { color:var(--muted); justify-content:center; }
+.history-list time { color:var(--muted); white-space:nowrap; }
+footer { color:#867b64; text-align:center; font-size:.68rem; margin:17px 0 0; }
+@media(max-width:540px) {
+ body { padding-inline:10px; }
+ .machine-card { padding:13px 10px; }
+ .stage-track { gap:4px; }
+ .track-step { grid-template-columns:23px 1fr; padding:8px 5px; column-gap:4px; }
+ .track-step>span { width:22px; height:22px; font-size:.75rem; }
+ .track-step b { font-size:.64rem; }
+ .track-step small { font-size:.55rem; }
+ .track-line { width:5px; }
+ .probability { font-size:.68rem; padding:5px 8px; }
+}
