@@ -11,31 +11,48 @@ let currentStage = 0;
 let history = [];
 let activeBall = null;
 let highlightedHole = -1;
+let lastCarouselAngle = 0;
 
 const CENTER = { x: 360, y: 232 };
-const HOLE_RADIUS = 29;
 const WALL_RADIUS = 0.91;
-const HOLE_ANGLE_WIDTH = 0.105;
+const POCKET_COUNT = 10;
+const GATE_ANGLE = -Math.PI / 2;
+const GATE_WIDTH = 0.19;
+const ROTATION_SPEED = 1.18; // radians per second; continuous, not reset per play
+const SIM_SPEED = 1.0;
 
-function holeAngle(index) {
-  return -Math.PI / 2 + index * Math.PI * 2 / 10;
+function normAngle(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
-function holePosition(index) {
-  const angle = holeAngle(index);
-  return { x: CENTER.x + Math.cos(angle) * 238, y: CENTER.y + Math.sin(angle) * 155 };
+function carouselAngle(now) {
+  return (now / 1000) * ROTATION_SPEED;
+}
+
+function pocketAngle(index, rotation) {
+  return GATE_ANGLE + rotation + index * Math.PI * 2 / POCKET_COUNT;
+}
+
+function pocketPosition(index, rotation) {
+  const a = pocketAngle(index, rotation);
+  return { x: CENTER.x + Math.cos(a) * 238, y: CENTER.y + Math.sin(a) * 155 };
 }
 
 function toCanvas(x, y) {
   return { x: CENTER.x + x * 238, y: CENTER.y + y * 155 };
 }
 
-function angleDifference(a, b) {
-  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+function getPocketAtGate(rotation) {
+  // The fixed exit sits at GATE_ANGLE. Whichever rotating pocket is aligned
+  // with it at the instant of arrival receives the ball.
+  const relative = normAngle(GATE_ANGLE - (GATE_ANGLE + rotation));
+  const slot = Math.round(-relative / (Math.PI * 2 / POCKET_COUNT));
+  return ((slot % POCKET_COUNT) + POCKET_COUNT) % POCKET_COUNT;
 }
 
-function drawBowl() {
+function drawBowl(now = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const rotation = carouselAngle(now);
   const gradient = ctx.createRadialGradient(360,205,30,360,230,300);
   gradient.addColorStop(0,"#4c3b1d");
   gradient.addColorStop(.72,"#251d10");
@@ -48,24 +65,39 @@ function drawBowl() {
   ctx.strokeStyle="#8c7138"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(360,232,278,171,0,0,Math.PI*2); ctx.stroke();
 
-  // Bowl surface rings make the overhead depth readable without 3D rendering.
+  // Bowl surface rings.
   ctx.strokeStyle = "#6f572c";
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
 
-  for(let i=0;i<10;i++){
-    const p=holePosition(i);
-    ctx.beginPath(); ctx.arc(p.x,p.y,HOLE_RADIUS,0,Math.PI*2);
+  // Ten pockets rotate continuously beneath one stationary exit.
+  for(let i=0;i<POCKET_COUNT;i++){
+    const p=pocketPosition(i,rotation);
+    ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
     ctx.fillStyle = i===highlightedHole ? "#f5d982" : "#090806";
     ctx.fill();
     ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : "#a88a4b";
     ctx.lineWidth=3; ctx.stroke();
     ctx.fillStyle = i===highlightedHole ? "#261b07" : "#e8d6a8";
-    ctx.font="bold 16px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage < 2 ? (i===0 ? "NEXT" : "OUT") : String.fromCharCode(65+i);
     ctx.fillText(label,p.x,p.y);
   }
+
+  // The exit itself never rotates.
+  ctx.save();
+  ctx.translate(CENTER.x,CENTER.y);
+  ctx.rotate(GATE_ANGLE);
+  ctx.strokeStyle="#fff0b5";
+  ctx.lineWidth=9;
+  ctx.beginPath(); ctx.moveTo(222,-13); ctx.lineTo(254,-13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(222,13); ctx.lineTo(254,13); ctx.stroke();
+  ctx.fillStyle="#f5d982";
+  ctx.font="bold 12px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("固定出口",238,0);
+  ctx.restore();
 
   ctx.fillStyle="#f0d38a"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
   ctx.fillText(currentStage===2 ? "PRIZE DRAW" : "NEXT CHALLENGE",360,232);
@@ -95,15 +127,16 @@ function updateTrack(stage, done=false){
   }
   document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 3";
   document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","景品抽選"][stage];
-  document.querySelector("#stage-probability").textContent = stage<2 ? "物理抽選" : "10種類の景品";
+  document.querySelector("#stage-probability").textContent = stage<2 ? "回転ポケット抽選" : "10種類の景品";
 }
 
 function simulatePhysicalDrop() {
   return new Promise(resolve => {
-    // 結果の穴番号は事前に抽選しない。初速と微小な回転力から軌道を計算する。
+    // No pocket is selected in advance. The ball's arrival time at the
+    // stationary exit determines which rotating pocket is aligned there.
     const direction = Math.random() * Math.PI * 2;
-    const speed = 0.34 + Math.random() * 0.18;
-    const spin = (Math.random() - 0.5) * 0.24;
+    const speed = 0.27 + Math.random() * 0.22;
+    const spin = (Math.random() - 0.5) * 0.32;
     const ball = {
       x: (Math.random() - 0.5) * 0.025,
       y: (Math.random() - 0.5) * 0.025,
@@ -118,72 +151,74 @@ function simulatePhysicalDrop() {
     let elapsed = 0;
 
     function frame(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.032);
+      const dt = Math.min((now - lastTime) / 1000, 0.032) * SIM_SPEED;
       lastTime = now;
       elapsed += dt;
 
-      // Small fixed substeps keep wall collisions stable at varying frame rates.
-      const steps = 2;
+      const steps = 3;
       const step = dt / steps;
       for(let s=0;s<steps;s++){
         const radius = Math.hypot(ball.x,ball.y) || 0.0001;
         const nx = ball.x / radius;
         const ny = ball.y / radius;
 
-        // The sloped bowl pulls the ball outward; spin adds a gentle sideways drift.
-        ball.vx += (nx * 0.58 - ny * ball.spin) * step;
-        ball.vy += (ny * 0.58 + nx * ball.spin) * step;
-        const damping = Math.exp(-0.30 * step);
+        // Sloped bowl: gravity pulls outward; spin and friction alter arrival time.
+        ball.vx += (nx * 0.52 - ny * ball.spin) * step;
+        ball.vy += (ny * 0.52 + nx * ball.spin) * step;
+        const damping = Math.exp(-0.20 * step);
         ball.vx *= damping;
         ball.vy *= damping;
+        const oldX = ball.x, oldY = ball.y;
         ball.x += ball.vx * step;
         ball.y += ball.vy * step;
 
         const r = Math.hypot(ball.x,ball.y);
         if(r >= WALL_RADIUS){
           const angle = Math.atan2(ball.y,ball.x);
-          let nearest = -1;
-          let nearestDiff = Infinity;
-          for(let i=0;i<10;i++){
-            const diff = Math.abs(angleDifference(angle,holeAngle(i)));
-            if(diff < nearestDiff){ nearestDiff = diff; nearest = i; }
-          }
+          const gateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
+          const nxWall = ball.x / r;
+          const nyWall = ball.y / r;
+          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
 
-          // A hole catches the ball only when its simulated path physically reaches the opening.
-          if(nearestDiff < HOLE_ANGLE_WIDTH){
+          // The only opening is fixed at the top of the bowl.
+          if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
+            const rotation = carouselAngle(now);
+            const pocket = getPocketAtGate(rotation);
             activeBall = null;
-            highlightedHole = nearest;
-            drawBowl();
+            highlightedHole = pocket;
+            drawBowl(now);
             setTimeout(()=>{
               highlightedHole = -1;
               drawBowl();
-              resolve(nearest);
+              resolve(pocket);
             },520);
             return;
           }
 
-          // Otherwise the rim redirects the ball with a little energy loss.
-          const nxWall = ball.x / r;
-          const nyWall = ball.y / r;
-          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
+          // Solid rim everywhere except the single fixed opening.
           if(outwardSpeed > 0){
-            ball.vx -= 1.62 * outwardSpeed * nxWall;
-            ball.vy -= 1.62 * outwardSpeed * nyWall;
+            const restitution = 0.72;
+            ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
+            ball.vy -= (1 + restitution) * outwardSpeed * nyWall;
+            // Tangential friction at the rim.
+            const tangentSpeed = ball.vx * -nyWall + ball.vy * nxWall;
+            ball.vx += (-nyWall * tangentSpeed) * 0.035;
+            ball.vy += ( nxWall * tangentSpeed) * 0.035;
           }
-          ball.x = nxWall * (WALL_RADIUS - 0.002);
-          ball.y = nyWall * (WALL_RADIUS - 0.002);
+          ball.x = nxWall * (WALL_RADIUS - 0.003);
+          ball.y = nyWall * (WALL_RADIUS - 0.003);
         }
       }
 
       ball.trail.push({x:ball.x,y:ball.y});
       if(ball.trail.length > 34) ball.trail.shift();
-      drawBowl();
+      drawBowl(now);
 
-      // A stalled run is reported as a jam, never converted into a fabricated winning hole.
-      if(elapsed >= 14){
+      // A jam is shown honestly; it is never assigned a made-up result.
+      if(elapsed >= 18){
         activeBall = null;
-        drawBowl();
-        message.textContent = "玉が穴に入らず停止しました。もう一度試してね。";
+        drawBowl(now);
+        message.textContent = "玉が出口に到達しませんでした。もう一度試してね。";
         resolve(null);
         return;
       }
