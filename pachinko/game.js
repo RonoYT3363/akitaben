@@ -104,14 +104,15 @@ function drawBowl(now = performance.now()) {
   // Ten pockets rotate continuously beneath one stationary exit.
   for(let i=0;i<POCKET_COUNT;i++){
     const p=pocketPosition(i,rotation);
+    const isNext = currentStage < 2 && i === 0;
     ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
-    ctx.fillStyle = i===highlightedHole ? "#f5d982" : "#090806";
+    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#218a50" : "#090806";
     ctx.fill();
-    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : "#a88a4b";
+    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#8ff0b0" : "#a88a4b";
     ctx.lineWidth=3; ctx.stroke();
-    ctx.fillStyle = i===highlightedHole ? "#261b07" : "#e8d6a8";
+    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext ? "#ffffff" : "#e8d6a8";
     ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    const label = currentStage < 2 ? (i===0 ? "NEXT" : "OUT") : String.fromCharCode(65+i);
+    const label = currentStage < 2 ? (isNext ? "NEXT" : "OUT") : String.fromCharCode(65+i);
     ctx.fillText(label,p.x,p.y);
   }
 
