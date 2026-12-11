@@ -244,18 +244,33 @@ function simulatePhysicalDrop() {
           const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
 
           // The only outer opening is fixed at the bottom of the bowl.
+          // A small catch-lip at the opening makes fast arrivals linger:
+          // high-speed impacts are softened and redirected along the rim.
           if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
-            const rotation = carouselAngle(now);
-            const pocket = getPocketAtGate(rotation);
-            activeBall = null;
-            highlightedHole = pocket;
-            drawBowl(now);
-            setTimeout(()=>{
-              highlightedHole = -1;
-              drawBowl();
-              resolve(pocket);
-            },520);
-            return;
+            if(outwardSpeed <= 1.65){
+              const rotation = carouselAngle(now);
+              const pocket = getPocketAtGate(rotation);
+              activeBall = null;
+              highlightedHole = pocket;
+              drawBowl(now);
+              setTimeout(()=>{
+                highlightedHole = -1;
+                drawBowl();
+                resolve(pocket);
+              },520);
+              return;
+            }
+
+            const tangentX = -nyWall;
+            const tangentY = nxWall;
+            const tangentSpeed = ball.vx * tangentX + ball.vy * tangentY;
+            const softenedOutward = -outwardSpeed * 0.20;
+            const softenedTangent = tangentSpeed * 0.78;
+            ball.vx = softenedOutward * nxWall + softenedTangent * tangentX;
+            ball.vy = softenedOutward * nyWall + softenedTangent * tangentY;
+            ball.x = nxWall * (WALL_RADIUS - 0.012);
+            ball.y = nyWall * (WALL_RADIUS - 0.012);
+            continue;
           }
 
           // Solid outer retaining wall everywhere except the single fixed opening.
