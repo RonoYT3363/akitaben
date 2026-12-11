@@ -16,7 +16,7 @@ let lastCarouselAngle = 0;
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
 const POCKET_COUNT = 10;
-const GATE_ANGLE = -Math.PI / 2;
+const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
 const GATE_WIDTH = 0.19;
 const ROTATION_SPEED = 1.18; // radians per second; continuous, not reset per play
 const SIM_SPEED = 1.0;
@@ -61,7 +61,19 @@ function drawBowl(now = performance.now()) {
   ctx.beginPath();
   ctx.ellipse(360,232,300,190,0,0,Math.PI*2);
   ctx.fill();
-  ctx.strokeStyle="#d2ad5c"; ctx.lineWidth=8; ctx.stroke();
+  // Raised retaining wall around the bowl, with one opening at the bottom.
+  ctx.strokeStyle="#d2ad5c"; ctx.lineWidth=9; ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.ellipse(360,232,300,190,0,GATE_ANGLE+GATE_WIDTH,GATE_ANGLE+Math.PI*2-GATE_WIDTH);
+  ctx.stroke();
+  // Small gold lips make the single opening visible.
+  for (const side of [-1,1]) {
+    const a = GATE_ANGLE + side * GATE_WIDTH;
+    ctx.beginPath();
+    ctx.moveTo(360 + Math.cos(a)*288, 232 + Math.sin(a)*181);
+    ctx.lineTo(360 + Math.cos(a)*307, 232 + Math.sin(a)*196);
+    ctx.stroke();
+  }
   ctx.strokeStyle="#8c7138"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(360,232,278,171,0,0,Math.PI*2); ctx.stroke();
 
@@ -90,9 +102,9 @@ function drawBowl(now = performance.now()) {
   ctx.translate(CENTER.x,CENTER.y);
   ctx.rotate(GATE_ANGLE);
   ctx.strokeStyle="#fff0b5";
-  ctx.lineWidth=9;
-  ctx.beginPath(); ctx.moveTo(222,-13); ctx.lineTo(254,-13); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(222,13); ctx.lineTo(254,13); ctx.stroke();
+  ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(222,-17); ctx.lineTo(254,-17); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(222,17); ctx.lineTo(254,17); ctx.stroke();
   ctx.fillStyle="#f5d982";
   ctx.font="bold 12px sans-serif";
   ctx.textAlign="center";
@@ -101,6 +113,8 @@ function drawBowl(now = performance.now()) {
 
   ctx.fillStyle="#f0d38a"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
   ctx.fillText(currentStage===2 ? "PRIZE DRAW" : "NEXT CHALLENGE",360,232);
+  ctx.fillStyle="#d8bd7c"; ctx.font="12px sans-serif";
+  ctx.fillText("重力 ↓",360,266);
 
   if(activeBall){
     const points = activeBall.trail;
@@ -163,9 +177,11 @@ function simulatePhysicalDrop() {
         const ny = ball.y / radius;
 
         // Sloped bowl: gravity pulls outward; spin and friction alter arrival time.
-        ball.vx += (nx * 0.52 - ny * ball.spin) * step;
-        ball.vy += (ny * 0.52 + nx * ball.spin) * step;
-        const damping = Math.exp(-0.20 * step);
+        // Gravity points down the screen. The ball rolls toward the lower rim;
+        // the retaining wall blocks every route except the single bottom gap.
+        ball.vx += (-ny * ball.spin) * step;
+        ball.vy += (0.62 + nx * ball.spin * 0.18) * step;
+        const damping = Math.exp(-0.12 * step);
         ball.vx *= damping;
         ball.vy *= damping;
         const oldX = ball.x, oldY = ball.y;
@@ -195,7 +211,7 @@ function simulatePhysicalDrop() {
             return;
           }
 
-          // Solid rim everywhere except the single fixed opening.
+          // Solid retaining partition everywhere except the single fixed opening.
           if(outwardSpeed > 0){
             const restitution = 0.72;
             ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
