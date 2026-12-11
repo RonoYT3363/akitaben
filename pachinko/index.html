@@ -35,11 +35,11 @@
         <span class="probability" id="stage-probability">NEXT 1 / 10</span>
       </div>
       <div class="bowl-wrap">
-        <canvas id="bowl" width="720" height="470" aria-label="10穴のクルーン"></canvas>
+        <canvas id="bowl" width="720" height="470" aria-label="固定出口と回転する10個のポケットを備えたクルーン"></canvas>
       </div>
       <p class="machine-message" id="machine-message" role="status" aria-live="polite">投入ボタンで玉を発射！</p>
       <button class="launch-button" id="launch-button" type="button">● 玉を投入</button>
-      <p class="fairness-note">玉の初速・重力・摩擦・壁との反発を使った2D物理シミュレーションです。穴ごとの確率は実測・検証中です。</p>
+      <p class="fairness-note">出口は固定、10個のポケットは連続回転します。玉が出口に到達した瞬間に重なっているポケットが結果になります。確率は実測・検証中です。</p>
     </section>
 
     <section class="stage-track" aria-label="ゲーム進行">
