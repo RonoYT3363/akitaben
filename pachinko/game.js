@@ -46,7 +46,7 @@ function getPocketAtGate(rotation) {
   // The fixed exit sits at GATE_ANGLE. Whichever rotating pocket is aligned
   // with it at the instant of arrival receives the ball.
   const relative = normAngle(GATE_ANGLE - (GATE_ANGLE + rotation));
-  const slot = Math.round(-relative / (Math.PI * 2 / POCKET_COUNT));
+  const slot = Math.round(relative / (Math.PI * 2 / POCKET_COUNT));
   return ((slot % POCKET_COUNT) + POCKET_COUNT) % POCKET_COUNT;
 }
 
