@@ -166,14 +166,16 @@ function simulatePhysicalDrop() {
   return new Promise(resolve => {
     // No pocket is selected in advance. The ball's arrival time at the
     // stationary exit determines which rotating pocket is aligned there.
+    // Vary the launch impulse and spin on every attempt. Vertical drops remain
+    // possible, but are no longer the dominant outcome of a downward gravity field.
     const direction = Math.random() * Math.PI * 2;
-    const speed = 0.27 + Math.random() * 0.22;
-    const spin = (Math.random() - 0.5) * 0.32;
+    const speed = 0.38 + Math.random() * 0.30;
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.95);
     const ball = {
-      x: (Math.random() - 0.5) * 0.025,
-      y: (Math.random() - 0.5) * 0.025,
-      vx: Math.cos(direction) * speed,
-      vy: Math.sin(direction) * speed,
+      x: (Math.random() - 0.5) * 0.045,
+      y: (Math.random() - 0.5) * 0.045,
+      vx: Math.cos(direction) * speed + (Math.random() - 0.5) * 0.24,
+      vy: Math.sin(direction) * speed + (Math.random() - 0.5) * 0.12,
       spin,
       trail: []
     };
@@ -194,14 +196,16 @@ function simulatePhysicalDrop() {
         const nx = ball.x / radius;
         const ny = ball.y / radius;
 
-        // Sloped bowl: gravity pulls outward; spin and friction alter arrival time.
-        // Gravity points down the screen. The ball rolls toward the lower rim;
-        // the retaining wall blocks every route except the single bottom gap.
-        ball.vx += (-ny * ball.spin) * step;
-        ball.vy += (0.62 + nx * ball.spin * 0.18) * step;
-        const damping = Math.exp(-0.12 * step);
+        // Downward gravity is deliberately moderate. A Magnus-like sideways
+        // force from spin curves the trajectory; its direction depends on the
+        // ball's current velocity, so the path changes naturally after rebounds.
+        const magnus = 0.48 * ball.spin;
+        ball.vx += (-ball.vy * magnus) * step;
+        ball.vy += (0.34 + ball.vx * magnus * 0.12) * step;
+        const damping = Math.exp(-0.045 * step);
         ball.vx *= damping;
         ball.vy *= damping;
+        ball.spin *= Math.exp(-0.025 * step);
         const oldRadius = Math.hypot(ball.x, ball.y);
         ball.x += ball.vx * step;
         ball.y += ball.vy * step;
@@ -221,7 +225,7 @@ function simulatePhysicalDrop() {
             const radialSpeed = ball.vx * ix + ball.vy * iy;
             if ((oldRadius < INNER_PARTITION_RADIUS && radialSpeed > 0) ||
                 (oldRadius > INNER_PARTITION_RADIUS && radialSpeed < 0)) {
-              const restitution = 0.68;
+              const restitution = 0.90;
               ball.vx -= (1 + restitution) * radialSpeed * ix;
               ball.vy -= (1 + restitution) * radialSpeed * iy;
             }
@@ -256,13 +260,17 @@ function simulatePhysicalDrop() {
 
           // Solid outer retaining wall everywhere except the single fixed opening.
           if(outwardSpeed > 0){
-            const restitution = 0.72;
+            const restitution = 0.94;
             ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
             ball.vy -= (1 + restitution) * outwardSpeed * nyWall;
             // Tangential friction at the rim.
             const tangentSpeed = ball.vx * -nyWall + ball.vy * nxWall;
-            ball.vx += (-nyWall * tangentSpeed) * 0.035;
-            ball.vy += ( nxWall * tangentSpeed) * 0.035;
+            ball.vx += (-nyWall * tangentSpeed) * 0.012;
+            ball.vy += ( nxWall * tangentSpeed) * 0.012;
+            // A small spin-to-tangent impulse makes rim contacts less repetitive.
+            const spinImpulse = Math.max(-0.045, Math.min(0.045, ball.spin * 0.018));
+            ball.vx += -nyWall * spinImpulse;
+            ball.vy +=  nxWall * spinImpulse;
           }
           ball.x = nxWall * (WALL_RADIUS - 0.003);
           ball.y = nyWall * (WALL_RADIUS - 0.003);
