@@ -225,7 +225,7 @@ function simulatePhysicalDrop() {
             const radialSpeed = ball.vx * ix + ball.vy * iy;
             if ((oldRadius < INNER_PARTITION_RADIUS && radialSpeed > 0) ||
                 (oldRadius > INNER_PARTITION_RADIUS && radialSpeed < 0)) {
-              const restitution = 0.90;
+              const restitution = 0.78;
               ball.vx -= (1 + restitution) * radialSpeed * ix;
               ball.vy -= (1 + restitution) * radialSpeed * iy;
             }
@@ -260,7 +260,7 @@ function simulatePhysicalDrop() {
 
           // Solid outer retaining wall everywhere except the single fixed opening.
           if(outwardSpeed > 0){
-            const restitution = 0.94;
+            const restitution = 0.82;
             ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
             ball.vy -= (1 + restitution) * outwardSpeed * nyWall;
             // Tangential friction at the rim.
