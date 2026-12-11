@@ -16,10 +16,10 @@ let lastCarouselAngle = 0;
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
 const INNER_PARTITION_RADIUS = 0.70;
-const INNER_GATE_WIDTH = 0.22;
+const INNER_GATE_WIDTH = 0.070; // similarly tight inner passage
 const POCKET_COUNT = 10;
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
-const GATE_WIDTH = 0.19;
+const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
 const ROTATION_SPEED = 1.18; // radians per second; continuous, not reset per play
 const SIM_SPEED = 1.0;
 
