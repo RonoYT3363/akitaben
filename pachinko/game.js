@@ -12,22 +12,26 @@ let history = [];
 let activeBall = null;
 let highlightedHole = -1;
 
-function uniformIndex(count) {
-  // 32bit乱数の余りによる偏りを避ける棄却サンプリング。
-  const range = 0x100000000;
-  const limit = Math.floor(range / count) * count;
-  const values = new Uint32Array(1);
-  let value;
-  do {
-    crypto.getRandomValues(values);
-    value = values[0];
-  } while (value >= limit);
-  return value % count;
+const CENTER = { x: 360, y: 232 };
+const HOLE_RADIUS = 29;
+const WALL_RADIUS = 0.91;
+const HOLE_ANGLE_WIDTH = 0.105;
+
+function holeAngle(index) {
+  return -Math.PI / 2 + index * Math.PI * 2 / 10;
 }
 
 function holePosition(index) {
-  const angle = -Math.PI / 2 + index * Math.PI * 2 / 10;
-  return { x: 360 + Math.cos(angle) * 238, y: 232 + Math.sin(angle) * 155 };
+  const angle = holeAngle(index);
+  return { x: CENTER.x + Math.cos(angle) * 238, y: CENTER.y + Math.sin(angle) * 155 };
+}
+
+function toCanvas(x, y) {
+  return { x: CENTER.x + x * 238, y: CENTER.y + y * 155 };
+}
+
+function angleDifference(a, b) {
+  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
 }
 
 function drawBowl() {
@@ -44,9 +48,15 @@ function drawBowl() {
   ctx.strokeStyle="#8c7138"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(360,232,278,171,0,0,Math.PI*2); ctx.stroke();
 
+  // Bowl surface rings make the overhead depth readable without 3D rendering.
+  ctx.strokeStyle = "#6f572c";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
+
   for(let i=0;i<10;i++){
     const p=holePosition(i);
-    ctx.beginPath(); ctx.arc(p.x,p.y,29,0,Math.PI*2);
+    ctx.beginPath(); ctx.arc(p.x,p.y,HOLE_RADIUS,0,Math.PI*2);
     ctx.fillStyle = i===highlightedHole ? "#f5d982" : "#090806";
     ctx.fill();
     ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : "#a88a4b";
@@ -56,16 +66,22 @@ function drawBowl() {
     const label = currentStage < 2 ? (i===0 ? "NEXT" : "OUT") : String.fromCharCode(65+i);
     ctx.fillText(label,p.x,p.y);
   }
+
   ctx.fillStyle="#f0d38a"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
   ctx.fillText(currentStage===2 ? "PRIZE DRAW" : "NEXT CHALLENGE",360,232);
 
   if(activeBall){
-    const p=holePosition(activeBall.hole);
-    const t=activeBall.progress;
-    const start={x:360,y:232};
-    const x=start.x+(p.x-start.x)*t;
-    const y=start.y+(p.y-start.y)*t- Math.sin(t*Math.PI)*75;
-    ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2);
+    const points = activeBall.trail;
+    if(points.length > 1){
+      ctx.beginPath();
+      points.forEach((point,index)=>{
+        const p=toCanvas(point.x,point.y);
+        if(index===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+      });
+      ctx.strokeStyle="#f4d98e88"; ctx.lineWidth=3; ctx.lineCap="round"; ctx.stroke();
+    }
+    const p=toCanvas(activeBall.x,activeBall.y);
+    ctx.beginPath(); ctx.arc(p.x,p.y,13,0,Math.PI*2);
     ctx.fillStyle="#fff3c4"; ctx.shadowColor="#ffe39a"; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
     ctx.strokeStyle="#b88b37"; ctx.lineWidth=2; ctx.stroke();
   }
@@ -79,23 +95,99 @@ function updateTrack(stage, done=false){
   }
   document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 3";
   document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","景品抽選"][stage];
-  document.querySelector("#stage-probability").textContent = stage<2 ? "NEXT 1 / 10" : "各景品 1 / 10";
+  document.querySelector("#stage-probability").textContent = stage<2 ? "物理抽選" : "10種類の景品";
 }
 
-function animateToHole(hole){
-  return new Promise(resolve=>{
-    const duration=1150, start=performance.now();
-    highlightedHole=-1;
-    function frame(now){
-      const t=Math.min(1,(now-start)/duration);
-      const eased=1-Math.pow(1-t,3);
-      activeBall={hole,progress:eased};
-      drawBowl();
-      if(t<1) requestAnimationFrame(frame);
-      else {
-        activeBall=null; highlightedHole=hole; drawBowl();
-        setTimeout(()=>{ highlightedHole=-1; resolve(); },420);
+function simulatePhysicalDrop() {
+  return new Promise(resolve => {
+    // 結果の穴番号は事前に抽選しない。初速と微小な回転力から軌道を計算する。
+    const direction = Math.random() * Math.PI * 2;
+    const speed = 0.34 + Math.random() * 0.18;
+    const spin = (Math.random() - 0.5) * 0.24;
+    const ball = {
+      x: (Math.random() - 0.5) * 0.025,
+      y: (Math.random() - 0.5) * 0.025,
+      vx: Math.cos(direction) * speed,
+      vy: Math.sin(direction) * speed,
+      spin,
+      trail: []
+    };
+    activeBall = ball;
+    highlightedHole = -1;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    function frame(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.032);
+      lastTime = now;
+      elapsed += dt;
+
+      // Small fixed substeps keep wall collisions stable at varying frame rates.
+      const steps = 2;
+      const step = dt / steps;
+      for(let s=0;s<steps;s++){
+        const radius = Math.hypot(ball.x,ball.y) || 0.0001;
+        const nx = ball.x / radius;
+        const ny = ball.y / radius;
+
+        // The sloped bowl pulls the ball outward; spin adds a gentle sideways drift.
+        ball.vx += (nx * 0.58 - ny * ball.spin) * step;
+        ball.vy += (ny * 0.58 + nx * ball.spin) * step;
+        const damping = Math.exp(-0.30 * step);
+        ball.vx *= damping;
+        ball.vy *= damping;
+        ball.x += ball.vx * step;
+        ball.y += ball.vy * step;
+
+        const r = Math.hypot(ball.x,ball.y);
+        if(r >= WALL_RADIUS){
+          const angle = Math.atan2(ball.y,ball.x);
+          let nearest = -1;
+          let nearestDiff = Infinity;
+          for(let i=0;i<10;i++){
+            const diff = Math.abs(angleDifference(angle,holeAngle(i)));
+            if(diff < nearestDiff){ nearestDiff = diff; nearest = i; }
+          }
+
+          // A hole catches the ball only when its simulated path physically reaches the opening.
+          if(nearestDiff < HOLE_ANGLE_WIDTH){
+            activeBall = null;
+            highlightedHole = nearest;
+            drawBowl();
+            setTimeout(()=>{
+              highlightedHole = -1;
+              drawBowl();
+              resolve(nearest);
+            },520);
+            return;
+          }
+
+          // Otherwise the rim redirects the ball with a little energy loss.
+          const nxWall = ball.x / r;
+          const nyWall = ball.y / r;
+          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
+          if(outwardSpeed > 0){
+            ball.vx -= 1.62 * outwardSpeed * nxWall;
+            ball.vy -= 1.62 * outwardSpeed * nyWall;
+          }
+          ball.x = nxWall * (WALL_RADIUS - 0.002);
+          ball.y = nyWall * (WALL_RADIUS - 0.002);
+        }
       }
+
+      ball.trail.push({x:ball.x,y:ball.y});
+      if(ball.trail.length > 34) ball.trail.shift();
+      drawBowl();
+
+      // A stalled run is reported as a jam, never converted into a fabricated winning hole.
+      if(elapsed >= 14){
+        activeBall = null;
+        drawBowl();
+        message.textContent = "玉が穴に入らず停止しました。もう一度試してね。";
+        resolve(null);
+        return;
+      }
+      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   });
@@ -122,9 +214,13 @@ async function play(){
   try{
     for(let stage=0;stage<3;stage++){
       currentStage=stage; updateTrack(stage);
-      message.textContent=stage===0 ? "第1クルーン、発射！" : stage===1 ? "NEXT突破！第2クルーンへ！" : "最終段階！景品抽選！";
-      const result=uniformIndex(10);
-      await animateToHole(result);
+      message.textContent=stage===0 ? "第1クルーン、玉が転がっています…" : stage===1 ? "NEXT突破！第2クルーンへ…" : "最終段階！景品抽選中…";
+      const result=await simulatePhysicalDrop();
+      if(result===null){
+        addHistory("第"+(stage+1)+"クルーン：停止（再試行）");
+        updateTrack(stage,true);
+        return;
+      }
       if(stage<2){
         if(result!==0){
           message.textContent="OUT… また挑戦してね。";
@@ -133,7 +229,8 @@ async function play(){
           return;
         }
         message.textContent="NEXT！ 次のクルーンへ！";
-        await new Promise(resolve=>setTimeout(resolve,550));
+        addHistory("第"+(stage+1)+"クルーン：NEXT");
+        await new Promise(resolve=>setTimeout(resolve,650));
       }else{
         const prize=prizes[result];
         prizeHits++; document.querySelector("#prize-count").textContent=prizeHits+"回";
@@ -143,6 +240,7 @@ async function play(){
       }
     }
   }finally{
+    activeBall=null;
     busy=false; launchButton.disabled=false;
     drawBowl();
   }
