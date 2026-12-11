@@ -201,7 +201,7 @@ function simulatePhysicalDrop() {
         // ball's current velocity, so the path changes naturally after rebounds.
         const magnus = 0.48 * ball.spin;
         ball.vx += (-ball.vy * magnus) * step;
-        ball.vy += (0.34 + ball.vx * magnus * 0.12) * step;
+        ball.vy += (0.55 + ball.vx * magnus * 0.12) * step;
         const damping = Math.exp(-0.045 * step);
         ball.vx *= damping;
         ball.vy *= damping;
