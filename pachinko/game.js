@@ -282,7 +282,7 @@ function simulatePhysicalDrop() {
       drawBowl(now);
 
       // A jam is shown honestly; it is never assigned a made-up result.
-      if(elapsed >= 18){
+      if(elapsed >= 45){
         activeBall = null;
         drawBowl(now);
         message.textContent = "玉が出口に到達しませんでした。もう一度試してね。";
