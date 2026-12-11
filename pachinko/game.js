@@ -15,6 +15,8 @@ let lastCarouselAngle = 0;
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
+const INNER_PARTITION_RADIUS = 0.70;
+const INNER_GATE_WIDTH = 0.22;
 const POCKET_COUNT = 10;
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
 const GATE_WIDTH = 0.19;
@@ -77,6 +79,22 @@ function drawBowl(now = performance.now()) {
   ctx.strokeStyle="#8c7138"; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(360,232,278,171,0,0,Math.PI*2); ctx.stroke();
 
+  // Inner retaining partition: a raised circular wall with one passage aligned
+  // to the fixed exit. The ball must physically pass this boundary to reach
+  // the rotating pocket lane.
+  ctx.strokeStyle = "#e0bd70";
+  ctx.lineWidth = 8;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.ellipse(
+    CENTER.x, CENTER.y,
+    238 * INNER_PARTITION_RADIUS,
+    155 * INNER_PARTITION_RADIUS,
+    0,
+    GATE_ANGLE + INNER_GATE_WIDTH,
+    GATE_ANGLE + Math.PI * 2 - INNER_GATE_WIDTH
+  );
+  ctx.stroke();
   // Bowl surface rings.
   ctx.strokeStyle = "#6f572c";
   ctx.lineWidth = 1.5;
@@ -184,11 +202,36 @@ function simulatePhysicalDrop() {
         const damping = Math.exp(-0.12 * step);
         ball.vx *= damping;
         ball.vy *= damping;
-        const oldX = ball.x, oldY = ball.y;
+        const oldRadius = Math.hypot(ball.x, ball.y);
         ball.x += ball.vx * step;
         ball.y += ball.vy * step;
 
         const r = Math.hypot(ball.x,ball.y);
+        // Collision against the inner partition. Away from its single passage,
+        // the ball rebounds instead of crossing into the pocket lane.
+        const crossedInnerWall =
+          (oldRadius < INNER_PARTITION_RADIUS && r >= INNER_PARTITION_RADIUS) ||
+          (oldRadius > INNER_PARTITION_RADIUS && r <= INNER_PARTITION_RADIUS);
+        if (crossedInnerWall) {
+          const innerAngle = Math.atan2(ball.y, ball.x);
+          const innerGateDiff = Math.abs(normAngle(innerAngle - GATE_ANGLE));
+          if (innerGateDiff >= INNER_GATE_WIDTH) {
+            const ix = ball.x / (r || 0.0001);
+            const iy = ball.y / (r || 0.0001);
+            const radialSpeed = ball.vx * ix + ball.vy * iy;
+            if ((oldRadius < INNER_PARTITION_RADIUS && radialSpeed > 0) ||
+                (oldRadius > INNER_PARTITION_RADIUS && radialSpeed < 0)) {
+              const restitution = 0.68;
+              ball.vx -= (1 + restitution) * radialSpeed * ix;
+              ball.vy -= (1 + restitution) * radialSpeed * iy;
+            }
+            const correctedRadius = oldRadius < INNER_PARTITION_RADIUS
+              ? INNER_PARTITION_RADIUS - 0.002
+              : INNER_PARTITION_RADIUS + 0.002;
+            ball.x = ix * correctedRadius;
+            ball.y = iy * correctedRadius;
+          }
+        }
         if(r >= WALL_RADIUS){
           const angle = Math.atan2(ball.y,ball.x);
           const gateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
@@ -196,7 +239,7 @@ function simulatePhysicalDrop() {
           const nyWall = ball.y / r;
           const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
 
-          // The only opening is fixed at the top of the bowl.
+          // The only outer opening is fixed at the bottom of the bowl.
           if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
             const rotation = carouselAngle(now);
             const pocket = getPocketAtGate(rotation);
@@ -211,7 +254,7 @@ function simulatePhysicalDrop() {
             return;
           }
 
-          // Solid retaining partition everywhere except the single fixed opening.
+          // Solid outer retaining wall everywhere except the single fixed opening.
           if(outwardSpeed > 0){
             const restitution = 0.72;
             ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
