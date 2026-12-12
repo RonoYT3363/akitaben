@@ -6,7 +6,7 @@
   const hint = document.querySelector("#key-hint-text");
   const roundLabel = document.querySelector("#round-label");
   const steps = [1,2,3].map(n => document.querySelector("#step"+n));
-  const symbols = ["7","BAR","◆","7","●","BELL","7","◇","CHERRY","7","BAR","◆"];
+  const symbols = ["7","BAR","◆","●","BELL","◇","CHERRY","BAR","◆","●","BELL","◇"];
   const symbolColors = {"7":"#f5d56f","BAR":"#d8d1bf","◆":"#9cc6e8","●":"#ef8d82","BELL":"#f2c45d","◇":"#a9d6a5","CHERRY":"#ed7777"};
   const reels = [];
   const reelCenters = [150,450,750];
@@ -28,7 +28,7 @@
     for (let i=0;i<3;i++) {
       reels.push({
         phase: Math.random()*symbols.length,
-        speed: 5.4 + i*0.9 + Math.random()*1.25,
+        speed: symbols.length, // 1周を1秒で回転
         running: true,
         stopIndex: null,
         stopFlash: 0,
