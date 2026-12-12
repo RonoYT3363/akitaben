@@ -103,14 +103,14 @@
       ctx.lineWidth = symbol === "7" ? 4 : 2;
       if (symbol === "7") {
         // 静的な淡い金色の光彩。点滅・アニメーションは使わない。
-        ctx.shadowColor = "rgba(255, 196, 55, 0.72)";
-        ctx.shadowBlur = 11;
-        ctx.strokeStyle = "#70470c";
+        ctx.shadowColor = "rgba(255, 222, 105, 0.95)";
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = "#80500a";
         ctx.strokeText(symbol, 0, 1);
         const gold = ctx.createLinearGradient(0, -42, 0, 42);
-        gold.addColorStop(0, "#fff3b0");
-        gold.addColorStop(0.48, "#ffd34f");
-        gold.addColorStop(1, "#d88a12");
+        gold.addColorStop(0, "#ffffff");
+        gold.addColorStop(0.42, "#fff18a");
+        gold.addColorStop(1, "#f2a900");
         ctx.fillStyle = gold;
         ctx.fillText(symbol, 0, 1);
         ctx.shadowBlur = 0;
