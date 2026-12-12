@@ -31,6 +31,7 @@ function normAngle(a) {
   return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
+// Gate-angle conversion is shared by the inner and outer walls.
 // The canvas draws openings using an ellipse's parametric angle, while
 // collision angles come from atan2(y, x). Convert the visible gate edges
 // into the same polar-angle space used by the physics.
