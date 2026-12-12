@@ -22,7 +22,7 @@ const INNER_GATE_WIDTH = 0.070; // similarly tight inner passage
 const POCKET_COUNT = 10;
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
 const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
-const ROTATION_SPEED = 7.5; // Slightly slower carousel; continuous, not reset per play
+const ROTATION_SPEED = 6.0; // Slower continuous carousel; not reset per play
 const SIM_SPEED = 1.0;
 
 function normAngle(a) {
