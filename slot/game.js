@@ -52,55 +52,59 @@
     ctx.save();
     ctx.translate(centerX, centerY);
 
-    // Every symbol gets a large, high-contrast tile and a distinct silhouette.
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 12;
-    ctx.fillStyle = "#17130d";
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4;
+    // 淡い共通タイルに統一し、図柄そのものの形と色で見分けやすくする。
+    ctx.fillStyle = "#f4ecd8";
+    ctx.strokeStyle = "#6e5426";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(-108, -48, 216, 96, 15);
+    ctx.roundRect(-112, -49, 224, 98, 12);
     ctx.fill();
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fffaf0";
-    ctx.strokeStyle = "#090806";
     ctx.lineJoin = "round";
 
     if (symbol === "●") {
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(0, 0, 37, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#fff4e8"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#d94b42";
+      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#8e2925"; ctx.lineWidth = 3; ctx.stroke();
     } else if (symbol === "◆" || symbol === "◇") {
       ctx.beginPath();
-      ctx.moveTo(0,-40); ctx.lineTo(40,0); ctx.lineTo(0,40); ctx.lineTo(-40,0); ctx.closePath();
-      ctx.fillStyle = symbol === "◆" ? color : "#17130d";
+      ctx.moveTo(0,-39); ctx.lineTo(39,0); ctx.lineTo(0,39); ctx.lineTo(-39,0); ctx.closePath();
+      ctx.fillStyle = symbol === "◆" ? "#397fb4" : "#f4ecd8";
       ctx.fill();
-      ctx.strokeStyle = symbol === "◇" ? "#eaffea" : "#fff";
-      ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = symbol === "◇" ? "#398052" : "#205477";
+      ctx.lineWidth = 6; ctx.stroke();
     } else if (symbol === "BELL") {
-      ctx.fillStyle = color;
+      ctx.fillStyle = "#d69a20";
       ctx.beginPath();
-      ctx.moveTo(-27,18); ctx.lineTo(-22,-10);
-      ctx.quadraticCurveTo(-18,-34,0,-34);
-      ctx.quadraticCurveTo(18,-34,22,-10);
-      ctx.lineTo(27,18); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#fff8df"; ctx.beginPath(); ctx.arc(0,22,6,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#fffaf0"; ctx.font = "900 19px system-ui,sans-serif"; ctx.fillText("BELL",0,-2);
+      ctx.moveTo(-32,18); ctx.lineTo(-26,-12);
+      ctx.quadraticCurveTo(-22,-39,0,-39);
+      ctx.quadraticCurveTo(22,-39,26,-12);
+      ctx.lineTo(32,18); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0,22,7,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#573b0c"; ctx.font = "900 16px system-ui,sans-serif"; ctx.fillText("BELL",0,-2);
     } else if (symbol === "CHERRY") {
-      ctx.strokeStyle = "#bde8a6"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(3,-39,25,-33); ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(-20,14,24,0,Math.PI*2); ctx.arc(22,14,24,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#fff0e8"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = "#397b43"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-2,4); ctx.quadraticCurveTo(-4,-39,27,-35); ctx.moveTo(2,4); ctx.quadraticCurveTo(9,-30,-23,-31); ctx.stroke();
+      ctx.fillStyle = "#d94343";
+      ctx.beginPath(); ctx.arc(-21,15,23,0,Math.PI*2); ctx.arc(22,15,23,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#922d2d"; ctx.lineWidth = 2; ctx.stroke();
+    } else if (symbol === "BAR") {
+      ctx.fillStyle = "#242424";
+      ctx.fillRect(-76,-27,152,54);
+      ctx.strokeStyle = "#c69b43"; ctx.lineWidth = 3; ctx.strokeRect(-76,-27,152,54);
+      ctx.fillStyle = "#fff4d7"; ctx.font = "900 42px system-ui,sans-serif"; ctx.fillText("BAR",0,1);
     } else {
-      ctx.font = symbol === "7" ? "900 72px system-ui,sans-serif" : "900 48px system-ui,sans-serif";
-      ctx.lineWidth = 7;
-      ctx.strokeText(symbol, 0, 2);
-      ctx.fillText(symbol, 0, 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = symbol === "7" ? "900 82px system-ui,sans-serif" : "900 42px system-ui,sans-serif";
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = symbol === "7" ? "#815b12" : "#423b2c";
+      ctx.strokeText(symbol, 0, 1);
+      ctx.fillStyle = symbol === "7" ? "#e2a91d" : "#29251d";
+      ctx.fillText(symbol, 0, 1);
     }
     ctx.restore();
   }
@@ -115,20 +119,22 @@
     ctx.clip();
     const base = Math.floor(reel.phase);
     const fraction = reel.phase - base;
-    for (let row=-2;row<=2;row++) {
+
+    // 3段だけを大きく表示。上下も暗くしすぎず、図柄を判別できる明るさにする。
+    for (let row=-1;row<=1;row++) {
       const index = ((base + row) % symbols.length + symbols.length) % symbols.length;
       const symbol = symbols[index];
       const sy = canvas.height/2 + (row - fraction)*symbolHeight;
       if (row === 0) {
-        ctx.fillStyle = "#fff0bd";
-        ctx.globalAlpha = .10;
+        ctx.fillStyle = "#f8e7b2";
+        ctx.globalAlpha = .22;
         ctx.fillRect(x, sy-symbolHeight/2, reelWidth, symbolHeight);
         ctx.globalAlpha = 1;
       }
       drawSymbol(symbol, centerX, sy);
       if (row !== 0) {
-        ctx.fillStyle = "#050403";
-        ctx.globalAlpha = .72;
+        ctx.fillStyle = "#100d08";
+        ctx.globalAlpha = .22;
         ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
         ctx.globalAlpha = 1;
       }
