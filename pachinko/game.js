@@ -137,16 +137,24 @@ function drawBowl(now = performance.now()) {
       rainbow.addColorStop(1,"#c45bff");
       ctx.fillStyle = rainbow;
     } else {
+      const jpcGemColor = gemReward === 100 ? "#1976d2" :
+        gemReward === 200 ? "#239b56" :
+        gemReward === 500 ? "#e53935" : "#090806";
       ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" :
         isNext ? "#e53935" : isJackpot ? "#d99b16" :
         currentStage === 1 && gemReward === 1 ? "#111111" :
-        (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#239b56" : "#090806";
+        currentStage === 3 && gemReward !== null ? jpcGemColor :
+        currentStage === 2 && gemReward !== null ? "#239b56" : "#090806";
     }
     ctx.fill();
+    const jpcGemBorder = gemReward === 100 ? "#90caf9" :
+      gemReward === 200 ? "#9ce8b8" :
+      gemReward === 500 ? "#ffb0ae" : "#a88a4b";
     ctx.strokeStyle = isJp ? "#ffffff" : i===highlightedHole ? "#fff0b5" :
       isJpc || isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" :
       currentStage === 1 && gemReward === 1 ? "#777777" :
-      (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#9ce8b8" : "#a88a4b";
+      currentStage === 3 && gemReward !== null ? jpcGemBorder :
+      currentStage === 2 && gemReward !== null ? "#9ce8b8" : "#a88a4b";
     ctx.lineWidth = isJackpot || isJp ? 4 : 3;
     ctx.stroke();
     if (isJackpot || isJp) ctx.restore();
