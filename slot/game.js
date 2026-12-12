@@ -1,0 +1,147 @@
+(() => {
+  "use strict";
+  const canvas = document.querySelector("#reels");
+  const ctx = canvas.getContext("2d");
+  const status = document.querySelector("#status");
+  const hint = document.querySelector("#key-hint-text");
+  const roundLabel = document.querySelector("#round-label");
+  const steps = [1,2,3].map(n => document.querySelector("#step"+n));
+  const symbols = ["7","BAR","◆","7","●","BELL","7","◇","CHERRY","7","BAR","◆"];
+  const symbolColors = {"7":"#f5d56f","BAR":"#d8d1bf","◆":"#9cc6e8","●":"#ef8d82","BELL":"#f2c45d","◇":"#a9d6a5","CHERRY":"#ed7777"};
+  const reels = [];
+  const reelCenters = [150,450,750];
+  const reelWidth = 258;
+  const symbolHeight = 104;
+  let stopped = 0;
+  let round = 1;
+  let finished = false;
+  let lastFrame = performance.now();
+
+  function makeRound() {
+    stopped = 0;
+    finished = false;
+    roundLabel.textContent = "ROUND " + round;
+    steps.forEach(el => el.classList.remove("done"));
+    reels.length = 0;
+    const now = performance.now();
+    // Random starting phases and slightly different speeds; no target result is selected.
+    for (let i=0;i<3;i++) {
+      reels.push({
+        phase: Math.random()*symbols.length,
+        speed: 5.4 + i*0.9 + Math.random()*1.25,
+        running: true,
+        stopIndex: null,
+        stopFlash: 0,
+        startedAt: now
+      });
+    }
+    status.textContent = "スペースキーで左のリールを止めよう！";
+    hint.textContent = "押して停止";
+    draw();
+  }
+
+  function drawReel(reel, centerX, now) {
+    const x = centerX - reelWidth/2;
+    const y = 16;
+    const h = canvas.height - 32;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x,y,reelWidth,h,12);
+    ctx.clip();
+    const base = Math.floor(reel.phase);
+    const fraction = reel.phase - base;
+    for (let row=-2;row<=2;row++) {
+      const index = ((base + row) % symbols.length + symbols.length) % symbols.length;
+      const symbol = symbols[index];
+      const sy = canvas.height/2 + (row - fraction)*symbolHeight;
+      const isSeven = symbol === "7";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = isSeven ? "900 76px system-ui,sans-serif" : "800 42px system-ui,sans-serif";
+      ctx.fillStyle = symbolColors[symbol] || "#eee";
+      ctx.shadowColor = isSeven ? "#ffdc72" : "transparent";
+      ctx.shadowBlur = isSeven ? 13 : 0;
+      ctx.fillText(symbol,centerX,sy);
+      ctx.shadowBlur = 0;
+      if (row !== 0) {
+        ctx.fillStyle = "#090806";
+        ctx.globalAlpha = .55;
+        ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (!reel.running) {
+      ctx.fillStyle = "#f4d98e";
+      ctx.font = "700 14px system-ui,sans-serif";
+      ctx.fillText("STOP",centerX,canvas.height-29);
+    }
+    ctx.restore();
+    ctx.strokeStyle = reel.running ? "#9c7a3b" : "#f4d98e";
+    ctx.lineWidth = reel.running ? 3 : 5;
+    ctx.beginPath();
+    ctx.roundRect(x,y,reelWidth,h,12);
+    ctx.stroke();
+  }
+
+  function draw(now=performance.now()) {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const bg = ctx.createLinearGradient(0,0,0,canvas.height);
+    bg.addColorStop(0,"#211a10"); bg.addColorStop(.5,"#100d08"); bg.addColorStop(1,"#211a10");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<3;i++) drawReel(reels[i],reelCenters[i],now);
+  }
+
+  function stopNext() {
+    if (finished) {
+      round++;
+      makeRound();
+      return;
+    }
+    if (stopped >= 3) return;
+    const reel = reels[stopped];
+    // Freeze the reel at the symbol closest to the center line.
+    reel.phase = Math.round(reel.phase);
+    reel.running = false;
+    reel.stopIndex = ((reel.phase % symbols.length) + symbols.length) % symbols.length;
+    reel.stopFlash = performance.now();
+    steps[stopped].classList.add("done");
+    stopped++;
+    draw();
+    if (stopped < 3) {
+      status.textContent = ["左","中央","右"][stopped] + "のリールを止めよう！";
+      hint.textContent = "次を停止";
+    } else {
+      finished = true;
+      const landed = reels.map(r => symbols[r.stopIndex]);
+      const sevens = landed.filter(s => s === "7").length;
+      if (sevens === 3) status.textContent = "大成功！ 7・7・7 が揃った！";
+      else if (sevens === 2) status.textContent = "惜しい！ 7が2つ揃った！";
+      else if (sevens === 1) status.textContent = "7を1つ捕まえた！ もう一度挑戦！";
+      else status.textContent = "今回は7なし。タイミングを見直して再挑戦！";
+      hint.textContent = "SPACEで次のラウンド";
+    }
+  }
+
+  function frame(now) {
+    const dt = Math.min((now-lastFrame)/1000,0.05);
+    lastFrame = now;
+    let changed = false;
+    for (const reel of reels) {
+      if (reel.running) {
+        reel.phase = (reel.phase + reel.speed*dt) % symbols.length;
+        changed = true;
+      }
+    }
+    if (changed) draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("keydown", event => {
+    if (event.code !== "Space" || event.repeat || event.target?.matches("input,textarea,button,select")) return;
+    event.preventDefault();
+    stopNext();
+  });
+  window.addEventListener("blur", () => { lastFrame = performance.now(); });
+  makeRound();
+  requestAnimationFrame(frame);
+})();
