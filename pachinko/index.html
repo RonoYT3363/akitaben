@@ -38,7 +38,8 @@
       <div class="bowl-wrap">
         <canvas id="bowl" width="720" height="470" aria-label="固定出口と回転する10個のポケットを備えたクルーン"></canvas>
       </div>
-      <p class="machine-message" id="machine-message" role="status" aria-live="polite">投入ボタンで玉を発射！</p>
+      <div class="test-controls"><label for="test-stage">テストするクルーン</label><select id="test-stage"><option value="0">第1クルーン</option><option value="1">第2クルーン</option><option value="2">第3クルーン</option></select></div>
+      <p class="machine-message" id="machine-message" role="status" aria-live="polite">テストするクルーンを選んで玉を投入！</p>
       <button class="launch-button" id="launch-button" type="button">● 玉を投入</button>
       <p class="fairness-note">下向きの重力で玉が転がり、出口以外は仕切りで塞がれています。出口は固定、10個のポケットは連続回転し、玉が到達した瞬間に重なっているポケットが結果になります。確率は実測・検証中です。</p>
     </section>
