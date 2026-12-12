@@ -3707,7 +3707,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border:0;
   border-radius:0;
   box-shadow:none;
-  background:#100e0a;
+  background:var(--say-bg) !important;
 }
 #gamePage .saySlotGame {
   width:100%;
@@ -3718,8 +3718,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  color:#f7f0df;
-  background:radial-gradient(ellipse at 50% 0%,#3b2c12 0,#17130c 46%,#100e0a 80%);
+  color:var(--say-text);
+  background:var(--say-bg);
   font-family:"Noto Sans JP",system-ui,sans-serif;
 }
 #gamePage .saySlotTopbar {
@@ -3787,7 +3787,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 #gamePage #miniGameFrame {
   display:block; width:100%; height:100%; min-height:560px;
-  border:0; border-radius:0; background:#100e0a;
+  border:0; border-radius:0; background:var(--say-bg);
 }
 #gamePage #miniGameFrame[hidden], #gamePage #slotGameMount[hidden] { display:none !important; }
 @media(max-height:700px) {
