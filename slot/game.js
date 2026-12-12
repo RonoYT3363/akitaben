@@ -4,6 +4,8 @@
   const ctx = canvas.getContext("2d");
   const status = document.querySelector("#status");
   const hint = document.querySelector("#key-hint-text");
+  const rewardResult = document.querySelector("#reward-result");
+  const sessionTotal = document.querySelector("#session-total");
   const roundLabel = document.querySelector("#round-label");
   const steps = [1,2,3].map(n => document.querySelector("#step"+n));
   const symbols = ["7","BAR","◆","●","BELL","◇","CHERRY","BAR","◆","●","BELL","◇"];
@@ -15,6 +17,8 @@
   let stopped = 0;
   let round = 1;
   let finished = false;
+  let earnedGem = 0;
+  const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
   let lastFrame = performance.now();
 
   function makeRound() {
@@ -36,6 +40,8 @@
       });
     }
     status.textContent = "スペースキーで左のリールを止めよう！";
+    rewardResult.textContent = "今回の報酬：— Gem";
+    sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
     hint.textContent = "押して停止";
     draw();
   }
@@ -114,10 +120,16 @@
       finished = true;
       const landed = reels.map(r => symbols[r.stopIndex]);
       const sevens = landed.filter(s => s === "7").length;
-      if (sevens === 3) status.textContent = "大成功！ 7・7・7 が揃った！";
-      else if (sevens === 2) status.textContent = "惜しい！ 7が2つ揃った！";
+      const isTriple = landed.every(s => s === landed[0]);
+      const reward = isTriple ? (payouts[landed[0]] || 0) : 0;
+      earnedGem += reward;
+      if (isTriple) {
+        status.textContent = landed[0] === "7" ? "大成功！ 777 が揃った！" : "おめでとう！ " + landed.join("・") + " が揃った！";
+      } else if (sevens === 2) status.textContent = "惜しい！ 7が2つ揃った！";
       else if (sevens === 1) status.textContent = "7を1つ捕まえた！ もう一度挑戦！";
-      else status.textContent = "今回は7なし。タイミングを見直して再挑戦！";
+      else status.textContent = "今回は3連ならず。もう一度挑戦！";
+      rewardResult.textContent = "今回の報酬：" + reward + " Gem";
+      sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
       hint.textContent = "SPACEで次のラウンド";
     }
   }
