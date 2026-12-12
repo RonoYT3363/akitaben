@@ -36,8 +36,10 @@ function carouselAngle(now) {
   return (now / 1000) * ROTATION_SPEED;
 }
 
+function pocketCount() { return currentStage === 3 ? JPC_POCKET_COUNT : BASE_POCKET_COUNT; }
+
 function pocketAngle(index, rotation) {
-  return GATE_ANGLE + rotation + index * Math.PI * 2 / POCKET_COUNT;
+  return GATE_ANGLE + rotation + index * Math.PI * 2 / pocketCount();
 }
 
 function pocketPosition(index, rotation) {
@@ -53,8 +55,9 @@ function getPocketAtGate(rotation) {
   // The fixed exit sits at GATE_ANGLE. Whichever rotating pocket is aligned
   // with it at the instant of arrival receives the ball.
   const relative = normAngle(GATE_ANGLE - (GATE_ANGLE + rotation));
-  const slot = Math.round(relative / (Math.PI * 2 / pocketCount()));
-  return ((slot % POCKET_COUNT) + POCKET_COUNT) % POCKET_COUNT;
+  const count = pocketCount();
+  const slot = Math.round(relative / (Math.PI * 2 / count));
+  return ((slot % count) + count) % count;
 }
 
 function drawBowl(now = performance.now()) {
@@ -106,31 +109,55 @@ function drawBowl(now = performance.now()) {
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
 
-  // Ten pockets rotate continuously beneath one stationary exit.
-  for(let i=0;i<POCKET_COUNT;i++){
+  // Ten pockets in the three main stages; six pockets in the JPC stage.
+  const count = pocketCount();
+  for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = currentStage === 0 && i === 0 || currentStage === 1 && i === 0;
-    const gemReward = currentStage === 1 ? stage2Rewards[i] : currentStage === 2 && i !== 0 && i !== 5 ? 20 : null;
+    const isNext = (currentStage === 0 || currentStage === 1) && i === 0;
     const isJpc = currentStage === 2 && (i === 0 || i === 5);
+    const isJp = currentStage === 3 && jpcRewards[i] === "JP";
+    const gemReward = currentStage === 1 ? stage2Rewards[i] :
+      currentStage === 2 && !isJpc ? 20 :
+      currentStage === 3 && !isJp ? jpcRewards[i] : null;
     const isJackpot = currentStage === 1 && gemReward === 50;
+
     ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
-    if (isJackpot) {
+    if (isJackpot || isJp) {
       ctx.save();
-      ctx.shadowColor = "#ffd84d";
-      ctx.shadowBlur = 26;
+      ctx.shadowColor = isJp ? "#ff55df" : "#ffd84d";
+      ctx.shadowBlur = isJp ? 30 : 26;
     }
-    if (isJp) {\n      const rainbow = ctx.createLinearGradient(p.x-25,p.y-25,p.x+25,p.y+25);\n      rainbow.addColorStop(0,"#ff4b4b"); rainbow.addColorStop(.2,"#ffb84b"); rainbow.addColorStop(.4,"#fff45b"); rainbow.addColorStop(.6,"#55e879"); rainbow.addColorStop(.8,"#4bbcff"); rainbow.addColorStop(1,"#c45bff");\n      ctx.fillStyle = rainbow;\n    } else {\n      ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#239b56" : "#090806";\n    }
+    if (isJp) {
+      const rainbow = ctx.createLinearGradient(p.x-25,p.y-25,p.x+25,p.y+25);
+      rainbow.addColorStop(0,"#ff4b4b");
+      rainbow.addColorStop(.2,"#ffb84b");
+      rainbow.addColorStop(.4,"#fff45b");
+      rainbow.addColorStop(.6,"#55e879");
+      rainbow.addColorStop(.8,"#4bbcff");
+      rainbow.addColorStop(1,"#c45bff");
+      ctx.fillStyle = rainbow;
+    } else {
+      ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" :
+        isNext ? "#e53935" : isJackpot ? "#d99b16" :
+        currentStage === 1 && gemReward === 1 ? "#111111" :
+        (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#239b56" : "#090806";
+    }
     ctx.fill();
-    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isJpc ? "#ffb0ae" : isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 2 && gemReward === 20 ? "#9ce8b8" : "#a88a4b";
-    ctx.lineWidth = isJackpot ? 4 : 3;
+    ctx.strokeStyle = isJp ? "#ffffff" : i===highlightedHole ? "#fff0b5" :
+      isJpc || isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" :
+      currentStage === 1 && gemReward === 1 ? "#777777" :
+      (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#9ce8b8" : "#a88a4b";
+    ctx.lineWidth = isJackpot || isJp ? 4 : 3;
     ctx.stroke();
     if (isJackpot || isJp) ctx.restore();
-    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || gemReward ? "#fff4d3" : "#e8d6a8";
-    ctx.font = "bold " + ((currentStage === 1 && gemReward >= 20) || (currentStage === 3 && gemReward !== null) ? "12px" : "15px") + " sans-serif";
+
+    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || isJpc || gemReward !== null ? "#fff4d3" : "#e8d6a8";
+    ctx.font = "bold " + ((currentStage === 1 && gemReward >= 20) || currentStage === 3 ? "12px" : "15px") + " sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
       currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
-      (isJpc ? "JPC" : "20G");
+      currentStage === 2 ? (isJpc ? "JPC" : "20G") :
+      (isJp ? "JP" : gemReward + "G");
     ctx.fillText(label,p.x,p.y);
   }
 
@@ -176,10 +203,10 @@ function updateTrack(stage, done=false){
     el.classList.toggle("is-current",i-1===stage && !done);
     el.classList.toggle("is-done",i-1<stage || done && i-1===stage);
   }
-  document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 3";
-  document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","第3クルーン"][stage];
+  document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 4";
+  document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","第3クルーン","JPC"][stage];
   document.querySelector("#stage-probability").textContent =
-    stage === 0 ? "NEXT 1・OUT 9 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : "JPC 2・20 Gem 8 / 10";
+    stage === 0 ? "NEXT 1・OUT 9 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : stage === 2 ? "JPC 2・20 Gem 8 / 10" : "JP 1・100/200/500 Gem";
 }
 
 function simulatePhysicalDrop() {
@@ -374,7 +401,7 @@ async function play(){
         message.textContent = reward+" Gem獲得！";
         addHistory("第2クルーン："+reward+" Gem（"+(result+1)+"番穴）");
       }
-    }else{
+    }else if(stage === 2){
       if(result === 0 || result === 5){
         message.textContent = "JPC突入！";
         addHistory("第3クルーン：JPC（"+(result+1)+"番穴）");
@@ -383,6 +410,17 @@ async function play(){
         document.querySelector("#gem-count").textContent = earnedGem+" Gem";
         message.textContent = "20 Gem獲得！";
         addHistory("第3クルーン：20 Gem（"+(result+1)+"番穴）");
+      }
+    }else{
+      const reward = jpcRewards[result];
+      if(reward === "JP"){
+        message.textContent = "JP獲得！";
+        addHistory("JPC：JP獲得！");
+      }else{
+        earnedGem += reward;
+        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
+        message.textContent = reward+" Gem獲得！";
+        addHistory("JPC："+reward+" Gem（"+(result+1)+"番穴）");
       }
     }
     updateTrack(stage,true);
