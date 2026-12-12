@@ -40,7 +40,7 @@
         startedAt: now
       });
     }
-    status.textContent = "スペースキーで左のリールを止めよう！";
+    status.textContent = "";
     rewardResult.textContent = "今回の報酬：— Gem";
     sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
     hint.textContent = "押して停止";
@@ -182,7 +182,7 @@
     stopped++;
     draw();
     if (stopped < 3) {
-      status.textContent = ["左","中央","右"][stopped] + "のリールを止めよう！";
+      status.textContent = "";
       hint.textContent = "次を停止";
     } else {
       finished = true;
