@@ -108,11 +108,19 @@ function drawBowl(now = performance.now()) {
     const p=pocketPosition(i,rotation);
     const isNext = currentStage < 2 && i === 0;
     const gemReward = currentStage === 1 ? stage2Rewards[i] : null;
+    const isJackpot = currentStage === 1 && gemReward === 50;
     ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
-    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#e53935" : currentStage === 1 && gemReward === 1 ? "#111111" : currentStage === 1 && gemReward === 5 ? "#2878d0" : currentStage === 1 && gemReward === 20 ? "#239b56" : currentStage === 1 && gemReward === 50 ? "#e96aa8" : "#090806";
+    if (isJackpot) {
+      ctx.save();
+      ctx.shadowColor = "#ffd84d";
+      ctx.shadowBlur = 26;
+    }
+    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : currentStage === 1 && gemReward === 5 ? "#2878d0" : currentStage === 1 && gemReward === 20 ? "#239b56" : "#090806";
     ctx.fill();
-    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#ffb0ae" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 1 && gemReward === 5 ? "#a9d4ff" : currentStage === 1 && gemReward === 20 ? "#9ce8b8" : currentStage === 1 && gemReward === 50 ? "#ffc1df" : "#a88a4b";
-    ctx.lineWidth=3; ctx.stroke();
+    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 1 && gemReward === 5 ? "#a9d4ff" : currentStage === 1 && gemReward === 20 ? "#9ce8b8" : "#a88a4b";
+    ctx.lineWidth = isJackpot ? 4 : 3;
+    ctx.stroke();
+    if (isJackpot) ctx.restore();
     ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || gemReward ? "#fff4d3" : "#e8d6a8";
     ctx.font = "bold " + (currentStage === 1 && gemReward >= 20 ? "12px" : "15px") + " sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
