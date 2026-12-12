@@ -851,6 +851,30 @@ function setupProfilePhotoPicker() {
     });
 }
 
+
+let activeMiniGame = "slot";
+function switchMiniGame(game) {
+    if (game !== "slot" && game !== "crune") return;
+    activeMiniGame = game;
+    const frame = document.getElementById("miniGameFrame");
+    const slotTab = document.getElementById("slotGameTab");
+    const cruneTab = document.getElementById("cruneGameTab");
+    if (frame) {
+        const nextSrc = game === "slot" ? "slot/index.html?embedded=1" : "pachinko/index.html?embedded=1";
+        if (!frame.src.endsWith(nextSrc)) frame.src = nextSrc;
+    }
+    if (slotTab) {
+        const active = game === "slot";
+        slotTab.classList.toggle("is-active", active);
+        slotTab.setAttribute("aria-selected", String(active));
+    }
+    if (cruneTab) {
+        const active = game === "crune";
+        cruneTab.classList.toggle("is-active", active);
+        cruneTab.setAttribute("aria-selected", String(active));
+    }
+}
+
 // =====================
 // ページ切替
 // =====================
