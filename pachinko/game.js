@@ -17,14 +17,14 @@ let highlightedHole = -1;
 let lastCarouselAngle = 0;
 
 const CENTER = { x: 360, y: 232 };
-const WALL_RADIUS = 0.91;
+const WALL_RADIUS = 1.24; // aligns with the visible outer retaining wall
 const INNER_PARTITION_RADIUS = 0.70;
-const INNER_GATE_WIDTH = 0.070; // similarly tight inner passage
+const INNER_GATE_WIDTH = 0.155; // visible opening wide enough for the ball
 const BASE_POCKET_COUNT = 10;
 const JPC_POCKET_COUNT = 6;
 const jpcRewards = ["JP", 100, 200, 500, 200, 100];
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
-const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
+const GATE_WIDTH = 0.115; // visible outer opening sized for the ball
 const ROTATION_SPEED = 3.00; // Half the previous continuous carousel speed // Slower continuous carousel; not reset per play
 const SIM_SPEED = 1.0;
 
@@ -280,53 +280,63 @@ function simulatePhysicalDrop() {
         ball.y += ball.vy * step;
 
         const r = Math.hypot(ball.x,ball.y);
-        // Collision against the inner partition. Away from its single passage,
-        // the ball rebounds instead of crossing into the pocket lane.
+        const angle = Math.atan2(ball.y, ball.x);
+        const nxWall = ball.x / (r || 0.0001);
+        const nyWall = ball.y / (r || 0.0001);
+        // Convert the 13px ball radius plus half the visible wall stroke
+        // into normalized bowl coordinates at the current angle.
+        const radialPixels = Math.hypot(nxWall * 238, nyWall * 155);
+        const innerContactRadius = INNER_PARTITION_RADIUS - 17 / radialPixels;
+        const outerContactRadius = WALL_RADIUS - 17 / radialPixels;
+
+        // Inner partition: the ball center must remain one ball-radius away
+        // from the visible wall. The gate is reduced by the ball's angular
+        // footprint so the ball cannot clip the rounded gate ends.
         const crossedInnerWall =
-          (oldRadius < INNER_PARTITION_RADIUS && r >= INNER_PARTITION_RADIUS) ||
-          (oldRadius > INNER_PARTITION_RADIUS && r <= INNER_PARTITION_RADIUS);
+          (oldRadius < innerContactRadius && r >= innerContactRadius) ||
+          (oldRadius > innerContactRadius && r <= innerContactRadius);
         if (crossedInnerWall) {
-          const innerAngle = Math.atan2(ball.y, ball.x);
-          const innerGateDiff = Math.abs(normAngle(innerAngle - GATE_ANGLE));
-          if (innerGateDiff >= INNER_GATE_WIDTH) {
-            const ix = ball.x / (r || 0.0001);
-            const iy = ball.y / (r || 0.0001);
-            const radialSpeed = ball.vx * ix + ball.vy * iy;
-            if ((oldRadius < INNER_PARTITION_RADIUS && radialSpeed > 0) ||
-                (oldRadius > INNER_PARTITION_RADIUS && radialSpeed < 0)) {
+          const innerGateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
+          const innerClearance = Math.asin(Math.min(0.99, 17 / radialPixels));
+          const canPassInnerGate = innerGateDiff < INNER_GATE_WIDTH - innerClearance;
+          if (!canPassInnerGate) {
+            const radialSpeed = ball.vx * nxWall + ball.vy * nyWall;
+            if ((oldRadius < innerContactRadius && radialSpeed > 0) ||
+                (oldRadius > innerContactRadius && radialSpeed < 0)) {
               const restitution = 0.78;
-              ball.vx -= (1 + restitution) * radialSpeed * ix;
-              ball.vy -= (1 + restitution) * radialSpeed * iy;
+              ball.vx -= (1 + restitution) * radialSpeed * nxWall;
+              ball.vy -= (1 + restitution) * radialSpeed * nyWall;
             }
-            const correctedRadius = oldRadius < INNER_PARTITION_RADIUS
-              ? INNER_PARTITION_RADIUS - 0.002
-              : INNER_PARTITION_RADIUS + 0.002;
-            ball.x = ix * correctedRadius;
-            ball.y = iy * correctedRadius;
+            const correctedRadius = oldRadius < innerContactRadius
+              ? innerContactRadius - 0.001
+              : innerContactRadius + 0.001;
+            ball.x = nxWall * correctedRadius;
+            ball.y = nyWall * correctedRadius;
           }
         }
-        if(r >= WALL_RADIUS){
-          const angle = Math.atan2(ball.y,ball.x);
-          const gateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
-          const nxWall = ball.x / r;
-          const nyWall = ball.y / r;
-          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
 
-          // The only outer opening is fixed at the bottom of the bowl.
-          // A small catch-lip at the opening makes fast arrivals linger:
-          // high-speed impacts are softened and redirected along the rim.
-          if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
-            if(outwardSpeed <= 1.65){
+        // Outer retaining wall uses the same visible ellipse and ball-radius
+        // clearance as the drawing. Only the fixed bottom gate is passable.
+        const currentRadius = Math.hypot(ball.x, ball.y);
+        if (currentRadius >= outerContactRadius) {
+          const outerAngle = Math.atan2(ball.y, ball.x);
+          const outerGateDiff = Math.abs(normAngle(outerAngle - GATE_ANGLE));
+          const outerClearance = Math.asin(Math.min(0.99, 17 / radialPixels));
+          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
+          const canPassOuterGate = outerGateDiff < GATE_WIDTH - outerClearance;
+
+          if (canPassOuterGate && outwardSpeed > 0) {
+            if (outwardSpeed <= 1.65) {
               const rotation = carouselAngle(now);
               const pocket = getPocketAtGate(rotation);
               activeBall = null;
               highlightedHole = pocket;
               drawBowl(now);
-              setTimeout(()=>{
+              setTimeout(() => {
                 highlightedHole = -1;
                 drawBowl();
                 resolve(pocket);
-              },520);
+              }, 520);
               return;
             }
 
@@ -337,27 +347,24 @@ function simulatePhysicalDrop() {
             const softenedTangent = tangentSpeed * 0.78;
             ball.vx = softenedOutward * nxWall + softenedTangent * tangentX;
             ball.vy = softenedOutward * nyWall + softenedTangent * tangentY;
-            ball.x = nxWall * (WALL_RADIUS - 0.012);
-            ball.y = nyWall * (WALL_RADIUS - 0.012);
+            ball.x = nxWall * (outerContactRadius - 0.001);
+            ball.y = nyWall * (outerContactRadius - 0.001);
             continue;
           }
 
-          // Solid outer retaining wall everywhere except the single fixed opening.
-          if(outwardSpeed > 0){
+          if (outwardSpeed > 0) {
             const restitution = 0.82;
             ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
             ball.vy -= (1 + restitution) * outwardSpeed * nyWall;
-            // Tangential friction at the rim.
             const tangentSpeed = ball.vx * -nyWall + ball.vy * nxWall;
             ball.vx += (-nyWall * tangentSpeed) * 0.012;
             ball.vy += ( nxWall * tangentSpeed) * 0.012;
-            // A small spin-to-tangent impulse makes rim contacts less repetitive.
             const spinImpulse = Math.max(-0.045, Math.min(0.045, ball.spin * 0.018));
             ball.vx += -nyWall * spinImpulse;
             ball.vy +=  nxWall * spinImpulse;
           }
-          ball.x = nxWall * (WALL_RADIUS - 0.003);
-          ball.y = nyWall * (WALL_RADIUS - 0.003);
+          ball.x = nxWall * (outerContactRadius - 0.001);
+          ball.y = nyWall * (outerContactRadius - 0.001);
         }
       }
 
