@@ -7,7 +7,9 @@ const prizes = ["景品 A", "景品 B", "景品 C", "景品 D", "景品 E", "景
 let busy = false;
 let plays = 0;
 let prizeHits = 0;
+let earnedGem = 0;
 let currentStage = 0;
+const stage2Rewards = [null, 1, 1, 1, 1, 1, 5, 5, 20, 50]; // index 0 is NEXT
 let history = [];
 let activeBall = null;
 let highlightedHole = -1;
@@ -105,14 +107,18 @@ function drawBowl(now = performance.now()) {
   for(let i=0;i<POCKET_COUNT;i++){
     const p=pocketPosition(i,rotation);
     const isNext = currentStage < 2 && i === 0;
+    const gemReward = currentStage === 1 ? stage2Rewards[i] : null;
     ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
-    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#218a50" : "#090806";
+    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#218a50" : gemReward ? "#8d671d" : "#090806";
     ctx.fill();
-    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#8ff0b0" : "#a88a4b";
+    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#8ff0b0" : gemReward ? "#f5d982" : "#a88a4b";
     ctx.lineWidth=3; ctx.stroke();
-    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext ? "#ffffff" : "#e8d6a8";
-    ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    const label = currentStage < 2 ? (isNext ? "NEXT" : "OUT") : String.fromCharCode(65+i);
+    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || gemReward ? "#fff4d3" : "#e8d6a8";
+    ctx.font = "bold " + (currentStage === 1 && gemReward >= 20 ? "12px" : "15px") + " sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    const label = currentStage === 2 ? String.fromCharCode(65+i) :
+      currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
+      (isNext ? "NEXT" : gemReward + "G");
     ctx.fillText(label,p.x,p.y);
   }
 
@@ -160,7 +166,8 @@ function updateTrack(stage, done=false){
   }
   document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 3";
   document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","景品抽選"][stage];
-  document.querySelector("#stage-probability").textContent = stage<2 ? "回転ポケット抽選" : "10種類の景品";
+  document.querySelector("#stage-probability").textContent =
+    stage === 0 ? "NEXT 1 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : "10種類の景品";
 }
 
 function simulatePhysicalDrop() {
@@ -339,16 +346,30 @@ async function play(){
         updateTrack(stage,true);
         return;
       }
-      if(stage<2){
+      if(stage===0){
         if(result!==0){
           message.textContent="OUT… また挑戦してね。";
-          addHistory("第"+(stage+1)+"クルーン："+(result+1)+"番穴（OUT）");
+          addHistory("第1クルーン："+(result+1)+"番穴（OUT）");
           updateTrack(stage,true);
           return;
         }
         message.textContent="NEXT！ 次のクルーンへ！";
-        addHistory("第"+(stage+1)+"クルーン：NEXT");
+        addHistory("第1クルーン：NEXT");
         await new Promise(resolve=>setTimeout(resolve,650));
+      }else if(stage===1){
+        if(result===0){
+          message.textContent="NEXT！ 最終景品抽選へ！";
+          addHistory("第2クルーン：NEXT");
+          await new Promise(resolve=>setTimeout(resolve,650));
+        }else{
+          const reward = stage2Rewards[result];
+          earnedGem += reward;
+          document.querySelector("#gem-count").textContent = earnedGem + " Gem";
+          message.textContent = reward + " Gem獲得！";
+          addHistory("第2クルーン："+(result+1)+"番穴（"+reward+" Gem）");
+          updateTrack(stage,true);
+          return;
+        }
       }else{
         const prize=prizes[result];
         prizeHits++; document.querySelector("#prize-count").textContent=prizeHits+"回";
