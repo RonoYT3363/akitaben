@@ -151,14 +151,26 @@ function drawBowl(now = performance.now()) {
     ctx.stroke();
     if (isJackpot || isJp) ctx.restore();
 
-    ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || isJpc || gemReward !== null ? "#fff4d3" : "#e8d6a8";
-    ctx.font = "bold " + ((currentStage === 1 && gemReward >= 20) || currentStage === 3 ? "12px" : "15px") + " sans-serif";
+    ctx.fillStyle = isJp ? "#fffbe8" : i===highlightedHole ? "#261b07" : isNext || isJpc || gemReward !== null ? "#fff4d3" : "#e8d6a8";
+    ctx.font = isJp ? "900 21px sans-serif" : "bold " + ((currentStage === 1 && gemReward >= 20) || currentStage === 3 ? "12px" : "15px") + " sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
       currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
       currentStage === 2 ? (isJpc ? "JPC" : "20G") :
       (isJp ? "JP" : gemReward + "G");
-    ctx.fillText(label,p.x,p.y);
+    if(isJp){
+      ctx.save();
+      ctx.lineJoin="round";
+      ctx.lineWidth=4;
+      ctx.strokeStyle="#42105f";
+      ctx.shadowColor="#ffe66d";
+      ctx.shadowBlur=12;
+      ctx.strokeText(label,p.x,p.y);
+      ctx.fillText(label,p.x,p.y);
+      ctx.restore();
+    }else{
+      ctx.fillText(label,p.x,p.y);
+    }
   }
 
   // The exit itself never rotates.
