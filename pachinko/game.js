@@ -1,6 +1,7 @@
 const canvas = document.querySelector("#bowl");
 const ctx = canvas.getContext("2d");
 const launchButton = document.querySelector("#launch-button");
+const testStageSelect = document.querySelector("#test-stage");
 const message = document.querySelector("#machine-message");
 const prizes = ["景品 A", "景品 B", "景品 C", "景品 D", "景品 E", "景品 F", "景品 G", "景品 H", "景品 I", "景品 J"];
 
@@ -106,8 +107,9 @@ function drawBowl(now = performance.now()) {
   // Ten pockets rotate continuously beneath one stationary exit.
   for(let i=0;i<POCKET_COUNT;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = currentStage < 2 && i === 0;
-    const gemReward = currentStage === 1 ? stage2Rewards[i] : null;
+    const isNext = currentStage === 0 && i === 0 || currentStage === 1 && i === 0;
+    const gemReward = currentStage === 1 ? stage2Rewards[i] : currentStage === 2 && i !== 0 && i !== 5 ? 20 : null;
+    const isJpc = currentStage === 2 && (i === 0 || i === 5);
     const isJackpot = currentStage === 1 && gemReward === 50;
     ctx.beginPath(); ctx.arc(p.x,p.y,27,0,Math.PI*2);
     if (isJackpot) {
@@ -115,18 +117,18 @@ function drawBowl(now = performance.now()) {
       ctx.shadowColor = "#ffd84d";
       ctx.shadowBlur = 26;
     }
-    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : currentStage === 1 && gemReward === 5 ? "#2878d0" : currentStage === 1 && gemReward === 20 ? "#239b56" : "#090806";
+    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : currentStage === 2 && gemReward === 20 ? "#239b56" : "#090806";
     ctx.fill();
-    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 1 && gemReward === 5 ? "#a9d4ff" : currentStage === 1 && gemReward === 20 ? "#9ce8b8" : "#a88a4b";
+    ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isJpc ? "#ffb0ae" : isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 2 && gemReward === 20 ? "#9ce8b8" : "#a88a4b";
     ctx.lineWidth = isJackpot ? 4 : 3;
     ctx.stroke();
     if (isJackpot) ctx.restore();
     ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || gemReward ? "#fff4d3" : "#e8d6a8";
     ctx.font = "bold " + (currentStage === 1 && gemReward >= 20 ? "12px" : "15px") + " sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
-    const label = currentStage === 2 ? String.fromCharCode(65+i) :
-      currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
-      (isNext ? "NEXT" : gemReward + "G");
+    const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
+      currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
+      (isJpc ? "JPC" : "20G");
     ctx.fillText(label,p.x,p.y);
   }
 
@@ -173,9 +175,9 @@ function updateTrack(stage, done=false){
     el.classList.toggle("is-done",i-1<stage || done && i-1===stage);
   }
   document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 3";
-  document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","景品抽選"][stage];
+  document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","第3クルーン"][stage];
   document.querySelector("#stage-probability").textContent =
-    stage === 0 ? "NEXT 1 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : "10種類の景品";
+    stage === 0 ? "NEXT 1・OUT 9 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : "JPC 2・20 Gem 8 / 10";
 }
 
 function simulatePhysicalDrop() {
@@ -342,58 +344,54 @@ function addHistory(text){
 
 async function play(){
   if(busy) return;
-  busy=true; launchButton.disabled=true;
+  busy=true; launchButton.disabled=true; testStageSelect.disabled=true;
   plays++; document.querySelector("#play-count").textContent=plays+"回";
+  const stage = Number(testStageSelect.value);
+  currentStage = stage;
+  updateTrack(stage);
   try{
-    // Test mode: skip stage 1 and begin directly at stage 2.
-    for(let stage=1;stage<3;stage++){
-      currentStage=stage; updateTrack(stage);
-      message.textContent=stage===0 ? "第1クルーン、玉が転がっています…" : stage===1 ? "NEXT突破！第2クルーンへ…" : "最終段階！景品抽選中…";
-      const result=await simulatePhysicalDrop();
-      if(result===null){
-        addHistory("第"+(stage+1)+"クルーン：停止（再試行）");
-        updateTrack(stage,true);
-        return;
-      }
-      if(stage===0){
-        if(result!==0){
-          message.textContent="OUT… また挑戦してね。";
-          addHistory("第1クルーン："+(result+1)+"番穴（OUT）");
-          updateTrack(stage,true);
-          return;
-        }
-        message.textContent="NEXT！ 次のクルーンへ！";
-        addHistory("第1クルーン：NEXT");
-        await new Promise(resolve=>setTimeout(resolve,650));
-      }else if(stage===1){
-        if(result===0){
-          message.textContent="NEXT！ 最終景品抽選へ！";
-          addHistory("第2クルーン：NEXT");
-          await new Promise(resolve=>setTimeout(resolve,650));
-        }else{
-          const reward = stage2Rewards[result];
-          earnedGem += reward;
-          document.querySelector("#gem-count").textContent = earnedGem + " Gem";
-          message.textContent = reward + " Gem獲得！";
-          addHistory("第2クルーン："+(result+1)+"番穴（"+reward+" Gem）");
-          updateTrack(stage,true);
-          return;
-        }
+    message.textContent = ["第1クルーンをテスト中…","第2クルーンをテスト中…","第3クルーンをテスト中…"][stage];
+    const result = await simulatePhysicalDrop();
+    if(result === null){
+      addHistory("第"+(stage+1)+"クルーン：停止（再試行）");
+      message.textContent = "玉が出口に届かなかったよ。もう一度試してね。";
+      return;
+    }
+    if(stage === 0){
+      const outcome = result === 0 ? "NEXT" : "OUT";
+      message.textContent = "第1クルーン："+outcome;
+      addHistory("第1クルーン："+outcome+"（"+(result+1)+"番穴）");
+    }else if(stage === 1){
+      if(result === 0){
+        message.textContent = "第2クルーン：NEXT！";
+        addHistory("第2クルーン：NEXT");
       }else{
-        const prize=prizes[result];
-        prizeHits++; document.querySelector("#prize-count").textContent=prizeHits+"回";
-        message.textContent="景品獲得！ "+prize+"！";
-        addHistory("景品抽選："+prize+"（"+(result+1)+"番穴）");
-        updateTrack(2,true);
+        const reward = stage2Rewards[result];
+        earnedGem += reward;
+        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
+        message.textContent = reward+" Gem獲得！";
+        addHistory("第2クルーン："+reward+" Gem（"+(result+1)+"番穴）");
+      }
+    }else{
+      if(result === 0 || result === 5){
+        message.textContent = "JPC突入！";
+        addHistory("第3クルーン：JPC（"+(result+1)+"番穴）");
+      }else{
+        earnedGem += 20;
+        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
+        message.textContent = "20 Gem獲得！";
+        addHistory("第3クルーン：20 Gem（"+(result+1)+"番穴）");
       }
     }
+    updateTrack(stage,true);
   }finally{
     activeBall=null;
-    busy=false; launchButton.disabled=false;
+    busy=false; launchButton.disabled=false; testStageSelect.disabled=false;
     drawBowl();
   }
 }
 
 launchButton.addEventListener("click",play);
+testStageSelect.addEventListener("change",()=>{ if(!busy){ currentStage=Number(testStageSelect.value); updateTrack(currentStage); drawBowl(); message.textContent="第"+(currentStage+1)+"クルーンをテストできます。"; }});
 updateTrack(0);
 drawBowl();
