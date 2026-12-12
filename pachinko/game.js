@@ -17,29 +17,19 @@ let highlightedHole = -1;
 let lastCarouselAngle = 0;
 
 const CENTER = { x: 360, y: 232 };
+const WALL_RADIUS = 0.91;
 const INNER_PARTITION_RADIUS = 0.70;
-const INNER_GATE_WIDTH = 0.155; // visible opening wide enough for the ball
+const INNER_GATE_WIDTH = 0.070; // similarly tight inner passage
 const BASE_POCKET_COUNT = 10;
 const JPC_POCKET_COUNT = 6;
 const jpcRewards = ["JP", 100, 200, 500, 200, 100];
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
-const GATE_WIDTH = 0.115; // visible outer opening sized for the ball
+const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
 const ROTATION_SPEED = 3.00; // Half the previous continuous carousel speed // Slower continuous carousel; not reset per play
 const SIM_SPEED = 1.0;
 
 function normAngle(a) {
   return Math.atan2(Math.sin(a), Math.cos(a));
-}
-
-// Gate-angle conversion is shared by the inner and outer walls.
-// The canvas draws openings using an ellipse's parametric angle, while
-// collision angles come from atan2(y, x). Convert the visible gate edges
-// into the same polar-angle space used by the physics.
-function ellipseGateHalfAngle(a, b, halfWidth) {
-  const toPolar = (t) => Math.atan2(b * Math.sin(t), a * Math.cos(t));
-  const upper = Math.abs(normAngle(toPolar(GATE_ANGLE + halfWidth) - GATE_ANGLE));
-  const lower = Math.abs(normAngle(toPolar(GATE_ANGLE - halfWidth) - GATE_ANGLE));
-  return Math.max(upper, lower);
 }
 
 function carouselAngle(now) {
@@ -290,110 +280,84 @@ function simulatePhysicalDrop() {
         ball.y += ball.vy * step;
 
         const r = Math.hypot(ball.x,ball.y);
-        const angle = Math.atan2(ball.y, ball.x);
-        const nxWall = ball.x / (r || 0.0001);
-        const nyWall = ball.y / (r || 0.0001);
-        const radialPixels = Math.hypot(nxWall * 238, nyWall * 155);
-        const wallContact = (a, b) => {
-          // Exact ellipse dimensions from the drawing, converted to the
-          // normalized physics coordinates used by the ball.
-          const ellipseRadius = 1 / Math.sqrt(
-            Math.pow(Math.cos(angle) * 238 / a, 2) +
-            Math.pow(Math.sin(angle) * 155 / b, 2)
-          );
-          return ellipseRadius - 17 / radialPixels;
-        };
-        const innerContactRadius = wallContact(
-          238 * INNER_PARTITION_RADIUS, 155 * INNER_PARTITION_RADIUS
-        );
-        const outerContactRadius = wallContact(300, 190);
-
-        // Inner wall collision follows the actual drawn ellipse, including
-        // the ball radius and half of the wall stroke.
+        // Collision against the inner partition. Away from its single passage,
+        // the ball rebounds instead of crossing into the pocket lane.
         const crossedInnerWall =
-          (oldRadius < innerContactRadius && r >= innerContactRadius) ||
-          (oldRadius > innerContactRadius && r <= innerContactRadius);
+          (oldRadius < INNER_PARTITION_RADIUS && r >= INNER_PARTITION_RADIUS) ||
+          (oldRadius > INNER_PARTITION_RADIUS && r <= INNER_PARTITION_RADIUS);
         if (crossedInnerWall) {
-          const innerGateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
-          const innerGateHalfAngle = ellipseGateHalfAngle(
-            238 * INNER_PARTITION_RADIUS, 155 * INNER_PARTITION_RADIUS, INNER_GATE_WIDTH
-          );
-          const innerClearance = Math.asin(Math.min(0.99, 17 / radialPixels));
-          const canPassInnerGate = innerGateDiff < innerGateHalfAngle - innerClearance;
-          if (!canPassInnerGate) {
-            const radialSpeed = ball.vx * nxWall + ball.vy * nyWall;
-            if ((oldRadius < innerContactRadius && radialSpeed > 0) ||
-                (oldRadius > innerContactRadius && radialSpeed < 0)) {
+          const innerAngle = Math.atan2(ball.y, ball.x);
+          const innerGateDiff = Math.abs(normAngle(innerAngle - GATE_ANGLE));
+          if (innerGateDiff >= INNER_GATE_WIDTH) {
+            const ix = ball.x / (r || 0.0001);
+            const iy = ball.y / (r || 0.0001);
+            const radialSpeed = ball.vx * ix + ball.vy * iy;
+            if ((oldRadius < INNER_PARTITION_RADIUS && radialSpeed > 0) ||
+                (oldRadius > INNER_PARTITION_RADIUS && radialSpeed < 0)) {
               const restitution = 0.78;
-              ball.vx -= (1 + restitution) * radialSpeed * nxWall;
-              ball.vy -= (1 + restitution) * radialSpeed * nyWall;
+              ball.vx -= (1 + restitution) * radialSpeed * ix;
+              ball.vy -= (1 + restitution) * radialSpeed * iy;
             }
-            const correctedRadius = oldRadius < innerContactRadius
-              ? innerContactRadius - 0.001
-              : innerContactRadius + 0.001;
-            ball.x = nxWall * correctedRadius;
-            ball.y = nyWall * correctedRadius;
+            const correctedRadius = oldRadius < INNER_PARTITION_RADIUS
+              ? INNER_PARTITION_RADIUS - 0.002
+              : INNER_PARTITION_RADIUS + 0.002;
+            ball.x = ix * correctedRadius;
+            ball.y = iy * correctedRadius;
           }
         }
+        if(r >= WALL_RADIUS){
+          const angle = Math.atan2(ball.y,ball.x);
+          const gateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
+          const nxWall = ball.x / r;
+          const nyWall = ball.y / r;
+          const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
 
-        // Recalculate after any inner-wall correction so the outer-wall
-        // decision never uses stale coordinates from before the collision.
-        const currentRadius = Math.hypot(ball.x, ball.y);
-        const outerAngle = Math.atan2(ball.y, ball.x);
-        const outerNx = ball.x / (currentRadius || 0.0001);
-        const outerNy = ball.y / (currentRadius || 0.0001);
-        const outerRadialPixels = Math.hypot(outerNx * 238, outerNy * 155);
-        const outerEllipseRadius = 1 / Math.sqrt(
-          Math.pow(Math.cos(outerAngle) * 238 / 300, 2) +
-          Math.pow(Math.sin(outerAngle) * 155 / 190, 2)
-        );
-        const actualOuterContactRadius = outerEllipseRadius - 17 / outerRadialPixels;
-        if (currentRadius >= actualOuterContactRadius) {
-          const outerGateDiff = Math.abs(normAngle(outerAngle - GATE_ANGLE));
-          const outerGateHalfAngle = ellipseGateHalfAngle(300, 190, GATE_WIDTH);
-          const outerClearance = Math.asin(Math.min(0.99, 17 / outerRadialPixels));
-          const outwardSpeed = ball.vx * outerNx + ball.vy * outerNy;
-          const canPassOuterGate = outerGateDiff < outerGateHalfAngle - outerClearance;
-
-          if (canPassOuterGate && outwardSpeed > 0) {
-            if (outwardSpeed <= 1.65) {
+          // The only outer opening is fixed at the bottom of the bowl.
+          // A small catch-lip at the opening makes fast arrivals linger:
+          // high-speed impacts are softened and redirected along the rim.
+          if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
+            if(outwardSpeed <= 1.65){
               const rotation = carouselAngle(now);
               const pocket = getPocketAtGate(rotation);
               activeBall = null;
               highlightedHole = pocket;
               drawBowl(now);
-              setTimeout(() => {
+              setTimeout(()=>{
                 highlightedHole = -1;
                 drawBowl();
                 resolve(pocket);
-              }, 520);
+              },520);
               return;
             }
-            const tangentX = -outerNy;
-            const tangentY = outerNx;
+
+            const tangentX = -nyWall;
+            const tangentY = nxWall;
             const tangentSpeed = ball.vx * tangentX + ball.vy * tangentY;
             const softenedOutward = -outwardSpeed * 0.20;
             const softenedTangent = tangentSpeed * 0.78;
-            ball.vx = softenedOutward * outerNx + softenedTangent * tangentX;
-            ball.vy = softenedOutward * outerNy + softenedTangent * tangentY;
-            ball.x = outerNx * (actualOuterContactRadius - 0.001);
-            ball.y = outerNy * (actualOuterContactRadius - 0.001);
+            ball.vx = softenedOutward * nxWall + softenedTangent * tangentX;
+            ball.vy = softenedOutward * nyWall + softenedTangent * tangentY;
+            ball.x = nxWall * (WALL_RADIUS - 0.012);
+            ball.y = nyWall * (WALL_RADIUS - 0.012);
             continue;
           }
 
-          if (outwardSpeed > 0) {
+          // Solid outer retaining wall everywhere except the single fixed opening.
+          if(outwardSpeed > 0){
             const restitution = 0.82;
-            ball.vx -= (1 + restitution) * outwardSpeed * outerNx;
-            ball.vy -= (1 + restitution) * outwardSpeed * outerNy;
-            const tangentSpeed = ball.vx * -outerNy + ball.vy * outerNx;
-            ball.vx += (-outerNy * tangentSpeed) * 0.012;
-            ball.vy += ( outerNx * tangentSpeed) * 0.012;
+            ball.vx -= (1 + restitution) * outwardSpeed * nxWall;
+            ball.vy -= (1 + restitution) * outwardSpeed * nyWall;
+            // Tangential friction at the rim.
+            const tangentSpeed = ball.vx * -nyWall + ball.vy * nxWall;
+            ball.vx += (-nyWall * tangentSpeed) * 0.012;
+            ball.vy += ( nxWall * tangentSpeed) * 0.012;
+            // A small spin-to-tangent impulse makes rim contacts less repetitive.
             const spinImpulse = Math.max(-0.045, Math.min(0.045, ball.spin * 0.018));
-            ball.vx += -outerNy * spinImpulse;
-            ball.vy +=  outerNx * spinImpulse;
+            ball.vx += -nyWall * spinImpulse;
+            ball.vy +=  nxWall * spinImpulse;
           }
-          ball.x = outerNx * (actualOuterContactRadius - 0.001);
-          ball.y = outerNy * (actualOuterContactRadius - 0.001);
+          ball.x = nxWall * (WALL_RADIUS - 0.003);
+          ball.y = nyWall * (WALL_RADIUS - 0.003);
         }
       }
 
