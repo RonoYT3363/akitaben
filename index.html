@@ -126,7 +126,24 @@
 
 
         <div id="gamePage" class="page gameHubPage" style="display:none;">
-            <iframe id="miniGameFrame" class="miniGameFrame" src="slot/index.html?embedded=1" title="SAYミニゲーム" loading="lazy"></iframe>
+            <section id="slotGameMount" class="saySlotGame" aria-label="スロットゲーム">
+                <header class="saySlotTopbar"><span class="saySlotBrand">SAY GAME</span></header>
+                <section class="saySlotMachine" aria-label="スロットゲーム">
+                    <div class="saySlotMachineTop"><span>SPACE STOP</span><span id="round-label">ROUND 1</span></div>
+                    <div class="saySlotReelFrame">
+                        <div class="saySlotPayline"></div>
+                        <canvas id="reels" width="900" height="360" aria-label="3つの回転リール"></canvas>
+                    </div>
+                    <div class="saySlotReelLabels"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
+                    <p id="status" class="saySlotStatus" role="status" aria-live="polite"></p>
+                    <div class="saySlotRewardPanel" aria-live="polite"><p id="reward-result">今回の報酬：— Gem</p><p id="session-total">テスト累計：0 Gem</p></div>
+                    <div class="saySlotProgress" aria-label="停止したリール">
+                        <span id="step1">1</span><i></i><span id="step2">2</span><i></i><span id="step3">3</span>
+                    </div>
+                    <div class="saySlotKeyHint"><kbd>SPACE</kbd></div>
+                </section>
+            </section>
+            <iframe id="miniGameFrame" class="miniGameFrame" src="pachinko/index.html?embedded=1" title="SAYクルーンゲーム" loading="lazy" hidden></iframe>
         </div>
 
         <div id="homePage" class="page">
@@ -310,5 +327,6 @@ window.fs = {
 
 <script src="script.js?v=say-dm-typing-position-20261206-1"></script>
 <script src="group-chat.js?v=say-group-chat-20261207-1"></script>
+<script src="slot/game.js?v=say-slot-direct-integration-1"></script>
 </body>
 </html>
