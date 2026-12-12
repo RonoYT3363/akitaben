@@ -100,11 +100,26 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = symbol === "7" ? "900 82px system-ui,sans-serif" : "900 42px system-ui,sans-serif";
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = symbol === "7" ? "#815b12" : "#423b2c";
-      ctx.strokeText(symbol, 0, 1);
-      ctx.fillStyle = symbol === "7" ? "#e2a91d" : "#29251d";
-      ctx.fillText(symbol, 0, 1);
+      ctx.lineWidth = symbol === "7" ? 4 : 2;
+      if (symbol === "7") {
+        // 静的な淡い金色の光彩。点滅・アニメーションは使わない。
+        ctx.shadowColor = "rgba(255, 196, 55, 0.72)";
+        ctx.shadowBlur = 11;
+        ctx.strokeStyle = "#70470c";
+        ctx.strokeText(symbol, 0, 1);
+        const gold = ctx.createLinearGradient(0, -42, 0, 42);
+        gold.addColorStop(0, "#fff3b0");
+        gold.addColorStop(0.48, "#ffd34f");
+        gold.addColorStop(1, "#d88a12");
+        ctx.fillStyle = gold;
+        ctx.fillText(symbol, 0, 1);
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.strokeStyle = "#423b2c";
+        ctx.strokeText(symbol, 0, 1);
+        ctx.fillStyle = "#29251d";
+        ctx.fillText(symbol, 0, 1);
+      }
     }
     ctx.restore();
   }
