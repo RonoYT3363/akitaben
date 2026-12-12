@@ -60,6 +60,44 @@ function getPocketAtGate(rotation) {
   return ((slot % count) + count) % count;
 }
 
+function crossAngle(now) {
+  return (now / 1000) * 1.35;
+}
+
+function drawCentralCross(now) {
+  const angle = crossAngle(now);
+  ctx.save();
+  ctx.translate(CENTER.x, CENTER.y);
+  ctx.rotate(angle);
+  // Two rounded bars form a four-arm rotating cross.
+  for (const rotation of [0, Math.PI / 2]) {
+    ctx.save();
+    ctx.rotate(rotation);
+    ctx.lineCap = "round";
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#8f7139";
+    ctx.beginPath();
+    ctx.moveTo(-0.30 * 238, 0);
+    ctx.lineTo(0.30 * 238, 0);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#f0d38a";
+    ctx.beginPath();
+    ctx.moveTo(-0.30 * 238, 0);
+    ctx.lineTo(0.30 * 238, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 10, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff0b5";
+  ctx.fill();
+  ctx.strokeStyle = "#8f7139";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawBowl(now = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const rotation = carouselAngle(now);
@@ -109,7 +147,7 @@ function drawBowl(now = performance.now()) {
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
 
-  // Ten pockets in the three main stages; six pockets in the JPC stage.
+  // Rotating central cross adds physical deflections to the inner ball path.\n  drawCentralCross(now);\n\n  // Ten pockets in the three main stages; six pockets in the JPC stage.
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
@@ -229,6 +267,59 @@ function updateTrack(stage, done=false){
     stage === 0 ? "NEXT 1・OUT 9 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : stage === 2 ? "JPC 2・20 Gem 8 / 10" : "JP 1・100/200/500 Gem";
 }
 
+function collideCentralCross(ball, now) {
+  const angle = crossAngle(now);
+  const omega = 1.35;
+  const halfLength = 0.30;
+  const halfWidth = 0.025;
+  const ballRadius = 0.035;
+  const reach = halfWidth + ballRadius;
+
+  for (const offset of [0, Math.PI / 2]) {
+    const a = angle + offset;
+    const dx = Math.cos(a);
+    const dy = Math.sin(a);
+    const projection = Math.max(-halfLength, Math.min(halfLength, ball.x * dx + ball.y * dy));
+    const cx = projection * dx;
+    const cy = projection * dy;
+    let nx = ball.x - cx;
+    let ny = ball.y - cy;
+    const distance = Math.hypot(nx, ny);
+    if (distance >= reach) continue;
+
+    if (distance < 0.0001) {
+      nx = -dy;
+      ny = dx;
+    } else {
+      nx /= distance;
+      ny /= distance;
+    }
+
+    // The rotating surface transfers tangential velocity to the ball.
+    const surfaceVx = -omega * cy;
+    const surfaceVy = omega * cx;
+    const relativeVx = ball.vx - surfaceVx;
+    const relativeVy = ball.vy - surfaceVy;
+    const normalSpeed = relativeVx * nx + relativeVy * ny;
+
+    if (normalSpeed < 0) {
+      const restitution = 0.72;
+      ball.vx -= (1 + restitution) * normalSpeed * nx;
+      ball.vy -= (1 + restitution) * normalSpeed * ny;
+      const tangentX = -ny;
+      const tangentY = nx;
+      const tangentSpeed = (ball.vx - surfaceVx) * tangentX +
+        (ball.vy - surfaceVy) * tangentY;
+      ball.vx -= tangentX * tangentSpeed * 0.08;
+      ball.vy -= tangentY * tangentSpeed * 0.08;
+    }
+
+    const correctedDistance = reach + 0.001;
+    ball.x = cx + nx * correctedDistance;
+    ball.y = cy + ny * correctedDistance;
+  }
+}
+
 function simulatePhysicalDrop() {
   return new Promise(resolve => {
     // No pocket is selected in advance. The ball's arrival time at the
@@ -277,7 +368,7 @@ function simulatePhysicalDrop() {
         ball.x += ball.vx * step;
         ball.y += ball.vy * step;
 
-        const r = Math.hypot(ball.x,ball.y);
+        collideCentralCross(ball, now);\n        const r = Math.hypot(ball.x,ball.y);
         // Collision against the inner partition. Away from its single passage,
         // the ball rebounds instead of crossing into the pocket lane.
         const crossedInnerWall =
