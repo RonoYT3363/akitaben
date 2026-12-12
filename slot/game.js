@@ -43,7 +43,7 @@
     status.textContent = "";
     rewardResult.textContent = "今回の報酬：— Gem";
     sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
-    hint.textContent = "押して停止";
+    if (hint) hint.textContent = "押して停止";
     draw();
   }
 
@@ -183,7 +183,7 @@
     draw();
     if (stopped < 3) {
       status.textContent = "";
-      hint.textContent = "次を停止";
+      if (hint) hint.textContent = "次を停止";
     } else {
       finished = true;
       const landed = reels.map(r => symbols[r.stopIndex]);
@@ -198,7 +198,7 @@
       else status.textContent = "今回は3連ならず。もう一度挑戦！";
       rewardResult.textContent = "今回の報酬：" + reward + " Gem";
       sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
-      hint.textContent = "SPACEで次のラウンド";
+      if (hint) hint.textContent = "SPACEで次のラウンド";
     }
   }
 
