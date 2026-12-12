@@ -52,10 +52,10 @@
     ctx.save();
     ctx.translate(centerX, centerY);
 
-    // 淡い共通タイルに統一し、図柄そのものの形と色で見分けやすくする。
-    ctx.fillStyle = "#d9d2c3";
-    ctx.strokeStyle = "#746b59";
-    ctx.lineWidth = 2;
+    // 7だけ背景も金色にし、ほかの図柄の配色は維持する。
+    ctx.fillStyle = symbol === "7" ? "#b98219" : "#d9d2c3";
+    ctx.strokeStyle = symbol === "7" ? "#ffe28a" : "#746b59";
+    ctx.lineWidth = symbol === "7" ? 3 : 2;
     ctx.beginPath();
     ctx.roundRect(-112, -49, 224, 98, 12);
     ctx.fill();
