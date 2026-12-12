@@ -120,24 +120,13 @@
     const base = Math.floor(reel.phase);
     const fraction = reel.phase - base;
 
-    // 3段だけを大きく表示。上下も暗くしすぎず、図柄を判別できる明るさにする。
-    for (let row=-1;row<=1;row++) {
+    // 上下に余分な図柄も描画し、画面端で次の図柄が突然現れるのを防ぐ。
+    // 明暗をフレームごとに重ねず、全段を一定の明るさで描く。
+    for (let row=-2;row<=2;row++) {
       const index = ((base + row) % symbols.length + symbols.length) % symbols.length;
       const symbol = symbols[index];
       const sy = canvas.height/2 + (row - fraction)*symbolHeight;
-      if (row === 0) {
-        ctx.fillStyle = "#c7b991";
-        ctx.globalAlpha = .10;
-        ctx.fillRect(x, sy-symbolHeight/2, reelWidth, symbolHeight);
-        ctx.globalAlpha = 1;
-      }
       drawSymbol(symbol, centerX, sy);
-      if (row !== 0) {
-        ctx.fillStyle = "#100d08";
-        ctx.globalAlpha = .10;
-        ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
-        ctx.globalAlpha = 1;
-      }
     }
     if (!reel.running) {
       ctx.fillStyle = "#f4d98e";
