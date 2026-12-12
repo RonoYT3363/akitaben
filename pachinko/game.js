@@ -31,6 +31,16 @@ function normAngle(a) {
   return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
+// The canvas draws openings using an ellipse's parametric angle, while
+// collision angles come from atan2(y, x). Convert the visible gate edges
+// into the same polar-angle space used by the physics.
+function ellipseGateHalfAngle(a, b, halfWidth) {
+  const toPolar = (t) => Math.atan2(b * Math.sin(t), a * Math.cos(t));
+  const upper = Math.abs(normAngle(toPolar(GATE_ANGLE + halfWidth) - GATE_ANGLE));
+  const lower = Math.abs(normAngle(toPolar(GATE_ANGLE - halfWidth) - GATE_ANGLE));
+  return Math.max(upper, lower);
+}
+
 function carouselAngle(now) {
   return (now / 1000) * ROTATION_SPEED;
 }
@@ -304,8 +314,11 @@ function simulatePhysicalDrop() {
           (oldRadius > innerContactRadius && r <= innerContactRadius);
         if (crossedInnerWall) {
           const innerGateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
+          const innerGateHalfAngle = ellipseGateHalfAngle(
+            238 * INNER_PARTITION_RADIUS, 155 * INNER_PARTITION_RADIUS, INNER_GATE_WIDTH
+          );
           const innerClearance = Math.asin(Math.min(0.99, 17 / radialPixels));
-          const canPassInnerGate = innerGateDiff < INNER_GATE_WIDTH - innerClearance;
+          const canPassInnerGate = innerGateDiff < innerGateHalfAngle - innerClearance;
           if (!canPassInnerGate) {
             const radialSpeed = ball.vx * nxWall + ball.vy * nyWall;
             if ((oldRadius < innerContactRadius && radialSpeed > 0) ||
@@ -336,9 +349,10 @@ function simulatePhysicalDrop() {
         const actualOuterContactRadius = outerEllipseRadius - 17 / outerRadialPixels;
         if (currentRadius >= actualOuterContactRadius) {
           const outerGateDiff = Math.abs(normAngle(outerAngle - GATE_ANGLE));
+          const outerGateHalfAngle = ellipseGateHalfAngle(300, 190, GATE_WIDTH);
           const outerClearance = Math.asin(Math.min(0.99, 17 / outerRadialPixels));
           const outwardSpeed = ball.vx * outerNx + ball.vy * outerNy;
-          const canPassOuterGate = outerGateDiff < GATE_WIDTH - outerClearance;
+          const canPassOuterGate = outerGateDiff < outerGateHalfAngle - outerClearance;
 
           if (canPassOuterGate && outwardSpeed > 0) {
             if (outwardSpeed <= 1.65) {
