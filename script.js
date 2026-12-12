@@ -453,7 +453,7 @@ async function continueAccount() {
         });
         if (found) {
             if (found.password !== pw) { if (status) status.textContent = ""; alert("パスワードが違います。"); return; }
-            currentUser = { ...found, tokens: found.tokens !== undefined && found.tokens !== null ? found.tokens : 0 };
+            currentUser = { ...found, gem: Number.isFinite(Number(found.gem)) ? Math.max(0, Math.floor(Number(found.gem))) : 0 };
             localStorage.setItem("user", JSON.stringify(currentUser));
             updateTopRight();
             resetAccountFlow();
@@ -492,7 +492,7 @@ async function createAccount() {
             resetAccountFlow();
             return;
         }
-        const newUser = { accountId: accountPending.id, nickname: accountPending.name, password: accountPending.pw, role: "user", tokens: 0 };
+        const newUser = { accountId: accountPending.id, nickname: accountPending.name, password: accountPending.pw, role: "user", gem: 0 };
         const created = await fs.addDoc(fs.collection(db, "users"), newUser);
         currentUser = { docId: created.id, ...newUser };
         localStorage.setItem("user", JSON.stringify(currentUser));
@@ -520,9 +520,7 @@ function loadUser() {
         const u = localStorage.getItem("user");
         if (u) {
             currentUser = JSON.parse(u);
-            if (currentUser.tokens === undefined) {
-                currentUser.tokens = 0;
-            }
+            currentUser.gem = Number.isFinite(Number(currentUser.gem)) ? Math.max(0, Math.floor(Number(currentUser.gem))) : 0;
         }
     } catch (e) {
         console.error("ユーザー読み込みエラー:", e);
@@ -594,8 +592,28 @@ function updateTopRight() {
         }
         if (currentUser) {
             renderProfile();
+            refreshGemBalance();
         }
+        const gemDisplay = document.getElementById("gemBalance");
+        if (gemDisplay) gemDisplay.textContent = currentUser ? `${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem` : "— Gem";
     } catch (e) { console.error("UI更新エラー:", e); }
+}
+
+
+async function refreshGemBalance() {
+    if (!currentUser?.docId || !window.fs || !window.db) return;
+    try {
+        const snap = await fs.getDoc(fs.doc(db, "users", currentUser.docId));
+        if (!snap.exists()) return;
+        const value = Number(snap.data().gem ?? 0);
+        currentUser.gem = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        const formatted = currentUser.gem.toLocaleString("ja-JP") + " Gem";
+        const top = document.getElementById("gemBalance");
+        const profile = document.getElementById("profileGemBalance");
+        if (top) top.textContent = formatted;
+        if (profile) profile.textContent = formatted;
+    } catch (error) { console.error("Gem残高の取得に失敗:", error); }
 }
 
 // =====================
@@ -617,6 +635,7 @@ function renderProfile() {
             <p style="font-size: 16px; margin: 8px 0; display: flex; align-items: center;">
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
+            <p style="font-size: 16px; margin: 8px 0;"><b>所持Gem:</b> <span id="profileGemBalance">${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem</span></p>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
