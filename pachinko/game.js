@@ -25,9 +25,6 @@ const JPC_POCKET_COUNT = 6;
 const jpcRewards = ["JP", 100, 200, 500, 200, 100];
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
 const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
-const BALL_RADIUS = 0.035; // radius in normalized bowl coordinates
-const INNER_CENTER_LIMIT = INNER_PARTITION_RADIUS + BALL_RADIUS;
-const OUTER_CENTER_LIMIT = WALL_RADIUS - BALL_RADIUS;
 const ROTATION_SPEED = 3.00; // Half the previous continuous carousel speed // Slower continuous carousel; not reset per play
 const SIM_SPEED = 1.0;
 
@@ -111,24 +108,6 @@ function drawBowl(now = performance.now()) {
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
-
-  // Physical radial dividers between the rotating pockets.
-  // Their visible positions and collision geometry use the same carousel angle.
-  const dividerCount = pocketCount();
-  ctx.save();
-  ctx.strokeStyle = "#b99650";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  for (let i = 0; i < dividerCount; i++) {
-    const a = GATE_ANGLE + rotation + (i + 0.5) * Math.PI * 2 / dividerCount;
-    ctx.beginPath();
-    ctx.moveTo(CENTER.x + Math.cos(a) * 238 * INNER_PARTITION_RADIUS,
-      CENTER.y + Math.sin(a) * 155 * INNER_PARTITION_RADIUS);
-    ctx.lineTo(CENTER.x + Math.cos(a) * 238 * WALL_RADIUS,
-      CENTER.y + Math.sin(a) * 155 * WALL_RADIUS);
-    ctx.stroke();
-  }
-  ctx.restore();
 
   // Ten pockets in the three main stages; six pockets in the JPC stage.
   const count = pocketCount();
@@ -232,7 +211,7 @@ function drawBowl(now = performance.now()) {
       ctx.strokeStyle="#f4d98e88"; ctx.lineWidth=3; ctx.lineCap="round"; ctx.stroke();
     }
     const p=toCanvas(activeBall.x,activeBall.y);
-    ctx.beginPath(); ctx.arc(p.x,p.y,10,0,Math.PI*2);
+    ctx.beginPath(); ctx.arc(p.x,p.y,13,0,Math.PI*2);
     ctx.fillStyle="#fff3c4"; ctx.shadowColor="#ffe39a"; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
     ctx.strokeStyle="#b88b37"; ctx.lineWidth=2; ctx.stroke();
   }
@@ -302,13 +281,12 @@ function simulatePhysicalDrop() {
         // Collision against the inner partition. Away from its single passage,
         // the ball rebounds instead of crossing into the pocket lane.
         const crossedInnerWall =
-          (oldRadius < INNER_CENTER_LIMIT && r >= INNER_CENTER_LIMIT) ||
-          (oldRadius > INNER_CENTER_LIMIT && r <= INNER_CENTER_LIMIT);
+          (oldRadius < INNER_PARTITION_RADIUS && r >= INNER_PARTITION_RADIUS) ||
+          (oldRadius > INNER_PARTITION_RADIUS && r <= INNER_PARTITION_RADIUS);
         if (crossedInnerWall) {
           const innerAngle = Math.atan2(ball.y, ball.x);
           const innerGateDiff = Math.abs(normAngle(innerAngle - GATE_ANGLE));
-          const innerOpeningHalfAngle = Math.max(0, INNER_GATE_WIDTH - BALL_RADIUS / INNER_PARTITION_RADIUS);
-          if (innerGateDiff >= innerOpeningHalfAngle) {
+          if (innerGateDiff >= INNER_GATE_WIDTH) {
             const ix = ball.x / (r || 0.0001);
             const iy = ball.y / (r || 0.0001);
             const radialSpeed = ball.vx * ix + ball.vy * iy;
@@ -318,58 +296,16 @@ function simulatePhysicalDrop() {
               ball.vx -= (1 + restitution) * radialSpeed * ix;
               ball.vy -= (1 + restitution) * radialSpeed * iy;
             }
-            const correctedRadius = oldRadius < INNER_CENTER_LIMIT
-              ? INNER_CENTER_LIMIT - 0.001
-              : INNER_CENTER_LIMIT + 0.001;
+            const correctedRadius = oldRadius < INNER_PARTITION_RADIUS
+              ? INNER_PARTITION_RADIUS - 0.002
+              : INNER_PARTITION_RADIUS + 0.002;
             ball.x = ix * correctedRadius;
             ball.y = iy * correctedRadius;
           }
         }
-        // Resolve collisions against the rotating radial pocket dividers.
-        // Each divider is a line segment; the ball is treated as a circle.
-        const dividerCount = pocketCount();
-        const rotationNow = carouselAngle(now);
-        const dividerStep = Math.PI * 2 / dividerCount;
-        for (let i = 0; i < dividerCount; i++) {
-          const a = GATE_ANGLE + rotationNow + (i + 0.5) * dividerStep;
-          const ax = Math.cos(a) * INNER_PARTITION_RADIUS;
-          const ay = Math.sin(a) * INNER_PARTITION_RADIUS;
-          const bx = Math.cos(a) * WALL_RADIUS;
-          const by = Math.sin(a) * WALL_RADIUS;
-          const sx = bx - ax;
-          const sy = by - ay;
-          const segLen2 = sx * sx + sy * sy;
-          const t = Math.max(0, Math.min(1, ((ball.x - ax) * sx + (ball.y - ay) * sy) / segLen2));
-          const qx = ax + t * sx;
-          const qy = ay + t * sy;
-          let dx = ball.x - qx;
-          let dy = ball.y - qy;
-          const distance = Math.hypot(dx, dy);
-          if (distance < BALL_RADIUS) {
-            const safeDistance = distance || 0.0001;
-            const nx = dx / safeDistance;
-            const ny = dy / safeDistance;
-            // The divider moves with the carousel, so collision response uses
-            // velocity relative to its local tangential surface velocity.
-            const surfaceVx = -qy * ROTATION_SPEED;
-            const surfaceVy = qx * ROTATION_SPEED;
-            const relativeVx = ball.vx - surfaceVx;
-            const relativeVy = ball.vy - surfaceVy;
-            const approachSpeed = relativeVx * nx + relativeVy * ny;
-            ball.x = qx + nx * (BALL_RADIUS + 0.001);
-            ball.y = qy + ny * (BALL_RADIUS + 0.001);
-            if (approachSpeed < 0) {
-              const restitution = 0.58;
-              ball.vx -= (1 + restitution) * approachSpeed * nx;
-              ball.vy -= (1 + restitution) * approachSpeed * ny;
-            }
-          }
-        }
-
-        if(r >= OUTER_CENTER_LIMIT){
+        if(r >= WALL_RADIUS){
           const angle = Math.atan2(ball.y,ball.x);
           const gateDiff = Math.abs(normAngle(angle - GATE_ANGLE));
-          const outerOpeningHalfAngle = Math.max(0, GATE_WIDTH - BALL_RADIUS / WALL_RADIUS);
           const nxWall = ball.x / r;
           const nyWall = ball.y / r;
           const outwardSpeed = ball.vx * nxWall + ball.vy * nyWall;
@@ -377,7 +313,7 @@ function simulatePhysicalDrop() {
           // The only outer opening is fixed at the bottom of the bowl.
           // A small catch-lip at the opening makes fast arrivals linger:
           // high-speed impacts are softened and redirected along the rim.
-          if(gateDiff < outerOpeningHalfAngle && outwardSpeed > 0){
+          if(gateDiff < GATE_WIDTH && outwardSpeed > 0){
             if(outwardSpeed <= 1.65){
               const rotation = carouselAngle(now);
               const pocket = getPocketAtGate(rotation);
@@ -399,8 +335,8 @@ function simulatePhysicalDrop() {
             const softenedTangent = tangentSpeed * 0.78;
             ball.vx = softenedOutward * nxWall + softenedTangent * tangentX;
             ball.vy = softenedOutward * nyWall + softenedTangent * tangentY;
-            ball.x = nxWall * (OUTER_CENTER_LIMIT - 0.006);
-            ball.y = nyWall * (OUTER_CENTER_LIMIT - 0.006);
+            ball.x = nxWall * (WALL_RADIUS - 0.012);
+            ball.y = nyWall * (WALL_RADIUS - 0.012);
             continue;
           }
 
@@ -418,8 +354,8 @@ function simulatePhysicalDrop() {
             ball.vx += -nyWall * spinImpulse;
             ball.vy +=  nxWall * spinImpulse;
           }
-          ball.x = nxWall * (OUTER_CENTER_LIMIT - 0.001);
-          ball.y = nyWall * (OUTER_CENTER_LIMIT - 0.001);
+          ball.x = nxWall * (WALL_RADIUS - 0.003);
+          ball.y = nyWall * (WALL_RADIUS - 0.003);
         }
       }
 
