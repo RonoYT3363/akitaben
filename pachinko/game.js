@@ -337,7 +337,8 @@ async function play(){
   busy=true; launchButton.disabled=true;
   plays++; document.querySelector("#play-count").textContent=plays+"回";
   try{
-    for(let stage=0;stage<3;stage++){
+    // Test mode: skip stage 1 and begin directly at stage 2.
+    for(let stage=1;stage<3;stage++){
       currentStage=stage; updateTrack(stage);
       message.textContent=stage===0 ? "第1クルーン、玉が転がっています…" : stage===1 ? "NEXT突破！第2クルーンへ…" : "最終段階！景品抽選中…";
       const result=await simulatePhysicalDrop();
