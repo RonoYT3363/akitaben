@@ -28,7 +28,7 @@
     for (let i=0;i<3;i++) {
       reels.push({
         phase: Math.random()*symbols.length,
-        speed: symbols.length, // 1周を1秒で回転
+        speed: symbols.length / 0.9, // 1周を0.9秒で回転
         running: true,
         stopIndex: null,
         stopFlash: 0,
