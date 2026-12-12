@@ -857,8 +857,8 @@ function switchMiniGame(game) {
     if (game !== "slot" && game !== "crune") return;
     activeMiniGame = game;
     const frame = document.getElementById("miniGameFrame");
-    const slotTab = document.getElementById("slotGameTab");
-    const cruneTab = document.getElementById("cruneGameTab");
+    const slotTab = document.getElementById("sidebarSlotButton");
+    const cruneTab = document.getElementById("sidebarCruneButton");
     if (frame) {
         const nextSrc = game === "slot" ? "slot/index.html?embedded=1" : "pachinko/index.html?embedded=1";
         if (!frame.src.endsWith(nextSrc)) frame.src = nextSrc;
@@ -873,6 +873,32 @@ function switchMiniGame(game) {
         cruneTab.classList.toggle("is-active", active);
         cruneTab.setAttribute("aria-selected", String(active));
     }
+}
+
+// =====================
+// ゲームメニュー
+// =====================
+function toggleGameSubmenu() {
+    const submenu = document.getElementById("gameSubmenu");
+    const toggle = document.getElementById("gameMenuToggle");
+    if (!submenu || !toggle) return;
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    submenu.hidden = expanded;
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    toggle.classList.toggle("is-expanded", !expanded);
+}
+
+function openMiniGame(game) {
+    if (game !== "slot" && game !== "crune") return;
+    const submenu = document.getElementById("gameSubmenu");
+    const toggle = document.getElementById("gameMenuToggle");
+    if (submenu) submenu.hidden = false;
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.classList.add("is-expanded");
+    }
+    showPage("gamePage");
+    switchMiniGame(game);
 }
 
 // =====================
@@ -920,6 +946,8 @@ window.createAccount = createAccount;
 window.resetAccountFlow = resetAccountFlow;
 window.backToAccountDetails = backToAccountDetails;
 window.showPage = showPage;
+window.toggleGameSubmenu = toggleGameSubmenu;
+window.openMiniGame = openMiniGame;
 window.searchPosts = searchPosts;
 
 // =====================
