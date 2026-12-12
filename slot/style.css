@@ -29,3 +29,5 @@ kbd{min-width:92px;padding:9px 18px;text-align:center;border:1px solid #f3d68b;b
 .guide .disclaimer{color:#9f9278;font-size:.7rem}
 footer{text-align:center;color:#867b64;font-size:.65rem;letter-spacing:.16em;margin:18px 0 0}
 @media(max-width:560px){body{padding:14px 9px 30px}.machine{padding:13px 9px}.guide{padding:14px}.intro{padding:24px 0 19px}.reel-frame{border-width:3px}.note{font-size:.68rem}}
+
+.reward-panel{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:0 auto 14px;padding:11px 14px;border:1px solid #66532d;border-radius:10px;background:#100d08;color:var(--gold-light);font-size:.82rem;font-weight:700}.reward-panel p{margin:0}.reward-panel p+ p{color:var(--muted);font-weight:500}
