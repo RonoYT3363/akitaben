@@ -96,6 +96,78 @@ function drawCentralCross(now) {
   ctx.restore();
 }
 
+const RIM_PADDLE_COUNT = 4;
+const RIM_PADDLE_RADIUS = 0.60;
+const RIM_PADDLE_HALF_LENGTH = 23;
+const RIM_PADDLE_THICKNESS = 7;
+const RIM_PADDLE_SPEED = -1.35;
+
+function rimPaddleAngle(index, now) {
+  return (now / 1000) * RIM_PADDLE_SPEED + index * Math.PI * 2 / RIM_PADDLE_COUNT;
+}
+
+function drawRimPaddles(now) {
+  ctx.save();
+  for (let i = 0; i < RIM_PADDLE_COUNT; i++) {
+    const a = rimPaddleAngle(i, now);
+    const cx = Math.cos(a) * 238 * RIM_PADDLE_RADIUS;
+    const cy = Math.sin(a) * 155 * RIM_PADDLE_RADIUS;
+    const tx = -Math.sin(a), ty = Math.cos(a);
+    ctx.lineCap = "round";
+    ctx.lineWidth = RIM_PADDLE_THICKNESS * 2;
+    ctx.strokeStyle = "#765522";
+    ctx.beginPath();
+    ctx.moveTo(CENTER.x + cx - tx * RIM_PADDLE_HALF_LENGTH, CENTER.y + cy - ty * RIM_PADDLE_HALF_LENGTH);
+    ctx.lineTo(CENTER.x + cx + tx * RIM_PADDLE_HALF_LENGTH, CENTER.y + cy + ty * RIM_PADDLE_HALF_LENGTH);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#f0d38a";
+    ctx.beginPath();
+    ctx.moveTo(CENTER.x + cx - tx * RIM_PADDLE_HALF_LENGTH, CENTER.y + cy - ty * RIM_PADDLE_HALF_LENGTH);
+    ctx.lineTo(CENTER.x + cx + tx * RIM_PADDLE_HALF_LENGTH, CENTER.y + cy + ty * RIM_PADDLE_HALF_LENGTH);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function collideRimPaddles(ball, now) {
+  const px = ball.x * 238, py = ball.y * 155;
+  let vx = ball.vx * 238, vy = ball.vy * 155;
+  const contactRadius = 13 + RIM_PADDLE_THICKNESS;
+
+  for (let i = 0; i < RIM_PADDLE_COUNT; i++) {
+    const a = rimPaddleAngle(i, now);
+    const cx = Math.cos(a) * 238 * RIM_PADDLE_RADIUS;
+    const cy = Math.sin(a) * 155 * RIM_PADDLE_RADIUS;
+    const tx = -Math.sin(a), ty = Math.cos(a);
+    const along = Math.max(-RIM_PADDLE_HALF_LENGTH,
+      Math.min(RIM_PADDLE_HALF_LENGTH, (px - cx) * tx + (py - cy) * ty));
+    const qx = cx + tx * along, qy = cy + ty * along;
+    let dx = px - qx, dy = py - qy;
+    const distance = Math.hypot(dx, dy);
+    if (distance >= contactRadius) continue;
+    if (distance < 0.001) { dx = Math.cos(a); dy = Math.sin(a); }
+    const d = Math.hypot(dx, dy) || 1;
+    const nx = dx / d, ny = dy / d;
+    const omega = RIM_PADDLE_SPEED;
+    const surfaceVx = -omega * qy, surfaceVy = omega * qx;
+    const relativeNormalSpeed = (vx - surfaceVx) * nx + (vy - surfaceVy) * ny;
+    const correction = contactRadius - distance + 0.15;
+    ball.x += nx * correction / 238;
+    ball.y += ny * correction / 155;
+    if (relativeNormalSpeed < 0) {
+      const impulse = 1.55 * relativeNormalSpeed;
+      vx -= impulse * nx;
+      vy -= impulse * ny;
+      const tangentSpeed = (vx - surfaceVx) * -ny + (vy - surfaceVy) * nx;
+      vx += -ny * tangentSpeed * 0.045;
+      vy += nx * tangentSpeed * 0.045;
+    }
+  }
+  ball.vx = vx / 238;
+  ball.vy = vy / 155;
+}
+
 function drawBowl(now = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const rotation = carouselAngle(now);
@@ -147,6 +219,7 @@ function drawBowl(now = performance.now()) {
 
   // Rotating central cross (visual-only prototype; no ball collision yet).
   drawCentralCross(now);
+  drawRimPaddles(now);
 
   // Ten pockets in the three main stages; six pockets in the JPC stage.
   const count = pocketCount();
@@ -316,6 +389,7 @@ function simulatePhysicalDrop() {
         ball.x += ball.vx * step;
         ball.y += ball.vy * step;
 
+        collideRimPaddles(ball, now);
         const r = Math.hypot(ball.x,ball.y);
         // Collision against the inner partition. Away from its single passage,
         // the ball rebounds instead of crossing into the pocket lane.
