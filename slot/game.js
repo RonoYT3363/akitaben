@@ -217,6 +217,9 @@
   }
 
   window.addEventListener("keydown", event => {
+    const mount = document.querySelector("#slotGameMount");
+    const gamePage = document.querySelector("#gamePage");
+    if (!mount || mount.hidden || !gamePage || gamePage.style.display === "none") return;
     if (event.code !== "Space" || event.repeat || event.target?.matches("input,textarea,button,select")) return;
     event.preventDefault();
     stopNext();
