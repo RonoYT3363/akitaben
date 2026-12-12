@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17130b">
+  <title>SAY タイミングチャレンジ</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a href="../" class="back">← SAYに戻る</a>
+      <span class="test">SKILL GAME / TEST</span>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">SAY MINI GAME</p>
+      <h1>7を狙え！</h1>
+      <p>回転するリールを見極めて、7を中央ラインに止めよう。</p>
+    </section>
+    <section class="machine" aria-label="目押しゲーム">
+      <div class="machine-top"><span>SPACE STOP</span><span id="round-label">ROUND 1</span></div>
+      <div class="reel-frame">
+        <div class="payline"></div>
+        <canvas id="reels" width="900" height="360" aria-label="3つの回転リール"></canvas>
+      </div>
+      <div class="reel-labels"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
+      <p id="status" class="status" role="status" aria-live="polite">スペースキーで左のリールを止めよう！</p>
+      <div class="progress" aria-label="停止したリール">
+        <span id="step1">1</span><i></i><span id="step2">2</span><i></i><span id="step3">3</span>
+      </div>
+      <div class="key-hint"><kbd>SPACE</kbd><span id="key-hint-text">押して停止</span></div>
+      <p class="note">スペースキーだけで操作。3つのリールを順番に止めます。結果は停止した位置で決まり、後から変更されません。</p>
+    </section>
+    <section class="guide">
+      <h2>遊び方</h2>
+      <p>リールはそれぞれ異なる速度で回転します。中央の横線に「7」が来たと思った瞬間にスペースキーを押そう。3つすべて止めると結果が表示されます。</p>
+      <p class="disclaimer">テスト用のスキルゲームです。賭け・現金・換金・景品機能はありません。</p>
+    </section>
+    <footer>SPACE ONLY · SAY MINI GAME</footer>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>
