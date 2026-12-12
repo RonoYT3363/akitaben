@@ -61,7 +61,7 @@ function getPocketAtGate(rotation) {
 }
 
 function drawCentralCross(now) {
-  const angle = (now / 1000) * 1.0;
+  const angle = (now / 1000) * 2.0;
   ctx.save();
   ctx.translate(CENTER.x, CENTER.y);
   ctx.rotate(angle);
