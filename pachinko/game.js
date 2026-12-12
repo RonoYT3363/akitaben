@@ -405,12 +405,35 @@ async function play(){
       if(result === 0 || result === 5){
         message.textContent = "JPC突入！";
         addHistory("第3クルーン：JPC（"+(result+1)+"番穴）");
+        await new Promise(resolve=>setTimeout(resolve,700));
+        currentStage = 3;
+        updateTrack(3);
+        message.textContent = "JPCクルーン抽選中…";
+        const jpcResult = await simulatePhysicalDrop();
+        if(jpcResult === null){
+          message.textContent = "JPCで玉が出口に届きませんでした。JPCを再テストしてね。";
+          addHistory("JPC：停止（再試行）");
+          return;
+        }
+        const jpcReward = jpcRewards[jpcResult];
+        if(jpcReward === "JP"){
+          message.textContent = "JP獲得！";
+          addHistory("JPC：JP獲得！");
+        }else{
+          earnedGem += jpcReward;
+          document.querySelector("#gem-count").textContent = earnedGem+" Gem";
+          message.textContent = jpcReward+" Gem獲得！";
+          addHistory("JPC："+jpcReward+" Gem（"+(jpcResult+1)+"番穴）");
+        }
+        updateTrack(3,true);
       }else{
         earnedGem += 20;
         document.querySelector("#gem-count").textContent = earnedGem+" Gem";
         message.textContent = "20 Gem獲得！";
         addHistory("第3クルーン：20 Gem（"+(result+1)+"番穴）");
+        updateTrack(stage,true);
       }
+      return;
     }else{
       const reward = jpcRewards[result];
       if(reward === "JP"){
