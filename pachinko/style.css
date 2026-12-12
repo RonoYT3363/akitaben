@@ -20,7 +20,7 @@ button { font: inherit; }
 .eyebrow,.stage-kicker { color:var(--gold); font-size:.72rem; letter-spacing:.2em; font-weight:700; }
 .intro h1 { margin:7px 0; font-size:clamp(1.7rem,5vw,2.5rem); letter-spacing:.08em; }
 .intro p:last-child { color:var(--muted); margin:8px 0 0; font-size:.9rem; }
-.status-panel { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.status-panel { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
 .status-panel>div { background:linear-gradient(145deg,#2a2418,#1a160f); border:1px solid var(--line); border-radius:12px; padding:11px 14px; text-align:center; }
 .stat-label { display:block; color:var(--muted); font-size:.72rem; margin-bottom:3px; }
 .status-panel strong { color:var(--gold-light); font-size:1.25rem; }
@@ -56,6 +56,7 @@ footer { color:#867b64; text-align:center; font-size:.68rem; margin:17px 0 0; }
 @media(max-width:540px) {
  body { padding-inline:10px; }
  .machine-card { padding:13px 10px; }
+ .status-panel { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .stage-track { gap:4px; }
  .track-step { grid-template-columns:23px 1fr; padding:8px 5px; column-gap:4px; }
  .track-step>span { width:22px; height:22px; font-size:.75rem; }
