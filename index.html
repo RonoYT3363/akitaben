@@ -106,7 +106,13 @@
         
         <button id="equipmentAdminMenuBtn" onclick="showPage('equipmentAdminPage')" style="display:none;">管理画面</button>
         <button onclick="openDmPage()">DM</button>
-        <button type="button" onclick="showPage('gamePage')">ゲーム</button>
+        <div class="sidebarGameGroup">
+            <button type="button" id="gameMenuToggle" class="sidebarGameToggle" aria-expanded="false" aria-controls="gameSubmenu" onclick="toggleGameSubmenu()">ゲーム <span class="gameMenuChevron" aria-hidden="true">⌄</span></button>
+            <div id="gameSubmenu" class="sidebarGameSubmenu" hidden>
+                <button type="button" id="sidebarSlotButton" onclick="openMiniGame('slot')">スロット</button>
+                <button type="button" id="sidebarCruneButton" onclick="openMiniGame('crune')">クルーン</button>
+            </div>
+        </div>
         <button id="accountMenuBtn" onclick="openAccountEntry()">アカウント</button>
         <div class="sidebarSettings">
             <button id="themeToggle" type="button" aria-label="ダークモードに切り替える" title="ダークモードに切り替える">
@@ -120,12 +126,6 @@
 
 
         <div id="gamePage" class="page gameHubPage" style="display:none;">
-            <h2>ゲーム</h2>
-            <p class="gameHubIntro">SAYを離れずにミニゲームを楽しめるよ。</p>
-            <div class="gameHubTabs" role="tablist" aria-label="ゲーム選択">
-                <button type="button" class="gameHubTab is-active" id="slotGameTab" role="tab" aria-selected="true" onclick="switchMiniGame('slot')">スロット</button>
-                <button type="button" class="gameHubTab" id="cruneGameTab" role="tab" aria-selected="false" onclick="switchMiniGame('crune')">クルーン</button>
-            </div>
             <iframe id="miniGameFrame" class="miniGameFrame" src="slot/index.html?embedded=1" title="SAYミニゲーム" loading="lazy"></iframe>
         </div>
 
