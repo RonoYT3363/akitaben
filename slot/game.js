@@ -14,7 +14,7 @@
   const reels = [];
   const reelCenters = [150,450,750];
   const reelWidth = 258;
-  const symbolHeight = 104;
+  const symbolHeight = 112;
   let stopped = 0;
   let round = 1;
   let finished = false;
@@ -57,9 +57,9 @@
     ctx.shadowBlur = 12;
     ctx.fillStyle = "#17130d";
     ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.roundRect(-78, -42, 156, 84, 13);
+    ctx.roundRect(-108, -48, 216, 96, 15);
     ctx.fill();
     ctx.stroke();
     ctx.shadowBlur = 0;
@@ -72,11 +72,11 @@
 
     if (symbol === "●") {
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 37, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = "#fff4e8"; ctx.lineWidth = 3; ctx.stroke();
     } else if (symbol === "◆" || symbol === "◇") {
       ctx.beginPath();
-      ctx.moveTo(0,-32); ctx.lineTo(32,0); ctx.lineTo(0,32); ctx.lineTo(-32,0); ctx.closePath();
+      ctx.moveTo(0,-40); ctx.lineTo(40,0); ctx.lineTo(0,40); ctx.lineTo(-40,0); ctx.closePath();
       ctx.fillStyle = symbol === "◆" ? color : "#17130d";
       ctx.fill();
       ctx.strokeStyle = symbol === "◇" ? "#eaffea" : "#fff";
@@ -94,11 +94,11 @@
       ctx.strokeStyle = "#bde8a6"; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(3,-39,25,-33); ctx.stroke();
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(-15,12,19,0,Math.PI*2); ctx.arc(17,12,19,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-20,14,24,0,Math.PI*2); ctx.arc(22,14,24,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle = "#fff0e8"; ctx.lineWidth = 2; ctx.stroke();
     } else {
       ctx.font = symbol === "7" ? "900 72px system-ui,sans-serif" : "900 48px system-ui,sans-serif";
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 7;
       ctx.strokeText(symbol, 0, 2);
       ctx.fillText(symbol, 0, 2);
     }
@@ -119,10 +119,16 @@
       const index = ((base + row) % symbols.length + symbols.length) % symbols.length;
       const symbol = symbols[index];
       const sy = canvas.height/2 + (row - fraction)*symbolHeight;
+      if (row === 0) {
+        ctx.fillStyle = "#fff0bd";
+        ctx.globalAlpha = .10;
+        ctx.fillRect(x, sy-symbolHeight/2, reelWidth, symbolHeight);
+        ctx.globalAlpha = 1;
+      }
       drawSymbol(symbol, centerX, sy);
       if (row !== 0) {
-        ctx.fillStyle = "#090806";
-        ctx.globalAlpha = .38;
+        ctx.fillStyle = "#050403";
+        ctx.globalAlpha = .72;
         ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
         ctx.globalAlpha = 1;
       }
