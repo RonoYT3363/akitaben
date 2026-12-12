@@ -145,7 +145,10 @@ function drawBowl(now = performance.now()) {
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
 
-  // Rotating central cross (visual-only prototype; no ball collision yet).\n  drawCentralCross(now);\n\n  // Ten pockets in the three main stages; six pockets in the JPC stage.
+  // Rotating central cross (visual-only prototype; no ball collision yet).
+  drawCentralCross(now);
+
+  // Ten pockets in the three main stages; six pockets in the JPC stage.
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
