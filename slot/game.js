@@ -53,9 +53,9 @@
     ctx.translate(centerX, centerY);
 
     // 淡い共通タイルに統一し、図柄そのものの形と色で見分けやすくする。
-    ctx.fillStyle = "#f4ecd8";
-    ctx.strokeStyle = "#6e5426";
-    ctx.lineWidth = 3;
+    ctx.fillStyle = "#d9d2c3";
+    ctx.strokeStyle = "#746b59";
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-112, -49, 224, 98, 12);
     ctx.fill();
@@ -126,15 +126,15 @@
       const symbol = symbols[index];
       const sy = canvas.height/2 + (row - fraction)*symbolHeight;
       if (row === 0) {
-        ctx.fillStyle = "#f8e7b2";
-        ctx.globalAlpha = .22;
+        ctx.fillStyle = "#c7b991";
+        ctx.globalAlpha = .10;
         ctx.fillRect(x, sy-symbolHeight/2, reelWidth, symbolHeight);
         ctx.globalAlpha = 1;
       }
       drawSymbol(symbol, centerX, sy);
       if (row !== 0) {
         ctx.fillStyle = "#100d08";
-        ctx.globalAlpha = .22;
+        ctx.globalAlpha = .10;
         ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
         ctx.globalAlpha = 1;
       }
@@ -146,8 +146,8 @@
       ctx.fillText("STOP",centerX,canvas.height-25);
     }
     ctx.restore();
-    ctx.strokeStyle = reel.running ? "#c9a354" : "#fff0b8";
-    ctx.lineWidth = reel.running ? 4 : 6;
+    ctx.strokeStyle = reel.running ? "#89764e" : "#c5ad78";
+    ctx.lineWidth = reel.running ? 2 : 3;
     ctx.beginPath();
     ctx.roundRect(x,y,reelWidth,h,12);
     ctx.stroke();
