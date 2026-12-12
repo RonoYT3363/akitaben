@@ -47,6 +47,64 @@
     draw();
   }
 
+  function drawSymbol(symbol, centerX, centerY) {
+    const color = symbolColors[symbol] || "#ffffff";
+    ctx.save();
+    ctx.translate(centerX, centerY);
+
+    // Every symbol gets a large, high-contrast tile and a distinct silhouette.
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#17130d";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-78, -42, 156, 84, 13);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fffaf0";
+    ctx.strokeStyle = "#090806";
+    ctx.lineJoin = "round";
+
+    if (symbol === "●") {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff4e8"; ctx.lineWidth = 3; ctx.stroke();
+    } else if (symbol === "◆" || symbol === "◇") {
+      ctx.beginPath();
+      ctx.moveTo(0,-32); ctx.lineTo(32,0); ctx.lineTo(0,32); ctx.lineTo(-32,0); ctx.closePath();
+      ctx.fillStyle = symbol === "◆" ? color : "#17130d";
+      ctx.fill();
+      ctx.strokeStyle = symbol === "◇" ? "#eaffea" : "#fff";
+      ctx.lineWidth = 4; ctx.stroke();
+    } else if (symbol === "BELL") {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-27,18); ctx.lineTo(-22,-10);
+      ctx.quadraticCurveTo(-18,-34,0,-34);
+      ctx.quadraticCurveTo(18,-34,22,-10);
+      ctx.lineTo(27,18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff8df"; ctx.beginPath(); ctx.arc(0,22,6,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fffaf0"; ctx.font = "900 19px system-ui,sans-serif"; ctx.fillText("BELL",0,-2);
+    } else if (symbol === "CHERRY") {
+      ctx.strokeStyle = "#bde8a6"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(3,-39,25,-33); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(-15,12,19,0,Math.PI*2); ctx.arc(17,12,19,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff0e8"; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      ctx.font = symbol === "7" ? "900 72px system-ui,sans-serif" : "900 48px system-ui,sans-serif";
+      ctx.lineWidth = 5;
+      ctx.strokeText(symbol, 0, 2);
+      ctx.fillText(symbol, 0, 2);
+    }
+    ctx.restore();
+  }
+
   function drawReel(reel, centerX, now) {
     const x = centerX - reelWidth/2;
     const y = 16;
@@ -61,30 +119,23 @@
       const index = ((base + row) % symbols.length + symbols.length) % symbols.length;
       const symbol = symbols[index];
       const sy = canvas.height/2 + (row - fraction)*symbolHeight;
-      const isSeven = symbol === "7";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = isSeven ? "900 76px system-ui,sans-serif" : "800 42px system-ui,sans-serif";
-      ctx.fillStyle = symbolColors[symbol] || "#eee";
-      ctx.shadowColor = isSeven ? "#ffdc72" : "transparent";
-      ctx.shadowBlur = isSeven ? 13 : 0;
-      ctx.fillText(symbol,centerX,sy);
-      ctx.shadowBlur = 0;
+      drawSymbol(symbol, centerX, sy);
       if (row !== 0) {
         ctx.fillStyle = "#090806";
-        ctx.globalAlpha = .55;
+        ctx.globalAlpha = .38;
         ctx.fillRect(x,sy-symbolHeight/2,reelWidth,symbolHeight);
         ctx.globalAlpha = 1;
       }
     }
     if (!reel.running) {
       ctx.fillStyle = "#f4d98e";
-      ctx.font = "700 14px system-ui,sans-serif";
-      ctx.fillText("STOP",centerX,canvas.height-29);
+      ctx.font = "900 16px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("STOP",centerX,canvas.height-25);
     }
     ctx.restore();
-    ctx.strokeStyle = reel.running ? "#9c7a3b" : "#f4d98e";
-    ctx.lineWidth = reel.running ? 3 : 5;
+    ctx.strokeStyle = reel.running ? "#c9a354" : "#fff0b8";
+    ctx.lineWidth = reel.running ? 4 : 6;
     ctx.beginPath();
     ctx.roundRect(x,y,reelWidth,h,12);
     ctx.stroke();
