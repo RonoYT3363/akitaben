@@ -8,7 +8,8 @@
   const sessionTotal = document.querySelector("#session-total");
   const roundLabel = document.querySelector("#round-label");
   const steps = [1,2,3].map(n => document.querySelector("#step"+n));
-  const symbols = ["7","BAR","◆","●","BELL","◇","CHERRY","BAR","◆","●","BELL","◇"];
+  // ●は3連続、◇は2連続で配置。7は各リールに1つだけ配置する。
+  const symbols = ["7","BAR","●","●","●","◆","◇","◇","BELL","CHERRY","BAR","◆"];
   const symbolColors = {"7":"#f5d56f","BAR":"#d8d1bf","◆":"#9cc6e8","●":"#ef8d82","BELL":"#f2c45d","◇":"#a9d6a5","CHERRY":"#ed7777"};
   const reels = [];
   const reelCenters = [150,450,750];
