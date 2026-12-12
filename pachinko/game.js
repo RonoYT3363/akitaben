@@ -60,6 +60,42 @@ function getPocketAtGate(rotation) {
   return ((slot % count) + count) % count;
 }
 
+function drawCentralCross(now) {
+  const angle = (now / 1000) * 1.0;
+  ctx.save();
+  ctx.translate(CENTER.x, CENTER.y);
+  ctx.rotate(angle);
+
+  // Visual-only prototype: two bars make a four-arm cross.
+  for (const offset of [0, Math.PI / 2]) {
+    ctx.save();
+    ctx.rotate(offset);
+    ctx.lineCap = "round";
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#8f7139";
+    ctx.beginPath();
+    ctx.moveTo(-62, 0);
+    ctx.lineTo(62, 0);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#f0d38a";
+    ctx.beginPath();
+    ctx.moveTo(-62, 0);
+    ctx.lineTo(62, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff0b5";
+  ctx.fill();
+  ctx.strokeStyle = "#8f7139";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawBowl(now = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const rotation = carouselAngle(now);
@@ -109,7 +145,7 @@ function drawBowl(now = performance.now()) {
   ctx.beginPath(); ctx.ellipse(360,232,190,124,0,0,Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(360,232,105,69,0,0,Math.PI*2); ctx.stroke();
 
-  // Ten pockets in the three main stages; six pockets in the JPC stage.
+  // Rotating central cross (visual-only prototype; no ball collision yet).\n  drawCentralCross(now);\n\n  // Ten pockets in the three main stages; six pockets in the JPC stage.
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
