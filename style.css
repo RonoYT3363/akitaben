@@ -3723,8 +3723,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-family:"Noto Sans JP",system-ui,sans-serif;
 }
 #gamePage .saySlotTopbar {
-  display:flex; justify-content:flex-end; align-items:center;
-  min-height:28px; flex:none;
+  display:none;
 }
 #gamePage .saySlotBrand {
   border:1px solid #806a37; border-radius:99px; padding:4px 10px;
