@@ -128,7 +128,7 @@
     let changed = false;
     for (const reel of reels) {
       if (reel.running) {
-        reel.phase = (reel.phase + reel.speed*dt) % symbols.length;
+        reel.phase = (reel.phase - reel.speed*dt + symbols.length) % symbols.length;
         changed = true;
       }
     }
