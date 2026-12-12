@@ -53,8 +53,8 @@
     ctx.translate(centerX, centerY);
 
     // 7だけ背景も金色にし、ほかの図柄の配色は維持する。
-    ctx.fillStyle = symbol === "7" ? "#b98219" : "#d9d2c3";
-    ctx.strokeStyle = symbol === "7" ? "#ffe28a" : "#746b59";
+    ctx.fillStyle = symbol === "7" ? "#ffd84d" : "#d9d2c3";
+    ctx.strokeStyle = symbol === "7" ? "#fff2a6" : "#746b59";
     ctx.lineWidth = symbol === "7" ? 3 : 2;
     ctx.beginPath();
     ctx.roundRect(-112, -49, 224, 98, 12);
