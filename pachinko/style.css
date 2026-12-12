@@ -65,3 +65,8 @@ footer { color:#867b64; text-align:center; font-size:.68rem; margin:17px 0 0; }
  .track-line { width:5px; }
  .probability { font-size:.68rem; padding:5px 8px; }
 }
+
+.test-controls { display:flex; justify-content:center; align-items:center; gap:10px; margin:12px 0 8px; color:var(--muted); font-size:.85rem; }
+.test-controls select { appearance:auto; border:1px solid #806a37; border-radius:9px; padding:8px 30px 8px 11px; color:var(--gold-light); background:#211a0e; font:inherit; }
+.test-controls select:disabled { opacity:.55; }
+@media(max-width:420px){ .test-controls { flex-direction:column; gap:6px; } }
