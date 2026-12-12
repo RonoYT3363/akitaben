@@ -856,12 +856,14 @@ let activeMiniGame = "slot";
 function switchMiniGame(game) {
     if (game !== "slot" && game !== "crune") return;
     activeMiniGame = game;
+    const slotMount = document.getElementById("slotGameMount");
     const frame = document.getElementById("miniGameFrame");
     const slotTab = document.getElementById("sidebarSlotButton");
     const cruneTab = document.getElementById("sidebarCruneButton");
-    if (frame) {
-        const nextSrc = game === "slot" ? "slot/index.html?embedded=1" : "pachinko/index.html?embedded=1";
-        if (!frame.src.endsWith(nextSrc)) frame.src = nextSrc;
+    if (slotMount) slotMount.hidden = game !== "slot";
+    if (frame) frame.hidden = game !== "crune";
+    if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
+        frame.src = "pachinko/index.html?embedded=1";
     }
     if (slotTab) {
         const active = game === "slot";
