@@ -97,8 +97,8 @@ function drawCentralCross(now) {
 }
 
 const RIM_PADDLE_COUNT = 4;
-const RIM_PADDLE_RADIUS = 0.60;
-const RIM_PADDLE_HALF_LENGTH = 23;
+const RIM_PADDLE_RADIUS = 0.585;
+const RIM_PADDLE_HALF_LENGTH = 30;
 const RIM_PADDLE_THICKNESS = 7;
 const RIM_PADDLE_SPEED = -1.35;
 
@@ -112,7 +112,7 @@ function drawRimPaddles(now) {
     const a = rimPaddleAngle(i, now);
     const cx = Math.cos(a) * 238 * RIM_PADDLE_RADIUS;
     const cy = Math.sin(a) * 155 * RIM_PADDLE_RADIUS;
-    const tx = -Math.sin(a), ty = Math.cos(a);
+    const tx = Math.cos(a), ty = Math.sin(a);
     ctx.lineCap = "round";
     ctx.lineWidth = RIM_PADDLE_THICKNESS * 2;
     ctx.strokeStyle = "#765522";
