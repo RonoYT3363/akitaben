@@ -20,7 +20,9 @@ const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
 const INNER_PARTITION_RADIUS = 0.70;
 const INNER_GATE_WIDTH = 0.070; // similarly tight inner passage
-const POCKET_COUNT = 10;
+const BASE_POCKET_COUNT = 10;
+const JPC_POCKET_COUNT = 6;
+const jpcRewards = ["JP", 100, 200, 500, 200, 100];
 const GATE_ANGLE = Math.PI / 2; // fixed exit at the bottom, in the gravity direction
 const GATE_WIDTH = 0.065; // narrow opening: only slightly wider than the ball
 const ROTATION_SPEED = 3.00; // Half the previous continuous carousel speed // Slower continuous carousel; not reset per play
@@ -51,7 +53,7 @@ function getPocketAtGate(rotation) {
   // The fixed exit sits at GATE_ANGLE. Whichever rotating pocket is aligned
   // with it at the instant of arrival receives the ball.
   const relative = normAngle(GATE_ANGLE - (GATE_ANGLE + rotation));
-  const slot = Math.round(relative / (Math.PI * 2 / POCKET_COUNT));
+  const slot = Math.round(relative / (Math.PI * 2 / pocketCount()));
   return ((slot % POCKET_COUNT) + POCKET_COUNT) % POCKET_COUNT;
 }
 
@@ -117,14 +119,14 @@ function drawBowl(now = performance.now()) {
       ctx.shadowColor = "#ffd84d";
       ctx.shadowBlur = 26;
     }
-    ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : currentStage === 2 && gemReward === 20 ? "#239b56" : "#090806";
+    if (isJp) {\n      const rainbow = ctx.createLinearGradient(p.x-25,p.y-25,p.x+25,p.y+25);\n      rainbow.addColorStop(0,"#ff4b4b"); rainbow.addColorStop(.2,"#ffb84b"); rainbow.addColorStop(.4,"#fff45b"); rainbow.addColorStop(.6,"#55e879"); rainbow.addColorStop(.8,"#4bbcff"); rainbow.addColorStop(1,"#c45bff");\n      ctx.fillStyle = rainbow;\n    } else {\n      ctx.fillStyle = i===highlightedHole ? "#f5d982" : isJpc ? "#e53935" : isNext ? "#e53935" : isJackpot ? "#d99b16" : currentStage === 1 && gemReward === 1 ? "#111111" : (currentStage === 2 || currentStage === 3) && gemReward !== null ? "#239b56" : "#090806";\n    }
     ctx.fill();
     ctx.strokeStyle = i===highlightedHole ? "#fff0b5" : isJpc ? "#ffb0ae" : isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" : currentStage === 1 && gemReward === 1 ? "#777777" : currentStage === 2 && gemReward === 20 ? "#9ce8b8" : "#a88a4b";
     ctx.lineWidth = isJackpot ? 4 : 3;
     ctx.stroke();
-    if (isJackpot) ctx.restore();
+    if (isJackpot || isJp) ctx.restore();
     ctx.fillStyle = i===highlightedHole ? "#261b07" : isNext || gemReward ? "#fff4d3" : "#e8d6a8";
-    ctx.font = "bold " + (currentStage === 1 && gemReward >= 20 ? "12px" : "15px") + " sans-serif";
+    ctx.font = "bold " + ((currentStage === 1 && gemReward >= 20) || (currentStage === 3 && gemReward !== null) ? "12px" : "15px") + " sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
       currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
@@ -169,7 +171,7 @@ function drawBowl(now = performance.now()) {
 }
 
 function updateTrack(stage, done=false){
-  for(let i=1;i<=3;i++){
+  for(let i=1;i<=4;i++){
     const el=document.querySelector("#track-"+i);
     el.classList.toggle("is-current",i-1===stage && !done);
     el.classList.toggle("is-done",i-1<stage || done && i-1===stage);
@@ -350,7 +352,7 @@ async function play(){
   currentStage = stage;
   updateTrack(stage);
   try{
-    message.textContent = ["第1クルーンをテスト中…","第2クルーンをテスト中…","第3クルーンをテスト中…"][stage];
+    message.textContent = ["第1クルーンをテスト中…","第2クルーンをテスト中…","第3クルーンをテスト中…","JPCクルーンをテスト中…"][stage];
     const result = await simulatePhysicalDrop();
     if(result === null){
       addHistory("第"+(stage+1)+"クルーン：停止（再試行）");
@@ -392,6 +394,6 @@ async function play(){
 }
 
 launchButton.addEventListener("click",play);
-testStageSelect.addEventListener("change",()=>{ if(!busy){ currentStage=Number(testStageSelect.value); updateTrack(currentStage); drawBowl(); message.textContent="第"+(currentStage+1)+"クルーンをテストできます。"; }});
+testStageSelect.addEventListener("change",()=>{ if(!busy){ currentStage=Number(testStageSelect.value); updateTrack(currentStage); drawBowl(); message.textContent=(currentStage===3?"JPCクルーン": "第"+(currentStage+1)+"クルーン")+"をテストできます。"; }});
 updateTrack(0);
 drawBowl();
