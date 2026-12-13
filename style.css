@@ -3818,3 +3818,45 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   #gamePage .saySlotRewardPanel { gap:8px; font-size:.7rem; }
   #gamePage .saySlotProgress { gap:7px; }
 }
+
+
+/* ゲーム表示中はSAY全体をビューポート内に固定 */
+html:has(body.game-page-active),
+body.game-page-active {
+  height:100%;
+  overflow:hidden !important;
+}
+body.game-page-active #container {
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  padding-top:82px;
+  padding-bottom:0;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+body.game-page-active #main {
+  height:calc(100vh - 82px);
+  height:calc(100dvh - 82px);
+  min-height:0;
+  padding-bottom:0;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+body.game-page-active #gamePage.gameHubPage {
+  height:100%;
+  min-height:0;
+  margin:0 !important;
+  box-sizing:border-box;
+}
+body.game-page-active #gamePage .saySlotGame {
+  height:100%;
+  min-height:0;
+}
+body.game-page-active #gamePage #miniGameFrame {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  border:0;
+}
