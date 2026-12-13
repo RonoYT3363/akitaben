@@ -6,7 +6,6 @@
   const hint = document.querySelector("#key-hint-text");
   const rewardResult = document.querySelector("#reward-result");
   const sessionTotal = document.querySelector("#session-total");
-  const roundLabel = document.querySelector("#round-label");
   const steps = [1,2,3].map(n => document.querySelector("#step"+n));
   // ●は3連続、◇は2連続で配置。7は各リールに1つだけ配置する。
   const symbols = ["7","BAR","●","●","●","◆","◇","◇","BELL","CHERRY","BAR","◆"];
@@ -16,7 +15,6 @@
   const reelWidth = 258;
   const symbolHeight = 112;
   let stopped = 0;
-  let round = 1;
   let finished = false;
   let earnedGem = 0;
   const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
@@ -25,7 +23,6 @@
   function makeRound() {
     stopped = 0;
     finished = false;
-    roundLabel.textContent = "ROUND " + round;
     steps.forEach(el => el.classList.remove("done"));
     reels.length = 0;
     const now = performance.now();
@@ -167,7 +164,6 @@
 
   function stopNext() {
     if (finished) {
-      round++;
       makeRound();
       return;
     }
