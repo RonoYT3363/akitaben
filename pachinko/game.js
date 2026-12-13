@@ -1,17 +1,12 @@
 const canvas = document.querySelector("#bowl");
 const ctx = canvas.getContext("2d");
 const launchButton = document.querySelector("#launch-button");
-const testStageSelect = document.querySelector("#test-stage");
 const message = document.querySelector("#machine-message");
-const prizes = ["景品 A", "景品 B", "景品 C", "景品 D", "景品 E", "景品 F", "景品 G", "景品 H", "景品 I", "景品 J"];
 
 let busy = false;
-let plays = 0;
-let prizeHits = 0;
 let earnedGem = 0;
 let currentStage = 0;
 const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem pockets; keep 50 opposite NEXT
-let history = [];
 let activeBall = null;
 let highlightedHole = -1;
 let lastCarouselAngle = 0;
@@ -219,18 +214,6 @@ function drawBowl(now = performance.now()) {
   }
 }
 
-function updateTrack(stage, done=false){
-  for(let i=1;i<=4;i++){
-    const el=document.querySelector("#track-"+i);
-    el.classList.toggle("is-current",i-1===stage && !done);
-    el.classList.toggle("is-done",i-1<stage || done && i-1===stage);
-  }
-  document.querySelector("#stage-kicker").textContent = "STAGE "+(stage+1)+" / 4";
-  document.querySelector("#stage-title").textContent = ["第1クルーン","第2クルーン","第3クルーン","JPC"][stage];
-  document.querySelector("#stage-probability").textContent =
-    stage === 0 ? "NEXT 1・OUT 9 / 10" : stage === 1 ? "NEXT 1・Gem 9 / 10" : stage === 2 ? "JPC 2・20 Gem 8 / 10" : "JP 1・100/200/500 Gem";
-}
-
 function simulatePhysicalDrop() {
   return new Promise(resolve => {
     // No pocket is selected in advance. The ball's arrival time at the
@@ -379,104 +362,68 @@ function simulatePhysicalDrop() {
   });
 }
 
-function addHistory(text){
-  const now=new Date();
-  history.unshift({text,time:now.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})});
-  history=history.slice(0,10);
-  const list=document.querySelector("#history");
-  list.replaceChildren();
-  history.forEach(item=>{
-    const li=document.createElement("li");
-    const span=document.createElement("span"); span.textContent=item.text;
-    const time=document.createElement("time"); time.textContent=item.time;
-    li.append(span,time); list.append(li);
-  });
-}
-
 async function play(){
   if(busy) return;
-  busy=true; launchButton.disabled=true; testStageSelect.disabled=true;
-  plays++; document.querySelector("#play-count").textContent=plays+"回";
-  const stage = Number(testStageSelect.value);
-  currentStage = stage;
-  updateTrack(stage);
+  busy=true;
+  launchButton.disabled=true;
   try{
-    message.textContent = ["第1クルーンをテスト中…","第2クルーンをテスト中…","第3クルーンをテスト中…","JPCクルーンをテスト中…"][stage];
-    const result = await simulatePhysicalDrop();
-    if(result === null){
-      addHistory("第"+(stage+1)+"クルーン：停止（再試行）");
-      message.textContent = "玉が出口に届かなかったよ。もう一度試してね。";
+    const stage=currentStage;
+    message.textContent="抽選中…";
+    const result=await simulatePhysicalDrop();
+    if(result===null){
+      message.textContent="玉が出口に届かなかったよ。もう一度試してね。";
       return;
     }
-    if(stage === 0){
-      const outcome = result === 0 ? "NEXT" : "OUT";
-      message.textContent = "第1クルーン："+outcome;
-      addHistory("第1クルーン："+outcome+"（"+(result+1)+"番穴）");
-    }else if(stage === 1){
-      if(result === 0){
-        message.textContent = "第2クルーン：NEXT！";
-        addHistory("第2クルーン：NEXT");
+
+    if(stage===0){
+      if(result===0){
+        currentStage=1;
+        message.textContent="NEXT！第2クルーンへ";
       }else{
-        const reward = stage2Rewards[result];
-        earnedGem += reward;
-        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
-        message.textContent = reward+" Gem獲得！";
-        addHistory("第2クルーン："+reward+" Gem（"+(result+1)+"番穴）");
+        currentStage=0;
+        message.textContent="OUT！最初から再挑戦";
       }
-    }else if(stage === 2){
-      if(result === 0 || result === 5){
-        message.textContent = "JPC突入！";
-        addHistory("第3クルーン：JPC（"+(result+1)+"番穴）");
+    }else if(stage===1){
+      if(result===0){
+        currentStage=2;
+        message.textContent="NEXT！第3クルーンへ";
+      }else{
+        const reward=stage2Rewards[result];
+        earnedGem+=reward;
+        currentStage=0;
+        message.textContent=reward+" Gem獲得！最初から再挑戦";
+      }
+    }else if(stage===2){
+      if(result===0||result===5){
+        message.textContent="JPC突入！";
         await new Promise(resolve=>setTimeout(resolve,700));
-        currentStage = 3;
-        updateTrack(3);
-        message.textContent = "JPCクルーン抽選中…";
-        const jpcResult = await simulatePhysicalDrop();
-        if(jpcResult === null){
-          message.textContent = "JPCで玉が出口に届きませんでした。JPCを再テストしてね。";
-          addHistory("JPC：停止（再試行）");
+        currentStage=3;
+        const jpcResult=await simulatePhysicalDrop();
+        if(jpcResult===null){
+          message.textContent="JPCで玉が出口に届かなかったよ。";
           return;
         }
-        const jpcReward = jpcRewards[jpcResult];
-        if(jpcReward === "JP"){
-          message.textContent = "JP獲得！";
-          addHistory("JPC：JP獲得！");
+        const reward=jpcRewards[jpcResult];
+        if(reward==="JP"){
+          message.textContent="JP獲得！";
         }else{
-          earnedGem += jpcReward;
-          document.querySelector("#gem-count").textContent = earnedGem+" Gem";
-          message.textContent = jpcReward+" Gem獲得！";
-          addHistory("JPC："+jpcReward+" Gem（"+(jpcResult+1)+"番穴）");
+          earnedGem+=reward;
+          message.textContent=reward+" Gem獲得！";
         }
-        updateTrack(3,true);
+        currentStage=0;
       }else{
-        earnedGem += 20;
-        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
-        message.textContent = "20 Gem獲得！";
-        addHistory("第3クルーン：20 Gem（"+(result+1)+"番穴）");
-        updateTrack(stage,true);
-      }
-      return;
-    }else{
-      const reward = jpcRewards[result];
-      if(reward === "JP"){
-        message.textContent = "JP獲得！";
-        addHistory("JPC：JP獲得！");
-      }else{
-        earnedGem += reward;
-        document.querySelector("#gem-count").textContent = earnedGem+" Gem";
-        message.textContent = reward+" Gem獲得！";
-        addHistory("JPC："+reward+" Gem（"+(result+1)+"番穴）");
+        earnedGem+=20;
+        message.textContent="20 Gem獲得！最初から再挑戦";
+        currentStage=0;
       }
     }
-    updateTrack(stage,true);
   }finally{
     activeBall=null;
-    busy=false; launchButton.disabled=false; testStageSelect.disabled=false;
+    busy=false;
+    launchButton.disabled=false;
     drawBowl();
   }
 }
 
 launchButton.addEventListener("click",play);
-testStageSelect.addEventListener("change",()=>{ if(!busy){ currentStage=Number(testStageSelect.value); updateTrack(currentStage); drawBowl(); message.textContent=(currentStage===3?"JPCクルーン": "第"+(currentStage+1)+"クルーン")+"をテストできます。"; }});
-updateTrack(0);
 drawBowl();
