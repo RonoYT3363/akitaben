@@ -183,15 +183,12 @@
     } else {
       finished = true;
       const landed = reels.map(r => symbols[r.stopIndex]);
-      const sevens = landed.filter(s => s === "7").length;
       const isTriple = landed.every(s => s === landed[0]);
       const reward = isTriple ? (payouts[landed[0]] || 0) : 0;
       earnedGem += reward;
-      if (isTriple) {
-        status.textContent = landed[0] === "7" ? "大成功！ 777 が揃った！" : "おめでとう！ " + landed.join("・") + " が揃った！";
-      } else if (sevens === 2) status.textContent = "惜しい！ 7が2つ揃った！";
-      else if (sevens === 1) status.textContent = "7を1つ捕まえた！ もう一度挑戦！";
-      else status.textContent = "今回は3連ならず。もう一度挑戦！";
+      status.textContent = isTriple
+        ? landed[0] + "揃い！" + reward + " Gemゲット！"
+        : "はずれ";
       rewardResult.textContent = "今回の報酬：" + reward + " Gem";
       sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
       if (hint) hint.textContent = "SPACEで次のラウンド";
