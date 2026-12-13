@@ -3,60 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17130b">
-  <title>SAY クルーンゲーム（テスト）</title>
+  <title>SAY クルーン</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main class="game-shell">
-    <header class="topbar">
-      <a class="back-link" href="../">← SAYに戻る</a>
-      <span class="test-label">TEST MODE</span>
-    </header>
-
-    <section class="intro">
-      <p class="eyebrow">SAY MINI GAME</p>
-      <h1>クルーンチャレンジ</h1>
-      <p>第1〜第3クルーンを突破して、JPCでJPを狙おう。</p>
-    </section>
-
-    <section class="status-panel" aria-label="ゲーム状態">
-      <div><span class="stat-label">所持玉</span><strong>∞</strong></div>
-      <div><span class="stat-label">プレイ</span><strong id="play-count">0回</strong></div>
-      <div><span class="stat-label">獲得Gem</span><strong id="gem-count">0 Gem</strong></div>
-      <div><span class="stat-label">景品到達</span><strong id="prize-count">0回</strong></div>
-    </section>
-
-    <section class="machine-card">
-      <div class="stage-heading">
-        <div>
-          <span class="stage-kicker" id="stage-kicker">STAGE 1 / 4</span>
-          <h2 id="stage-title">第1クルーン</h2>
-        </div>
-        <span class="probability" id="stage-probability">NEXT 1 / 10</span>
-      </div>
+    <section class="machine-card" aria-label="クルーンゲーム">
       <div class="bowl-wrap">
-        <canvas id="bowl" width="720" height="470" aria-label="固定出口と回転する10個のポケットを備えたクルーン"></canvas>
+        <canvas id="bowl" width="720" height="470" aria-label="クルーン"></canvas>
       </div>
-      <div class="test-controls"><label for="test-stage">テストするクルーン</label><select id="test-stage"><option value="0">第1クルーン</option><option value="1">第2クルーン</option><option value="2">第3クルーン</option><option value="3">JPCクルーン</option></select></div>
-      <p class="machine-message" id="machine-message" role="status" aria-live="polite">テストするクルーンを選んで玉を投入！</p>
-      <button class="launch-button" id="launch-button" type="button">● 玉を投入</button>
-      <p class="fairness-note">下向きの重力で玉が転がり、出口以外は仕切りで塞がれています。出口は固定、10個のポケットは連続回転し、玉が到達した瞬間に重なっているポケットが結果になります。確率は実測・検証中です。</p>
+      <p class="machine-message" id="machine-message" role="status" aria-live="polite">玉を投入！</p>
+      <button class="launch-button" id="launch-button" type="button">玉を投入</button>
     </section>
-
-    <section class="stage-track" aria-label="ゲーム進行">
-      <div class="track-step is-current" id="track-1"><span>1</span><b>第1クルーン</b><small>NEXTを狙え</small></div>
-      <div class="track-line"></div>
-      <div class="track-step" id="track-2"><span>2</span><b>第2クルーン</b><small>Gem獲得 / NEXT</small></div>
-      <div class="track-line"></div>
-      <div class="track-step" id="track-3"><span>3</span><b>第3クルーン</b><small>JPC / 20 Gem</small></div><div class="track-line"></div><div class="track-step" id="track-4"><span>4</span><b>JPC</b><small>JP / 100〜500 Gem</small></div>
-    </section>
-
-    <section class="result-panel">
-      <div class="section-heading"><h2>抽選履歴</h2><span>最新10件</span></div>
-      <ol id="history" class="history-list"><li class="empty-history">まだ履歴はありません。</li></ol>
-    </section>
-    <footer>テスト用の仮景品です。ゲーム内に現金・換金可能な価値はありません。</footer>
   </main>
   <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-game");</script>
   <script type="module" src="./game.js"></script>
