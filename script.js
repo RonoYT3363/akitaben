@@ -911,6 +911,7 @@ function showPage(id) {
         stopDmTyping();
         if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
     }
+    document.body.classList.toggle("game-page-active", id === "gamePage");
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });
