@@ -4193,3 +4193,38 @@ body.game-page-active #gamePage #miniGameFrame {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Keep the sidebar account person icon independent from generic button pseudo-icons */
+#leftMenu #accountMenuBtn.sidebarAccountButton {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 15px !important;
+}
+#leftMenu #accountMenuBtn.sidebarAccountButton::before {
+  content: none !important;
+  display: none !important;
+}
+#leftMenu #accountMenuBtn.sidebarAccountButton .sidebarAccountIcon {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: static !important;
+  flex: 0 0 25px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+#leftMenu #accountMenuBtn.sidebarAccountButton > span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
