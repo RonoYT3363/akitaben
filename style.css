@@ -3890,41 +3890,9 @@ body.game-page-active #gamePage #miniGameFrame {
 #gamePage .saySlotPlayNotice.is-error { color:#ffb3a7; }
 
 
-/* Side panels use only the free space outside the unchanged slot cabinet. */
-#gamePage .sayGameLayout {
-  position:relative;
-  display:block;
-  width:100%;
-  height:100%;
-  min-height:0;
-  max-width:none;
-  margin:0;
-}
+/* Restore the original centered, single-machine slot layout. */
+#gamePage .saySlotGame { justify-content:center; }
 #gamePage .saySlotMachine {
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  width:min(100%,940px);
-  margin:0;
-}
-#gamePage .sayGameSide {
-  display:none;
-  position:absolute;
-  top:50%;
-  transform:translateY(-50%);
-  width:var(--say-game-side-width);
-  min-width:0;
-}
-@media(min-width:1160px) {
-  #gamePage .sayGameLayout {
-    --say-game-side-width:clamp(88px, calc((100% - 968px) / 2), 190px);
-  }
-  #gamePage .sayGameSide { display:block; }
-  #gamePage .sayGameSideLeft {
-    left:calc(50% - 470px - 14px - var(--say-game-side-width));
-  }
-  #gamePage .sayGameSideRight {
-    right:calc(50% - 470px - 14px - var(--say-game-side-width));
-  }
+  position:relative; left:auto; top:auto; transform:none;
+  flex:0 1 auto; width:min(100%,940px); max-height:100%; min-height:0; margin:auto;
 }
