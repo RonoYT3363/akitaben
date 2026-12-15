@@ -9,6 +9,7 @@ let currentStage = 0;
 const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem pockets; keep 50 opposite NEXT
 let activeBall = null;
 let highlightedHole = -1;
+let jpCelebrationStart = 0;
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
@@ -207,6 +208,48 @@ function drawBowl(now = performance.now()) {
     ctx.fillStyle="#fff3c4"; ctx.shadowColor="#ffe39a"; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
     ctx.strokeStyle="#b88b37"; ctx.lineWidth=2; ctx.stroke();
   }
+
+  if (jpCelebrationStart) {
+    const elapsed = now - jpCelebrationStart;
+    const duration = 3200;
+    if (elapsed < duration) {
+      const progress = elapsed / duration;
+      const fade = Math.min(1, (1 - progress) * 2.5);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = fade;
+
+      // Rainbow burst radiating from the bowl's center.
+      for (let i = 0; i < 36; i++) {
+        const angle = i * Math.PI * 2 / 36 + elapsed * 0.00012;
+        const inner = 34 + progress * 24;
+        const outer = 150 + Math.sin(elapsed * 0.012 + i) * 18;
+        ctx.beginPath();
+        ctx.moveTo(CENTER.x + Math.cos(angle) * inner, CENTER.y + Math.sin(angle) * inner);
+        ctx.lineTo(CENTER.x + Math.cos(angle) * outer, CENTER.y + Math.sin(angle) * outer);
+        ctx.strokeStyle = `hsl(${i * 10}, 100%, 62%)`;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+
+      // Colorful confetti falls across the entire machine.
+      for (let i = 0; i < 84; i++) {
+        const x = (i * 97.3 + Math.sin(i * 13.1) * 46 + elapsed * (0.035 + (i % 5) * 0.009)) % canvas.width;
+        const y = (i * 53.7 + elapsed * (0.11 + (i % 7) * 0.018)) % canvas.height;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(elapsed * 0.004 + i);
+        ctx.fillStyle = `hsl(${(i * 29 + elapsed * 0.08) % 360}, 100%, 62%)`;
+        ctx.fillRect(-4, -7, 8, 14);
+        ctx.restore();
+      }
+      ctx.restore();
+      requestAnimationFrame(drawBowl);
+    } else {
+      jpCelebrationStart = 0;
+    }
+  }
+
 }
 
 function simulatePhysicalDrop() {
@@ -418,6 +461,7 @@ async function play(){
         }
         const reward=jpcRewards[jpcResult];
         if(reward==="JP"){
+          jpCelebrationStart = performance.now();
           message.textContent="JP獲得！";
 
 
