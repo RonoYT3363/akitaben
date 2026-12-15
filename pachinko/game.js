@@ -9,8 +9,6 @@ let currentStage = 0;
 const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem pockets; keep 50 opposite NEXT
 let activeBall = null;
 let highlightedHole = -1;
-let centerStatus = "Press Start";
-let centerStatusColor = "#f0d38a";
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
@@ -193,13 +191,6 @@ function drawBowl(now = performance.now()) {
   
   ctx.restore();
 
-  ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = centerStatus.length > 12 ? "bold 17px sans-serif" : "900 25px sans-serif";
-  ctx.fillStyle = centerStatusColor;
-  ctx.fillText(centerStatus, CENTER.x, CENTER.y);
-  ctx.restore();
 
   if(activeBall){
     const points = activeBall.trail;
@@ -373,13 +364,13 @@ async function play(){
   try{
     const stage=currentStage;
     message.textContent="抽選中…";
-    centerStatus = "抽選中...";
-    centerStatusColor = "#f4dda0";
+
+
     const result=await simulatePhysicalDrop();
     if(result===null){
       message.textContent="玉が出口に届かなかったよ。もう一度試してね。";
-      centerStatus = "TRY AGAIN";
-      centerStatusColor = "#f4dda0";
+
+
       return;
     }
 
@@ -387,61 +378,61 @@ async function play(){
       if(result===0){
         currentStage=1;
         message.textContent="NEXT！第2クルーンへ";
-        centerStatus = "NEXT！";
-        centerStatusColor = "#8ee6a0";
+
+
       }else{
         currentStage=0;
         message.textContent="OUT！";
-        centerStatus = "X";
-        centerStatusColor = "#ff7777";
+
+
       }
     }else if(stage===1){
       if(result===0){
         currentStage=2;
         message.textContent="NEXT！第3クルーンへ";
-        centerStatus = "NEXT！";
-        centerStatusColor = "#8ee6a0";
+
+
       }else{
         const reward=stage2Rewards[result];
         earnedGem+=reward;
         currentStage=0;
         message.textContent=reward+" Gem獲得！";
-        centerStatus = reward + " Gem";
-        centerStatusColor = "#f4dda0";
+
+
       }
     }else if(stage===2){
       if(result===0||result===5){
         message.textContent="JPC突入！";
-        centerStatus = "JPC！";
-        centerStatusColor = "#ff9a9a";
+
+
         await new Promise(resolve=>setTimeout(resolve,700));
         currentStage=3;
-        centerStatus = "抽選中...";
-        centerStatusColor = "#f4dda0";
+
+
         const jpcResult=await simulatePhysicalDrop();
         if(jpcResult===null){
           message.textContent="JPCで玉が出口に届かなかったよ。";
-          centerStatus = "TRY AGAIN";
-          centerStatusColor = "#f4dda0";
+
+
           return;
         }
         const reward=jpcRewards[jpcResult];
         if(reward==="JP"){
           message.textContent="JP獲得！";
-          centerStatus = "JACKPOT！";
-          centerStatusColor = "#ffe66d";
+
+
         }else{
           earnedGem+=reward;
           message.textContent=reward+" Gem獲得！";
-          centerStatus = reward + " Gem";
-          centerStatusColor = "#f4dda0";
+
+
         }
         currentStage=0;
       }else{
         earnedGem+=20;
         message.textContent="20 Gem獲得！";
-        centerStatus = "20 Gem";
-        centerStatusColor = "#f4dda0";
+
+
         currentStage=0;
       }
     }
