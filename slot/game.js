@@ -16,6 +16,7 @@
   const symbolHeight = 112;
   let stopped = 0;
   let finished = false;
+  let roundStarted = false;
   let earnedGem = 0;
   const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
   let lastFrame = performance.now();
@@ -23,6 +24,7 @@
   function makeRound() {
     stopped = 0;
     finished = false;
+    roundStarted = false;
     steps.forEach(el => el.classList.remove("done"));
     reels.length = 0;
     const now = performance.now();
@@ -31,7 +33,7 @@
       reels.push({
         phase: Math.random()*symbols.length,
         speed: symbols.length / 0.9, // 1周を0.9秒で回転
-        running: true,
+        running: false,
         stopIndex: null,
         stopFlash: 0,
         startedAt: now
@@ -40,6 +42,14 @@
     status.textContent = "";
     rewardResult.textContent = "今回の報酬：— Gem";
     sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
+    if (hint) hint.textContent = "SPACEでスタート";
+    draw();
+  }
+
+  function beginRound() {
+    if (roundStarted || finished) return;
+    roundStarted = true;
+    for (const reel of reels) reel.running = true;
     if (hint) hint.textContent = "押して停止";
     draw();
   }
@@ -165,6 +175,11 @@
   function stopNext() {
     if (finished) {
       makeRound();
+      beginRound();
+      return;
+    }
+    if (!roundStarted) {
+      beginRound();
       return;
     }
     if (stopped >= 3) return;
