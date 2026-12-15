@@ -23,7 +23,7 @@
     if (!area) return;
     area.replaceChildren();
     results.forEach(prize => {
-      const card = document.createElement("div"); card.className = "gemGachaResult";
+      const card = document.createElement("div"); card.className = "gemGachaResult gemRarity" + prize.tier;
       const tier = document.createElement("strong"); tier.textContent = prize.tier;
       const reward = document.createElement("span"); reward.textContent = prize.label + " ×" + prize.amount;
       card.append(tier, reward); area.appendChild(card);
