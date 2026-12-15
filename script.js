@@ -600,6 +600,8 @@ function updateTopRight() {
 }
 
 
+window.refreshGemBalance = refreshGemBalance;
+
 async function refreshGemBalance() {
     if (!currentUser?.docId || !window.fs || !window.db) return;
     try {
