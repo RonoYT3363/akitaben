@@ -194,8 +194,6 @@ function drawBowl(now = performance.now()) {
 
   ctx.fillStyle="#f0d38a"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
   ctx.fillText(currentStage===2 ? "PRIZE DRAW" : "NEXT CHALLENGE",360,232);
-  ctx.fillStyle="#d8bd7c"; ctx.font="12px sans-serif";
-  ctx.fillText("重力 ↓",360,266);
 
   if(activeBall){
     const points = activeBall.trail;
