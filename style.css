@@ -4154,3 +4154,15 @@ body.game-page-active #gamePage #miniGameFrame {
   object-fit: cover !important;
   object-position: center center !important;
 }
+
+
+/* Keep the account hit area while hiding the button's visual frame */
+#accountBtn {
+  cursor: pointer !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+#accountBtn:focus-visible {
+  outline: 2px solid var(--say-accent, var(--say-gold)) !important;
+  outline-offset: 4px !important;
+}
