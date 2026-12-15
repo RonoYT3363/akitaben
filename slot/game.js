@@ -41,7 +41,7 @@
     }
     status.textContent = "";
     rewardResult.textContent = "今回の報酬：— Gem";
-    sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
+    sessionTotal.textContent = "累計獲得：" + earnedGem + " Gem";
     if (hint) hint.textContent = "SPACEでスタート";
     draw();
   }
@@ -205,7 +205,7 @@
         ? landed[0] + "揃い！" + reward + " Gemゲット！"
         : "はずれ";
       rewardResult.textContent = "今回の報酬：" + reward + " Gem";
-      sessionTotal.textContent = "テスト累計：" + earnedGem + " Gem";
+      sessionTotal.textContent = "累計獲得：" + earnedGem + " Gem";
       if (hint) hint.textContent = "SPACEで次のラウンド";
     }
   }
