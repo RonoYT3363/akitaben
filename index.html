@@ -127,25 +127,46 @@
 
         <div id="gamePage" class="page gameHubPage" style="display:none;">
             <section id="slotGameMount" class="saySlotGame" aria-label="スロットゲーム">
-                <header class="saySlotTopbar"><span class="saySlotBrand">SAY GAME</span></header>
-                <section class="saySlotMachine" aria-label="スロットゲーム">
-                    <div class="saySlotReelFrame">
-                        <div class="saySlotPayline"></div>
-                        <canvas id="reels" width="900" height="360" aria-label="3つの回転リール"></canvas>
-                    </div>
-                    <div class="saySlotReelLabels"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
-                    <p id="status" class="saySlotStatus" role="status" aria-live="polite"></p>
-                    <div class="saySlotRewardPanel" aria-live="polite"><p id="reward-result">今回の報酬：— Gem</p><p id="session-total">累計獲得：0 Gem</p></div>
-                    <div class="saySlotProgress" aria-label="停止したリール">
-                        <span id="step1">1</span><i></i><span id="step2">2</span><i></i><span id="step3">3</span>
-                    </div>
-                    <div class="saySlotPlayModes" aria-label="プレイ方法">
-                        <button type="button" id="slotFreeMode" class="is-selected"><span>フリープレイ</span><strong id="slotFreeCount">20/20</strong></button>
-                        <button type="button" id="slotGemMode"><span>Gemプレイ</span><strong>25 Gem</strong></button>
-                    </div>
-                    <p id="slotPlayNotice" class="saySlotPlayNotice" role="status" aria-live="polite">フリープレイを選択中</p>
-                    <div class="saySlotKeyHint"><kbd>SPACE</kbd></div>
-                </section>
+                <div class="sayGameLayout">
+                    <aside class="sayGameSide sayGameSideLeft" aria-label="プレイ方法">
+                        <section class="sayGameInfoCard">
+                            <h2>PLAY MODE</h2>
+                            <div class="saySlotPlayModes">
+                                <button type="button" id="slotFreeMode" class="is-selected"><span>フリープレイ</span><strong id="slotFreeCount">20/20</strong></button>
+                                <button type="button" id="slotGemMode"><span>Gemプレイ</span><strong>25 Gem</strong></button>
+                            </div>
+                            <p id="slotPlayNotice" class="saySlotPlayNotice" role="status" aria-live="polite">フリープレイを選択中</p>
+                        </section>
+                    </aside>
+                    <section class="saySlotMachine" aria-label="スロットゲーム">
+                        <div class="saySlotReelFrame">
+                            <div class="saySlotPayline"></div>
+                            <canvas id="reels" width="900" height="360" aria-label="3つの回転リール"></canvas>
+                        </div>
+                        <div class="saySlotReelLabels"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
+                        <p id="status" class="saySlotStatus" role="status" aria-live="polite"></p>
+                        <div class="saySlotRewardPanel" aria-live="polite"><p id="reward-result">今回の報酬：— Gem</p><p id="session-total">累計獲得：0 Gem</p></div>
+                        <div class="saySlotProgress" aria-label="停止したリール">
+                            <span id="step1">1</span><i></i><span id="step2">2</span><i></i><span id="step3">3</span>
+                        </div>
+                        <div class="saySlotKeyHint"><kbd>SPACE</kbd></div>
+                    </section>
+                    <aside class="sayGameSide sayGameSideRight" aria-label="配当情報">
+                        <section class="sayGameInfoCard">
+                            <h2>PAYOUT</h2>
+                            <dl class="saySlotPayoutList">
+                                <div><dt>● ● ●</dt><dd>1 Gem</dd></div>
+                                <div><dt>◇ ◇ ◇</dt><dd>2 Gem</dd></div>
+                                <div><dt>◆ ◆ ◆</dt><dd>5 Gem</dd></div>
+                                <div><dt>BAR</dt><dd>10 Gem</dd></div>
+                                <div><dt>CHERRY</dt><dd>15 Gem</dd></div>
+                                <div><dt>BELL</dt><dd>20 Gem</dd></div>
+                                <div class="is-jackpot"><dt>7 7 7</dt><dd>50 Gem</dd></div>
+                            </dl>
+                            <p class="sayGameInfoNote">3つ揃いで配当獲得</p>
+                        </section>
+                    </aside>
+                </div>
             </section>
             <iframe id="miniGameFrame" class="miniGameFrame" src="pachinko/index.html?embedded=1" title="SAYクルーンゲーム" loading="lazy" hidden></iframe>
         </div>
