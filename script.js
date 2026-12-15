@@ -569,6 +569,11 @@ function updateTopRight() {
         const userName = document.getElementById("accountUserName");
         const menuBtn = document.getElementById("accountMenuBtn");
         if (btn) {
+            btn.onclick = openAccountEntry;
+            btn.setAttribute("aria-label", currentUser?.nickname
+                ? `アカウントを開く：${currentUser.nickname}`
+                : "ログイン");
+            btn.title = currentUser?.nickname || "ログイン";
             const displayName = currentUser?.nickname || "ログイン";
             if (userName) userName.textContent = displayName;
             const avatarWrap=btn.querySelector(".accountAvatar");
