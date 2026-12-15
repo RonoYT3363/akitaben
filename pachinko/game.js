@@ -198,8 +198,6 @@ function drawBowl(now = performance.now()) {
   ctx.textBaseline = "middle";
   ctx.font = centerStatus.length > 12 ? "bold 17px sans-serif" : "900 25px sans-serif";
   ctx.fillStyle = centerStatusColor;
-  ctx.shadowColor = centerStatusColor;
-  ctx.shadowBlur = centerStatus === "JACKPOT！" ? 24 : 10;
   ctx.fillText(centerStatus, CENTER.x, CENTER.y);
   ctx.restore();
 
