@@ -3930,7 +3930,20 @@ body.game-page-active #gamePage #miniGameFrame {
 #gamePage .saySlotPayoutList .is-jackpot dd { color:#f5d56f; font-weight:900; }
 #gamePage .sayGameInfoNote { margin:12px 0 0; color:#b9ad91; font-size:.68rem; line-height:1.6; }
 @media(max-width:1050px) {
-  #gamePage .sayGameLayout { grid-template-columns:minmax(0,1fr); gap:10px; height:auto; min-height:100%; align-content:center; }
-  #gamePage .sayGameSide { display:none; }
+  #gamePage .sayGameLayout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    gap:8px;
+    height:100%;
+    min-height:0;
+    align-content:stretch;
+  }
+  #gamePage .sayGameSideLeft { display:block; }
+  #gamePage .sayGameSideRight { display:none; }
+  #gamePage .sayGameInfoCard { padding:8px 10px; }
+  #gamePage .sayGameInfoCard h2 { display:none; }
+  #gamePage .saySlotPlayModes { flex-direction:row; }
+  #gamePage .saySlotPlayModes button { flex:1 1 0; width:auto; }
+  #gamePage .saySlotPlayNotice { margin-top:5px; }
   #gamePage .saySlotMachine { width:min(100%,940px); }
 }
