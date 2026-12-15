@@ -32,11 +32,6 @@
   const freeCountLabel = document.querySelector("#slotFreeCount");
   const playNotice = document.querySelector("#slotPlayNotice");
 
-  function getStoredUser() {
-    try { return JSON.parse(localStorage.getItem("user") || "null"); }
-    catch (_) { return null; }
-  }
-
   function setPlayNotice(message, isError=false) {
     if (!playNotice) return;
     playNotice.textContent = message;
