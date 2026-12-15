@@ -469,9 +469,6 @@ async function play(){
     const stage=currentStage;
     message.textContent="抽選中…";
     const wallet = getWallet();
-    await addJackpot(Math.random() < 0.5 ? 1 : 2);
-
-
     const result=await simulatePhysicalDrop();
     if(result===null){
       message.textContent="玉が出口に届かなかったよ。もう一度試してね。";
@@ -488,6 +485,7 @@ async function play(){
 
 
       }else{
+        await addJackpot(Math.random() < 0.5 ? 1 : 2);
         currentStage=0;
         renderSideInfo();
         message.textContent="OUT！";
