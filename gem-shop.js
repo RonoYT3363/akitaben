@@ -59,8 +59,6 @@
       }
       user.gem = outcome.balance; user.shopInventory = outcome.inventory;
       localStorage.setItem("user", JSON.stringify(user));
-      const balance = document.getElementById("gemShopBalance");
-      if (balance) balance.textContent = outcome.balance.toLocaleString("ja-JP") + " Gem";
       if (typeof window.refreshGemBalance === "function") await window.refreshGemBalance();
       if (typeof window.refreshProfileShopInventory === "function") await window.refreshProfileShopInventory();
       renderResults(results);
@@ -74,8 +72,6 @@
     if (!getUser()?.docId) { alert("Gem Shopを利用するにはログインしてください。"); window.showPage?.("accountPage"); return; }
     window.showPage?.("gemShopPage");
     const user = getUser();
-    const balance = document.getElementById("gemShopBalance");
-    if (balance) balance.textContent = Number(user.gem || 0).toLocaleString("ja-JP") + " Gem";
     if (typeof window.refreshGemBalance === "function") window.refreshGemBalance();
   }
   window.playGemGacha = playGemGacha;
