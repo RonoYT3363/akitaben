@@ -3966,37 +3966,3 @@ body.game-page-active #gamePage #miniGameFrame {
     object-position:center;
     border-radius:50%;
 }
-
-/* Header avatar: pin the photo to the exact center of its circular frame. */
-#accountBtn .accountAvatar{
-  position:relative !important;
-  display:block !important;
-  flex:0 0 32px !important;
-  width:32px !important;
-  height:32px !important;
-  min-width:32px !important;
-  min-height:32px !important;
-  padding:0 !important;
-  overflow:hidden !important;
-  box-sizing:border-box !important;
-  border-radius:50% !important;
-  line-height:0 !important;
-}
-#accountBtn .accountAvatar img{
-  position:absolute !important;
-  inset:0 !important;
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  min-width:100% !important;
-  min-height:100% !important;
-  max-width:none !important;
-  max-height:none !important;
-  margin:0 !important;
-  padding:0 !important;
-  object-fit:cover !important;
-  object-position:50% 50% !important;
-  border:0 !important;
-  border-radius:50% !important;
-  transform:none !important;
-}
