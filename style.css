@@ -3981,3 +3981,78 @@ body.game-page-active #gamePage #miniGameFrame {
   outline: 2px solid var(--say-accent, var(--say-gold)) !important;
   outline-offset: 3px !important;
 }
+
+
+/* Header avatar: align the photo cleanly inside a true circular viewport */
+#accountBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--say-text, var(--text-main)) !important;
+  transform: none !important;
+}
+#accountBtn:hover,
+#accountBtn:active {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+#accountBtn .accountAvatar {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  line-height: 0 !important;
+}
+#accountBtn .accountAvatar img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+#accountBtn .accountAvatar svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 6px !important;
+}
+#accountBtn .accountUserName {
+  display: inline-block !important;
+  line-height: 1.3 !important;
+}
+#accountBtn:focus-visible {
+  outline: 2px solid var(--say-accent, var(--say-gold)) !important;
+  outline-offset: 4px !important;
+}
+@media (max-width: 600px) {
+  #accountBtn .accountUserName { display: none !important; }
+}
