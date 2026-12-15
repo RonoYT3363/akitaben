@@ -381,7 +381,7 @@ async function play(){
         message.textContent="NEXT！第2クルーンへ";
       }else{
         currentStage=0;
-        message.textContent="OUT！最初から再挑戦";
+        message.textContent="OUT！";
       }
     }else if(stage===1){
       if(result===0){
@@ -391,7 +391,7 @@ async function play(){
         const reward=stage2Rewards[result];
         earnedGem+=reward;
         currentStage=0;
-        message.textContent=reward+" Gem獲得！最初から再挑戦";
+        message.textContent=reward+" Gem獲得！";
       }
     }else if(stage===2){
       if(result===0||result===5){
@@ -413,7 +413,7 @@ async function play(){
         currentStage=0;
       }else{
         earnedGem+=20;
-        message.textContent="20 Gem獲得！最初から再挑戦";
+        message.textContent="20 Gem獲得！";
         currentStage=0;
       }
     }
