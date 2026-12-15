@@ -189,7 +189,7 @@ function drawBowl(now = performance.now()) {
   ctx.fillStyle="#f5d982";
   ctx.font="bold 12px sans-serif";
   ctx.textAlign="center";
-  ctx.fillText("固定出口",238,0);
+  
   ctx.restore();
 
   ctx.fillStyle="#f0d38a"; ctx.font="bold 18px sans-serif"; ctx.textAlign="center";
