@@ -1,83 +1,33 @@
-/* スロット画面：ページスクロールをなくし、画面高に合わせて盤面を縮小 */
-html:has(body.game-page-active),
-body.game-page-active {
-  height:100%;
-  overflow:hidden !important;
-}
-body.game-page-active #container {
-  height:100vh;
-  height:100dvh;
-  min-height:0;
-  overflow:hidden;
-}
+/* スロット画面：高さが足りない場合も上端を切らず、メイン領域内でスクロール */
 body.game-page-active #main {
-  height:calc(100vh - 82px);
-  height:calc(100dvh - 82px);
-  min-height:0;
-  overflow:hidden !important;
+  overflow-x:hidden;
+  overflow-y:auto !important;
 }
 body.game-page-active #gamePage.gameHubPage {
-  height:100%;
-  min-height:0;
-  overflow:hidden;
+  height:auto;
+  min-height:100%;
+  overflow:visible;
 }
 body.game-page-active #gamePage .saySlotGame {
-  height:100%;
-  min-height:0;
-  padding:12px clamp(10px,2vw,28px);
-  box-sizing:border-box;
-  justify-content:center;
-  overflow:hidden;
+  height:auto;
+  min-height:100%;
+  justify-content:flex-start;
+  overflow:visible;
+  padding-top:16px;
+  padding-bottom:28px;
 }
 body.game-page-active #gamePage .saySlotMachine {
-  flex:0 1 auto;
-  width:min(100%,940px);
-  max-height:100%;
-  min-height:0;
-  margin:auto;
-  padding:clamp(7px,1.2vh,14px);
-  overflow:hidden;
+  flex:0 0 auto;
+  max-height:none;
+  margin:0 auto;
 }
 body.game-page-active #gamePage .saySlotReelFrame,
 body.game-page-active #gamePage #reels {
-  max-height:36vh;
+  max-height:48vh;
 }
-body.game-page-active #gamePage .saySlotReelFrame {
-  margin-top:clamp(5px,1vh,10px);
-}
-body.game-page-active #gamePage .saySlotReelLabels {
-  margin:4px 0;
-}
-body.game-page-active #gamePage .saySlotRewardPanel {
-  margin:3px auto 6px;
-  padding:6px 9px;
-}
-body.game-page-active #gamePage .saySlotProgress {
-  margin-bottom:5px;
-}
-body.game-page-active #gamePage .saySlotProgress span {
-  width:23px;
-  height:23px;
-}
-body.game-page-active #gamePage .saySlotPlayModes {
-  margin:0 auto 3px;
-}
-body.game-page-active #gamePage .saySlotPlayModes button {
-  padding:6px 10px;
-}
-body.game-page-active #gamePage .saySlotPlayNotice {
-  margin-bottom:3px;
-}
-@media(max-height:760px) {
+@media(max-height:700px) {
   body.game-page-active #gamePage .saySlotReelFrame,
-  body.game-page-active #gamePage #reels { max-height:30vh; }
-  body.game-page-active #gamePage .saySlotMachine { padding:6px; }
-}
-@media(max-height:620px) {
-  body.game-page-active #gamePage .saySlotReelFrame,
-  body.game-page-active #gamePage #reels { max-height:24vh; }
-  body.game-page-active #gamePage .saySlotReelLabels { margin:2px 0; }
-  body.game-page-active #gamePage .saySlotRewardPanel { margin:2px auto 4px; padding:4px 7px; }
-  body.game-page-active #gamePage .saySlotProgress span { width:19px; height:19px; }
-  body.game-page-active #gamePage .saySlotPlayModes button { min-width:0; padding:4px 8px; }
+  body.game-page-active #gamePage #reels {
+    max-height:42vh;
+  }
 }
