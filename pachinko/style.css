@@ -79,14 +79,15 @@ canvas { display: block; width: 100%; height: auto; }
 }
 
 
-/* Embedded side panels around the unchanged crune bowl. */
+/* Crune side information: keep the bowl at its original 720px size. */
 .game-shell {
   display:grid;
-  grid-template-columns:minmax(150px,190px) minmax(0,720px) minmax(150px,190px);
+  grid-template-columns:190px minmax(0,720px) 190px;
   align-items:center;
   justify-content:center;
-  gap:clamp(12px,1.8vw,22px);
+  gap:22px;
   width:min(100%,1144px);
+  margin:0 auto;
 }
 .info-card {
   min-width:0;
@@ -109,16 +110,17 @@ canvas { display: block; width: 100%; height: auto; }
 .info-total-label { margin-top:14px; }
 .info-total { margin:0; color:var(--gold-light); font-size:.85rem; }
 .info-total strong { font-size:1.45rem; font-variant-numeric:tabular-nums; }
-.machine-card { min-width:0; }
-@media(max-width:980px) {
-  .game-shell { grid-template-columns:minmax(0,1fr); gap:10px; }
-  .info-card { display:none; }
-  .machine-card { width:min(100%,720px); margin:0 auto; }
-}
-.embedded-game .game-shell {
-  height:100%;
-  min-height:0;
-  overflow:hidden;
-}
+.machine-card { min-width:0; width:100%; }
+.embedded-game .game-shell { height:100%; min-height:0; overflow:hidden; }
 .embedded-game .machine-card { height:100%; min-height:0; }
 .embedded-game .bowl-wrap { min-width:0; }
+@media(max-width:1143px) {
+  .game-shell {
+    display:flex;
+    justify-content:center;
+    width:100%;
+    max-width:720px;
+  }
+  .info-card { display:none; }
+  .machine-card { width:100%; max-width:720px; margin:0 auto; }
+}
