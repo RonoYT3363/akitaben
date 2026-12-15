@@ -3888,3 +3888,49 @@ body.game-page-active #gamePage #miniGameFrame {
 }
 
 #gamePage .saySlotPlayNotice.is-error { color:#ffb3a7; }
+
+
+/* Side information panels: preserve the existing slot cabinet in the center. */
+#gamePage .saySlotGame { justify-content:center; }
+#gamePage .sayGameLayout {
+  display:grid;
+  grid-template-columns:minmax(155px,210px) minmax(0,940px) minmax(155px,210px);
+  align-items:center;
+  justify-content:center;
+  gap:clamp(14px,2vw,30px);
+  width:100%;
+  max-width:1460px;
+  height:100%;
+  min-height:0;
+  margin:0 auto;
+}
+#gamePage .sayGameSide { min-width:0; }
+#gamePage .sayGameInfoCard {
+  padding:16px 14px;
+  border:1px solid #66532d;
+  border-radius:14px;
+  background:#19150e;
+  color:#f4dda0;
+}
+#gamePage .sayGameInfoCard h2 {
+  margin:0 0 14px;
+  color:#b9ad91;
+  font-size:.68rem;
+  letter-spacing:.16em;
+}
+#gamePage .saySlotPlayModes { flex-direction:column; gap:8px; margin:0; }
+#gamePage .saySlotPlayModes button { width:100%; min-width:0; justify-content:space-between; flex-wrap:wrap; }
+#gamePage .saySlotPlayNotice { margin:10px 0 0; line-height:1.6; overflow-wrap:anywhere; }
+#gamePage .saySlotMachine { width:100%; }
+#gamePage .saySlotPayoutList { display:grid; gap:8px; margin:0; }
+#gamePage .saySlotPayoutList div { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid #514329; font-size:.74rem; }
+#gamePage .saySlotPayoutList dt { color:#e8d6a8; font-weight:700; }
+#gamePage .saySlotPayoutList dd { margin:0; white-space:nowrap; color:#b9ad91; font-variant-numeric:tabular-nums; }
+#gamePage .saySlotPayoutList .is-jackpot dt,
+#gamePage .saySlotPayoutList .is-jackpot dd { color:#f5d56f; font-weight:900; }
+#gamePage .sayGameInfoNote { margin:12px 0 0; color:#b9ad91; font-size:.68rem; line-height:1.6; }
+@media(max-width:1050px) {
+  #gamePage .sayGameLayout { grid-template-columns:minmax(0,1fr); gap:10px; height:auto; min-height:100%; align-content:center; }
+  #gamePage .sayGameSide { display:none; }
+  #gamePage .saySlotMachine { width:min(100%,940px); }
+}
