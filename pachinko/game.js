@@ -39,10 +39,24 @@ function renderSideInfo() {
   if (earnedEl) earnedEl.textContent = String(earnedGem);
 }
 
+function getWallet() {
+  return window.parent?.SayGemWallet || window.SayGemWallet;
+}
+
+function randomJackpotIncrement(baseAmount) {
+  const randomHundredths = Math.floor(Math.random() * 99) + 1;
+  return baseAmount + randomHundredths / 100;
+}
+
+async function addJackpot(baseAmount) {
+  const wallet = getWallet();
+  if (!wallet?.contributeJackpot) throw new Error("JPウォレットが見つかりません。");
+  return wallet.contributeJackpot(randomJackpotIncrement(baseAmount));
+}
+
 async function creditReward(amount) {
   if (!Number.isSafeInteger(amount) || amount <= 0) return;
-  // クルーンはiframe内で動くため、親ページのGemウォレットを利用する。
-  const wallet = window.parent?.SayGemWallet || window.SayGemWallet;
+  const wallet = getWallet();
   if (!wallet?.credit) {
     message.textContent = "Gemを保存できません。SAYにログインして再度お試しください。";
     console.error("Gemウォレットが見つかりません。");
@@ -50,9 +64,10 @@ async function creditReward(amount) {
   }
   try {
     await wallet.credit(amount);
+    await addJackpot(amount);
   } catch (error) {
-    message.textContent = "Gemの保存に失敗しました。もう一度確認してください。";
-    console.error("クルーン報酬Gemの保存に失敗:", error);
+    message.textContent = "GemまたはJPの保存に失敗しました。もう一度確認してください。";
+    console.error("クルーン報酬Gem/JPの保存に失敗:", error);
   }
 }
 
@@ -433,8 +448,8 @@ async function play(){
   try{
     const stage=currentStage;
     message.textContent="抽選中…";
-    const wallet = window.parent?.SayGemWallet || window.SayGemWallet;
-    if (wallet?.contributeJackpot) await wallet.contributeJackpot(1);
+    const wallet = getWallet();
+    await addJackpot(Math.random() < 0.5 ? 1 : 2);
 
 
     const result=await simulatePhysicalDrop();
@@ -478,7 +493,7 @@ async function play(){
     }else if(stage===2){
       if(result===0||result===5){
         message.textContent="JPC突入！";
-
+        await addJackpot(100);
 
         await new Promise(resolve=>setTimeout(resolve,700));
         currentStage=3;
@@ -501,7 +516,7 @@ async function play(){
         }else{
           earnedGem+=reward;
           await creditReward(reward);
-          if (wallet?.contributeJackpot) await wallet.contributeJackpot(Math.floor(reward * 0.1));
+          await addJackpot(reward);
           message.textContent=reward+" Gem獲得！";
 
 
