@@ -39,6 +39,23 @@ function renderSideInfo() {
   if (earnedEl) earnedEl.textContent = String(earnedGem);
 }
 
+async function creditReward(amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) return;
+  // クルーンはiframe内で動くため、親ページのGemウォレットを利用する。
+  const wallet = window.parent?.SayGemWallet || window.SayGemWallet;
+  if (!wallet?.credit) {
+    message.textContent = "Gemを保存できません。SAYにログインして再度お試しください。";
+    console.error("Gemウォレットが見つかりません。");
+    return;
+  }
+  try {
+    await wallet.credit(amount);
+  } catch (error) {
+    message.textContent = "Gemの保存に失敗しました。もう一度確認してください。";
+    console.error("クルーン報酬Gemの保存に失敗:", error);
+  }
+}
+
 function pocketCount() { return currentStage === 3 ? JPC_POCKET_COUNT : BASE_POCKET_COUNT; }
 
 function pocketAngle(index, rotation) {
@@ -449,6 +466,7 @@ async function play(){
       }else{
         const reward=stage2Rewards[result];
         earnedGem+=reward;
+        await creditReward(reward);
         currentStage=0;
         renderSideInfo();
         message.textContent=reward+" Gem獲得！";
@@ -479,6 +497,7 @@ async function play(){
 
         }else{
           earnedGem+=reward;
+          await creditReward(reward);
           message.textContent=reward+" Gem獲得！";
 
 
@@ -487,6 +506,7 @@ async function play(){
         renderSideInfo();
       }else{
         earnedGem+=20;
+        await creditReward(20);
         message.textContent="20 Gem獲得！";
 
 
