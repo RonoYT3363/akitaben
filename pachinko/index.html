@@ -3,33 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Akita Pachinko</title>
+  <title>SAY クルーン</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main class="machine">
-    <header class="machine__header">
-      <p class="eyebrow">SAY-さい- MINI GAME</p>
-      <h1>AKITA PACHINKO</h1>
-      <p class="muted">演出・物理演算テスト</p>
-    </header>
-
-    <section class="settings" aria-label="ゲーム設定">
-      <label for="rate">1回転あたりのレート（Token）</label>
-      <div class="settings__row">
-        <input id="rate" type="number" min="1" step="1" value="1">
-        <button id="start-button" type="button">玉を発射</button>
-      </div>
-      <p class="muted">現在は試作画面です。既存のToken残高とはまだ接続していません。</p>
-    </section>
-
-    <section class="playfield" aria-label="パチンコ盤面">
-      <canvas id="machine-canvas" width="420" height="640">
-        Canvasに対応したブラウザで開いてください。
-      </canvas>
-      <div id="status" class="status" role="status">発射ボタンでテストできます</div>
+  <main class="game-shell">
+    <section class="machine-card" aria-label="クルーンゲーム">
+      <div class="bowl-wrap"><canvas id="bowl" width="720" height="470" aria-label="クルーン"></canvas></div>
+      <p class="machine-message" id="machine-message" role="status" aria-live="polite">玉を投入！</p>
+      <button class="launch-button" id="launch-button" type="button">START！</button>
     </section>
   </main>
+  <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-game");</script>
   <script type="module" src="./game.js"></script>
 </body>
 </html>

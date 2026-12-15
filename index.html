@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Kaisei+Tokumin:wght@400;500;700&family=Klee+One:wght@400;600&family=Kosugi+Maru&family=Kiwi+Maru:wght@400;500;700&family=M+PLUS+2:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Murecho:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&family=Stick&family=Yomogi&family=Yusei+Magic&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@400;500;700&family=Zen+Old+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=say-refined-20261206-2">
+    <link rel="stylesheet" href="style.css?v=say-gem-shop-20261215-1">
     <link rel="stylesheet" href="design.css?v=say-structure-20261206-1">
     <script>
         (() => {
@@ -36,6 +36,7 @@
         </span>
         <span id="accountUserName" class="accountUserName">ログイン</span>
     </button>
+    <div id="gemBalancePill" class="gemBalancePill" aria-live="polite"><span aria-hidden="true">◆</span><strong id="gemBalance">— Gem</strong></div>
 </div>
 
 
@@ -105,6 +106,14 @@
         
         <button id="equipmentAdminMenuBtn" onclick="showPage('equipmentAdminPage')" style="display:none;">管理画面</button>
         <button onclick="openDmPage()">DM</button>
+        <button type="button" onclick="openGemShop()">Gem Shop</button>
+        <div class="sidebarGameGroup">
+            <button type="button" id="gameMenuToggle" class="sidebarGameToggle" aria-expanded="false" aria-controls="gameSubmenu" onclick="toggleGameSubmenu()">ゲーム <span class="gameMenuChevron" aria-hidden="true">⌄</span></button>
+            <div id="gameSubmenu" class="sidebarGameSubmenu" hidden>
+                <button type="button" id="sidebarSlotButton" onclick="openMiniGame('slot')">スロット</button>
+                <button type="button" id="sidebarCruneButton" onclick="openMiniGame('crune')">クルーン</button>
+            </div>
+        </div>
         <button id="accountMenuBtn" onclick="openAccountEntry()">アカウント</button>
         <div class="sidebarSettings">
             <button id="themeToggle" type="button" aria-label="ダークモードに切り替える" title="ダークモードに切り替える">
@@ -116,6 +125,27 @@
 
     <div id="main">
 
+
+        <div id="gamePage" class="page gameHubPage" style="display:none;">
+            <section id="slotGameMount" class="saySlotGame" aria-label="スロットゲーム">
+                <section class="saySlotMachine" aria-label="スロットゲーム">
+                    <div class="saySlotReelFrame"><div class="saySlotPayline"></div><canvas id="reels" width="900" height="360" aria-label="3つの回転リール"></canvas></div>
+                    <div class="saySlotReelLabels"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
+                    <p id="status" class="saySlotStatus" role="status" aria-live="polite"></p>
+                    <div class="saySlotProgress" aria-label="停止したリール"><span id="step1">1</span><i></i><span id="step2">2</span><i></i><span id="step3">3</span></div>
+                    <div class="saySlotKeyHint"><kbd>SPACE</kbd></div>
+                </section>
+            </section>
+            <iframe id="miniGameFrame" class="miniGameFrame" src="pachinko/index.html?embedded=1" title="SAYクルーンゲーム" loading="lazy" hidden></iframe>
+        </div>
+
+        <div id="gemShopPage" class="page gemShopPage" style="display:none;">
+            
+            <section class="gemGachaCard"><div class="gemGachaTitle"><div><span class="gemGachaKicker">LIMITED GACHA</span><h3>Gemガチャ</h3></div><span class="gemGachaPrice">1回 500 Gem</span></div>
+            <div class="gemGachaRates"><div><b>N</b><span>70%</span><small>粗品券 ×1</small></div><div><b>R</b><span>27%</span><small>粗品券 ×5</small></div><div><b>SR</b><span>2%</span><small>Y/N質問券 ×1</small></div><div><b>SSR</b><span>0.75%</span><small>フリー質問券 ×1</small></div><div><b>UR</b><span>0.25%</span><small>命令券 ×1</small></div></div>
+            <div class="gemGachaActions"><button type="button" id="gemGachaOneBtn" onclick="playGemGacha(1)">1回引く <strong>500 Gem</strong></button><button type="button" id="gemGachaElevenBtn" onclick="playGemGacha(10)">10連ガチャ <strong>4,000 Gem</strong></button></div>
+            <p id="gemGachaStatus" class="gemGachaStatus" role="status" aria-live="polite"></p><div id="gemGachaResults" class="gemGachaResults" aria-live="polite"></div></section>
+        </div>
         <div id="homePage" class="page">
             <h2>ホーム</h2>
 
@@ -256,7 +286,9 @@ import {
     doc,        
     deleteDoc,
     updateDoc,
-    setDoc
+    setDoc,
+    getDoc,
+    runTransaction
 }
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -287,13 +319,18 @@ window.fs = {
     doc,        
     deleteDoc,
     updateDoc,
-    setDoc
+    setDoc,
+    getDoc,
+    runTransaction
 };
 
 </script>
 
 
-<script src="script.js?v=say-dm-typing-position-20261206-1"></script>
+<script src="script.js?v=say-gem-shop-20261215-1"></script>
 <script src="group-chat.js?v=say-group-chat-20261207-1"></script>
+<script src="gem-wallet.js?v=say-gem-wallet-20261215-1"></script>
+<script src="gem-shop.js?v=say-gem-shop-20261215-2"></script>
+<script src="slot/game.js?v=say-gem-wallet-20261215-1"></script>
 </body>
 </html>

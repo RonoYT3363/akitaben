@@ -197,6 +197,7 @@ window.addEventListener("load", () => {
 // 投稿作成
 // =====================
 async function addPost() {
+    if (!currentUser?.docId) { alert("投稿するにはログインしてください。"); return; }
     const input = document.getElementById("postInput");
     const text = input ? input.value.trim() : "";
     if (!text && selectedPostFiles.length === 0) return;
@@ -453,7 +454,7 @@ async function continueAccount() {
         });
         if (found) {
             if (found.password !== pw) { if (status) status.textContent = ""; alert("パスワードが違います。"); return; }
-            currentUser = { ...found, tokens: found.tokens !== undefined && found.tokens !== null ? found.tokens : 0 };
+            currentUser = { ...found, gem: Number.isFinite(Number(found.gem)) ? Math.max(0, Math.floor(Number(found.gem))) : 0 };
             localStorage.setItem("user", JSON.stringify(currentUser));
             updateTopRight();
             resetAccountFlow();
@@ -492,7 +493,7 @@ async function createAccount() {
             resetAccountFlow();
             return;
         }
-        const newUser = { accountId: accountPending.id, nickname: accountPending.name, password: accountPending.pw, role: "user", tokens: 0 };
+        const newUser = { accountId: accountPending.id, nickname: accountPending.name, password: accountPending.pw, role: "user", gem: 0 };
         const created = await fs.addDoc(fs.collection(db, "users"), newUser);
         currentUser = { docId: created.id, ...newUser };
         localStorage.setItem("user", JSON.stringify(currentUser));
@@ -520,9 +521,7 @@ function loadUser() {
         const u = localStorage.getItem("user");
         if (u) {
             currentUser = JSON.parse(u);
-            if (currentUser.tokens === undefined) {
-                currentUser.tokens = 0;
-            }
+            currentUser.gem = Number.isFinite(Number(currentUser.gem)) ? Math.max(0, Math.floor(Number(currentUser.gem))) : 0;
         }
     } catch (e) {
         console.error("ユーザー読み込みエラー:", e);
@@ -571,6 +570,10 @@ function updateTopRight() {
         const menuBtn = document.getElementById("accountMenuBtn");
         if (btn) {
             btn.onclick = openAccountEntry;
+            btn.setAttribute("aria-label", currentUser?.nickname
+                ? `アカウントを開く：${currentUser.nickname}`
+                : "ログイン");
+            btn.title = currentUser?.nickname || "ログイン";
             const displayName = currentUser?.nickname || "ログイン";
             if (userName) userName.textContent = displayName;
             const avatarWrap=btn.querySelector(".accountAvatar");
@@ -582,10 +585,6 @@ function updateTopRight() {
                     avatarWrap.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg>';
                 }
             }
-            btn.setAttribute("aria-label", currentUser?.nickname
-                ? `アカウントを開く：${currentUser.nickname}`
-                : "ログイン");
-            btn.title = currentUser?.nickname || "ログイン";
         }
         if (menuBtn) {
             menuBtn.textContent = "アカウント";
@@ -594,8 +593,54 @@ function updateTopRight() {
         }
         if (currentUser) {
             renderProfile();
+            refreshGemBalance();
         }
+        const gemDisplay = document.getElementById("gemBalance");
+        if (gemDisplay) gemDisplay.textContent = currentUser ? `${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem` : "— Gem";
     } catch (e) { console.error("UI更新エラー:", e); }
+}
+
+
+window.refreshGemBalance = refreshGemBalance;
+
+async function refreshGemBalance() {
+    if (!currentUser?.docId || !window.fs || !window.db) return;
+    try {
+        const snap = await fs.getDoc(fs.doc(db, "users", currentUser.docId));
+        if (!snap.exists()) return;
+        const value = Number(snap.data().gem ?? 0);
+        currentUser.gem = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        const formatted = currentUser.gem.toLocaleString("ja-JP") + " Gem";
+        const top = document.getElementById("gemBalance");
+        const profile = document.getElementById("profileGemBalance");
+        if (top) top.textContent = formatted;
+        if (profile) profile.textContent = formatted;
+    } catch (error) { console.error("Gem残高の取得に失敗:", error); }
+}
+
+// =====================
+// Gem Shop所持アイテム（本人プロフィールのみ）
+// =====================
+async function refreshProfileShopInventory() {
+    const area = document.getElementById("profileShopInventory");
+    if (!currentUser?.docId || !area || !window.fs || !window.db) return;
+    try {
+        const snap = await fs.getDoc(fs.doc(db, "users", currentUser.docId));
+        if (!snap.exists()) return;
+        currentUser.shopInventory = snap.data().shopInventory || {};
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        const items = [["粗品券", "consolationTickets"], ["Y/N質問券", "ynQuestionTickets"], ["フリー質問券", "freeQuestionTickets"], ["命令券", "commandTickets"]];
+        area.replaceChildren();
+        items.forEach(([label, key]) => {
+            const row = document.createElement("div"); row.className = "profileShopInventoryRow";
+            const name = document.createElement("span"); name.textContent = label;
+            const count = document.createElement("strong");
+            const value = Number(currentUser.shopInventory[key] || 0);
+            count.textContent = (Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0).toLocaleString("ja-JP") + "枚";
+            row.append(name, count); area.appendChild(row);
+        });
+    } catch (error) { console.error("所持アイテムの取得に失敗:", error); area.textContent = "所持アイテムを読み込めませんでした。"; }
 }
 
 // =====================
@@ -617,6 +662,8 @@ function renderProfile() {
             <p style="font-size: 16px; margin: 8px 0; display: flex; align-items: center;">
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
+            <p style="font-size: 16px; margin: 8px 0;"><b>所持Gem:</b> <span id="profileGemBalance">${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem</span></p>
+            <section class="profileItemInventory"><h3>所持アイテム</h3><div id="profileShopInventory" class="profileShopInventory"><p>読み込み中...</p></div></section>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
@@ -626,6 +673,8 @@ function renderProfile() {
         const avatarPreview=document.getElementById("profileAvatarPreview");
         if(avatarPreview) avatarPreview.replaceWith(createProfileAvatar(currentUser.profileImage,currentUser.nickname,"profileAvatarPreview"));
         setupProfilePhotoPicker();
+
+        refreshProfileShopInventory();
 
         const logoutBtn = document.getElementById("logoutBtn");
         if (logoutBtn) {
@@ -832,14 +881,71 @@ function setupProfilePhotoPicker() {
     });
 }
 
+
+let activeMiniGame = "slot";
+function switchMiniGame(game) {
+    if (game !== "slot" && game !== "crune") return;
+    activeMiniGame = game;
+    const slotMount = document.getElementById("slotGameMount");
+    const frame = document.getElementById("miniGameFrame");
+    const slotTab = document.getElementById("sidebarSlotButton");
+    const cruneTab = document.getElementById("sidebarCruneButton");
+    if (slotMount) slotMount.hidden = game !== "slot";
+    if (frame) frame.hidden = game !== "crune";
+    if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
+        frame.src = "pachinko/index.html?embedded=1";
+    }
+    if (slotTab) {
+        const active = game === "slot";
+        slotTab.classList.toggle("is-active", active);
+        slotTab.setAttribute("aria-selected", String(active));
+    }
+    if (cruneTab) {
+        const active = game === "crune";
+        cruneTab.classList.toggle("is-active", active);
+        cruneTab.setAttribute("aria-selected", String(active));
+    }
+}
+
+// =====================
+// ゲームメニュー
+// =====================
+function toggleGameSubmenu() {
+    if (!currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); return; }
+    const submenu = document.getElementById("gameSubmenu");
+    const toggle = document.getElementById("gameMenuToggle");
+    if (!submenu || !toggle) return;
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    submenu.hidden = expanded;
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    toggle.classList.toggle("is-expanded", !expanded);
+}
+
+function openMiniGame(game) {
+    if (!currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); showPage("accountPage"); return; }
+    if (game !== "slot" && game !== "crune") return;
+    const submenu = document.getElementById("gameSubmenu");
+    const toggle = document.getElementById("gameMenuToggle");
+    if (submenu) submenu.hidden = false;
+    if (toggle) {
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.classList.add("is-expanded");
+    }
+    showPage("gamePage");
+    switchMiniGame(game);
+}
+
 // =====================
 // ページ切替
 // =====================
 function showPage(id) {
+    if (id === "gemShopPage" && !currentUser?.docId) { alert("Gem Shopを利用するにはログインしてください。"); id = "accountPage"; }
+    if (id === "gamePage" && !currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); id = "accountPage"; }
     if(id!=="dmPage") {
         stopDmTyping();
         if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
     }
+    document.body.classList.toggle("game-page-active", id === "gamePage");
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });
@@ -869,6 +975,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // =====================
 // グローバル公開
 // =====================
+window.SayIsLoggedIn = () => !!currentUser?.docId;
+window.refreshProfileShopInventory = refreshProfileShopInventory;
 window.addPost = addPost;
 window.register = register;
 window.login = login;
@@ -877,6 +985,8 @@ window.createAccount = createAccount;
 window.resetAccountFlow = resetAccountFlow;
 window.backToAccountDetails = backToAccountDetails;
 window.showPage = showPage;
+window.toggleGameSubmenu = toggleGameSubmenu;
+window.openMiniGame = openMiniGame;
 window.searchPosts = searchPosts;
 
 // =====================
