@@ -3918,3 +3918,19 @@ body.game-page-active #gamePage #miniGameFrame {
 .gemGachaActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gemGachaActions button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 14px;border:1px solid var(--say-gold-deep);border-radius:9px;background:var(--say-gold-deep);color:#fff;font:inherit;font-weight:700;cursor:pointer}.gemGachaActions button strong{font-size:11px;opacity:.85}.gemGachaActions button:disabled{opacity:.5;cursor:wait}.gemGachaStatus{min-height:20px;margin:14px 0 0;color:var(--text-sub);font-size:12px}.gemGachaResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.gemGachaResult{padding:12px;border:1px solid var(--border-color);border-radius:9px;text-align:center}.gemGachaResult strong{display:block;font-size:18px}.gemGachaResult span{display:block;margin-top:4px;font-size:12px;color:var(--text-sub)}
 .profileItemInventory{max-width:520px;margin:22px 0;padding:16px;border:1px solid var(--border-color);border-radius:11px;background:var(--surface-color)}.profileItemInventory h3{margin:0 0 10px;font-size:15px}.profileShopInventory{display:grid;gap:0}.profileShopInventoryRow{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid var(--border-color);font-size:13px}.profileShopInventoryRow strong{font-variant-numeric:tabular-nums}
 @media(max-width:620px){.gemShopHeader{align-items:flex-start;flex-direction:column}.gemGachaRates{gap:5px}.gemGachaRates>div{padding:10px 2px}.gemGachaRates small{font-size:9px}.gemGachaActions{grid-template-columns:1fr}.gemGachaCard{padding:15px}}
+
+
+/* Gem Shop: keep the whole gacha view fixed without page scrolling */
+#gemShopPage{
+    height:calc(100vh - 112px);
+    min-height:0;
+    overflow:hidden;
+    box-sizing:border-box;
+    margin-bottom:0;
+}
+@media(max-width:620px){
+    #gemShopPage{height:calc(100dvh - 88px);padding:12px;overflow:hidden}
+    #gemShopPage .gemGachaRates{margin:14px 0}
+    #gemShopPage .gemGachaRates>div{padding:8px 2px}
+    #gemShopPage .gemGachaCard{padding:12px}
+}
