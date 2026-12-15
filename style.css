@@ -4228,3 +4228,43 @@ body.game-page-active #gamePage #miniGameFrame {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+
+/* Draw sidebar account person icon with CSS, avoiding inline-SVG rendering conflicts */
+#leftMenu #accountMenuBtn .sidebarAccountIcon {
+  position: relative !important;
+  display: inline-block !important;
+  flex: 0 0 25px !important;
+  width: 25px !important;
+  height: 22px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  color: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#leftMenu #accountMenuBtn .sidebarAccountIcon::before {
+  content: "" !important;
+  position: absolute !important;
+  display: block !important;
+  width: 7px !important;
+  height: 7px !important;
+  left: 9px !important;
+  top: 1px !important;
+  border: 1.7px solid currentColor !important;
+  border-radius: 50% !important;
+  box-sizing: border-box !important;
+}
+#leftMenu #accountMenuBtn .sidebarAccountIcon::after {
+  content: "" !important;
+  position: absolute !important;
+  display: block !important;
+  width: 17px !important;
+  height: 9px !important;
+  left: 4px !important;
+  bottom: 1px !important;
+  border: 1.7px solid currentColor !important;
+  border-bottom: 0 !important;
+  border-radius: 11px 11px 0 0 !important;
+  box-sizing: border-box !important;
+}
