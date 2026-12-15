@@ -229,23 +229,13 @@ function drawBowl(now = performance.now()) {
     }
   }
 
-  // Shared jackpot balance, centered in the bowl.
+  // Jackpot balance written directly on the bowl background.
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(12, 10, 7, 0.88)";
-  ctx.strokeStyle = "#d8b45e";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(CENTER.x - 94, CENTER.y - 31, 188, 62, 12);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#d8b45e";
-  ctx.font = "700 11px sans-serif";
-  ctx.fillText("JACKPOT", CENTER.x, CENTER.y - 15);
   ctx.fillStyle = "#fff1c7";
-  ctx.font = "800 21px sans-serif";
-  ctx.fillText(jackpotBalance.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Gem", CENTER.x, CENTER.y + 11);
+  ctx.font = "800 22px sans-serif";
+  ctx.fillText(jackpotBalance.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), CENTER.x, CENTER.y);
   ctx.restore();
 
   // The exit itself never rotates.
