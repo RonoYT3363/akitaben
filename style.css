@@ -3958,3 +3958,26 @@ body.game-page-active #gamePage #miniGameFrame {
 #accountBtn:hover .accountAvatar {
   background: transparent !important;
 }
+
+
+/* Header account control: remove the visible outer frame */
+#accountBtn {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+#accountBtn:hover,
+#accountBtn:active {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+#accountBtn:focus-visible {
+  outline: 2px solid var(--say-accent, var(--say-gold)) !important;
+  outline-offset: 3px !important;
+}
