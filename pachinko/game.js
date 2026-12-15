@@ -433,6 +433,8 @@ async function play(){
   try{
     const stage=currentStage;
     message.textContent="抽選中…";
+    const wallet = window.parent?.SayGemWallet || window.SayGemWallet;
+    if (wallet?.contributeJackpot) await wallet.contributeJackpot(1);
 
 
     const result=await simulatePhysicalDrop();
@@ -491,13 +493,15 @@ async function play(){
         }
         const reward=jpcRewards[jpcResult];
         if(reward==="JP"){
+          const jackpotResult = await wallet.claimJackpot();
           jpCelebrationStart = performance.now();
-          message.textContent="JP獲得！";
+          message.textContent="JP獲得！ "+jackpotResult.jackpot.toLocaleString()+" Gem！";
 
 
         }else{
           earnedGem+=reward;
           await creditReward(reward);
+          if (wallet?.contributeJackpot) await wallet.contributeJackpot(Math.floor(reward * 0.1));
           message.textContent=reward+" Gem獲得！";
 
 
