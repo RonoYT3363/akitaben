@@ -3860,3 +3860,31 @@ body.game-page-active #gamePage #miniGameFrame {
   min-height:0;
   border:0;
 }
+
+
+/* スロットのプレイ方式選択 */
+#gamePage .saySlotPlayModes {
+  display:flex; justify-content:center; gap:9px; flex-wrap:wrap;
+  margin:2px auto 5px; flex:none;
+}
+#gamePage .saySlotPlayModes button {
+  display:flex; align-items:center; gap:9px; min-width:150px;
+  padding:8px 13px; border:1px solid #806a37; border-radius:10px;
+  background:#17130c; color:#d9c89f; cursor:pointer;
+  font:600 .76rem "Noto Sans JP",system-ui,sans-serif;
+}
+#gamePage .saySlotPlayModes button strong { color:#f4dda0; font-variant-numeric:tabular-nums; }
+#gamePage .saySlotPlayModes button.is-selected {
+  border-color:#e0bd68; background:#3a2d16; color:#fff0c2;
+}
+#gamePage .saySlotPlayModes button:disabled { opacity:.5; cursor:not-allowed; }
+#gamePage .saySlotPlayNotice {
+  min-height:1.1em; margin:0 0 5px; text-align:center;
+  color:#b9ad91; font-size:.68rem; flex:none;
+}
+@media(max-height:700px) {
+  #gamePage .saySlotPlayModes { margin:0 auto 3px; }
+  #gamePage .saySlotPlayModes button { padding:6px 10px; }
+}
+
+#gamePage .saySlotPlayNotice.is-error { color:#ffb3a7; }
