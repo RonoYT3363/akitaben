@@ -4,8 +4,6 @@
   const ctx = canvas.getContext("2d");
   const status = document.querySelector("#status");
   const hint = document.querySelector("#key-hint-text");
-  const rewardResult = document.querySelector("#reward-result");
-  const sessionTotal = document.querySelector("#session-total");
   const steps = [1,2,3].map(n => document.querySelector("#step"+n));
   // ●は3連続、◇は2連続で配置。7は各リールに1つだけ配置する。
   const symbols = ["7","BAR","●","●","●","◆","◇","◇","BELL","CHERRY","BAR","◆"];
@@ -17,7 +15,6 @@
   let stopped = 0;
   let finished = false;
   let roundStarted = false;
-  let earnedGem = 0;
   async function creditReward(reward) {
     if (!reward) return;
     await window.SayGemWallet.credit(reward);
@@ -45,8 +42,6 @@
       });
     }
     status.textContent = "";
-    rewardResult.textContent = "今回の報酬：— Gem";
-    sessionTotal.textContent = "累計獲得：" + earnedGem + " Gem";
     if (hint) hint.textContent = "SPACEでスタート";
     draw();
   }
@@ -210,12 +205,9 @@
       const landed = reels.map(r => symbols[r.stopIndex]);
       const isTriple = landed.every(s => s === landed[0]);
       const reward = isTriple ? (payouts[landed[0]] || 0) : 0;
-      earnedGem += reward;
       status.textContent = isTriple
         ? landed[0] + "揃い！" + reward + " Gemゲット！"
         : "はずれ";
-      rewardResult.textContent = "今回の報酬：" + reward + " Gem";
-      sessionTotal.textContent = "累計獲得：" + earnedGem + " Gem";
       if (hint) hint.textContent = "SPACEで次のラウンド";
       if (reward > 0) {
         creditReward(reward).then(() => {
