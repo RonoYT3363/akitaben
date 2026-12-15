@@ -24,7 +24,6 @@
   let nextFreePlayAt = 0;
   let walletBusy = false;
   let refillSyncPending = false;
-  const freeModeButton = document.querySelector("#slotFreeMode");
   const freeCountLabel = document.querySelector("#slotFreeCount");
   const playNotice = document.querySelector("#slotPlayNotice");
 
@@ -37,7 +36,6 @@
   function renderPlayModes() {
     if (freeCountLabel) freeCountLabel.textContent = freePlayCount + "/" + FREE_PLAY_MAX;
     if (freeModeButton) freeModeButton.classList.toggle("is-selected", selectedPlayMode === "free");
-    if (freeModeButton) freeModeButton.disabled = walletBusy;
   }
 
   function updateFreeCountdown() {
@@ -116,7 +114,6 @@
     await window.SayGemWallet.credit(reward);
   }
 
-  if (freeModeButton) freeModeButton.classList.add("is-selected");
   const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
   let lastFrame = performance.now();
 
@@ -153,7 +150,7 @@
     draw();
   }
 
-  async function startPaidOrFreeRound() {
+  async function startFreePlayRound() {
     if (roundStarted || finished || walletBusy) return;
     walletBusy = true;
     renderPlayModes();
