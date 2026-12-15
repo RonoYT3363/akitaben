@@ -4122,3 +4122,35 @@ body.game-page-active #gamePage #miniGameFrame {
 @media (max-width: 600px) {
   #accountBtn .accountUserName { display: none !important; }
 }
+
+
+/* Header profile photo: circular crop, with no extra backing or frame */
+#accountBtn .accountAvatar {
+  display: block !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  line-height: 0 !important;
+}
+#accountBtn .accountAvatar img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
