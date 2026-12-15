@@ -234,6 +234,8 @@ function drawBowl(now = performance.now()) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#fff1c7";
+  ctx.font = "700 13px sans-serif";
+  ctx.fillText("JP", CENTER.x, CENTER.y - 19);
   ctx.font = "800 22px sans-serif";
   ctx.fillText(jackpotBalance.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), CENTER.x, CENTER.y);
   ctx.restore();
