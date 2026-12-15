@@ -33,7 +33,7 @@
     if (drawing) return;
     const user = getUser();
     if (!user?.docId) { alert("ガチャを引くにはログインしてください。"); window.showPage?.("accountPage"); return; }
-    const price = count === 11 ? 5000 : 500;
+    const price = count === 10 ? 4000 : 500;
     const results = Array.from({ length: count }, drawPrize);
     const status = document.getElementById("gemGachaStatus");
     drawing = true; setBusy(true);
