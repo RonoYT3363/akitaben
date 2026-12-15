@@ -185,11 +185,11 @@
   function stopNext() {
     if (finished) {
       makeRound();
-      startPaidOrFreeRound();
+      startFreePlayRound();
       return;
     }
     if (!roundStarted) {
-      startPaidOrFreeRound();
+      startFreePlayRound();
       return;
     }
     if (stopped >= 3) return;
