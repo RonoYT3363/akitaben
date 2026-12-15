@@ -8,31 +8,11 @@
 </head>
 <body>
   <main class="game-shell">
-    <aside class="info-card" aria-label="ゲームの進行">
-      <h2>GAME FLOW</h2>
-      <p class="info-kicker">CURRENT STAGE</p>
-      <p class="info-current-stage" id="crune-stage">第1クルーン</p>
-      <div class="info-rule"><strong>1st</strong><span>NEXT ×1 / OUT ×9</span></div>
-      <div class="info-rule"><strong>2nd</strong><span>NEXT ×1 / 50 Gem ×1<br>JP+10 ×4 / 1 Gem ×4</span></div>
-      <div class="info-rule"><strong>3rd</strong><span>JPC ×2 / 20 Gem ×8</span></div>
-      <p class="info-note">NEXTで次のクルーンへ進出</p>
-    </aside>
     <section class="machine-card" aria-label="クルーンゲーム">
-      <div class="bowl-wrap">
-        <canvas id="bowl" width="720" height="470" aria-label="クルーン"></canvas>
-      </div>
+      <div class="bowl-wrap"><canvas id="bowl" width="720" height="470" aria-label="クルーン"></canvas></div>
       <p class="machine-message" id="machine-message" role="status" aria-live="polite">玉を投入！</p>
       <button class="launch-button" id="launch-button" type="button">START！</button>
     </section>
-    <aside class="info-card" aria-label="報酬情報">
-      <h2>REWARDS</h2>
-      <div class="info-rule"><strong>2nd</strong><span>50 Gem / JP+10 / 1 Gem</span></div>
-      <div class="info-rule"><strong>3rd</strong><span>20 Gem または JPC</span></div>
-      <div class="info-rule"><strong>JPC</strong><span>100 / 200 / 500 Gem</span></div>
-      <div class="info-jp"><span>JACKPOT</span><strong>JP</strong></div>
-      <p class="info-total-label">SESSION TOTAL</p>
-      <p class="info-total"><strong id="crune-earned">0</strong> Gem</p>
-    </aside>
   </main>
   <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-game");</script>
   <script type="module" src="./game.js"></script>
