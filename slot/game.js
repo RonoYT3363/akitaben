@@ -37,14 +37,6 @@
     catch (_) { return null; }
   }
 
-  function getUserRef() {
-    const user = getStoredUser();
-    if (!user?.docId || !window.db || !window.fs?.doc || !window.fs?.runTransaction) {
-      throw new Error("ログインしてからプレイしてください。");
-    }
-    return window.fs.doc(window.db, "users", user.docId);
-  }
-
   function setPlayNotice(message, isError=false) {
     if (!playNotice) return;
     playNotice.textContent = message;
@@ -79,12 +71,8 @@
   }
 
   async function syncFreePlayState() {
-    const userRef = getUserRef();
     const now = Date.now();
-    const result = await window.fs.runTransaction(window.db, async transaction => {
-      const snap = await transaction.get(userRef);
-      if (!snap.exists()) throw new Error("アカウント情報を取得できません。");
-      const data = snap.data();
+    const result = await window.SayGemWallet.transact(({ transaction, userRef, data }) => {
       let count = Number.isInteger(data.slotFreePlays) ? Math.max(0, Math.min(FREE_PLAY_MAX, data.slotFreePlays)) : FREE_PLAY_MAX;
       let updatedAt = Number.isFinite(Number(data.slotFreePlayUpdatedAt)) ? Number(data.slotFreePlayUpdatedAt) : now;
       if (count < FREE_PLAY_MAX) {
@@ -107,13 +95,9 @@
   }
 
   async function consumePlay(mode) {
-    const userRef = getUserRef();
     const now = Date.now();
-    const result = await window.fs.runTransaction(window.db, async transaction => {
-      const snap = await transaction.get(userRef);
-      if (!snap.exists()) throw new Error("アカウント情報を取得できません。");
-      const data = snap.data();
-      const balance = Math.max(0, Math.floor(Number(data.gem) || 0));
+    const result = await window.SayGemWallet.transact(({ transaction, userRef, data }) => {
+      const balance = window.SayGemWallet.normalizeBalance(data);
       let count = Number.isInteger(data.slotFreePlays) ? Math.max(0, Math.min(FREE_PLAY_MAX, data.slotFreePlays)) : FREE_PLAY_MAX;
       let updatedAt = Number.isFinite(Number(data.slotFreePlayUpdatedAt)) ? Number(data.slotFreePlayUpdatedAt) : now;
       if (count < FREE_PLAY_MAX) {
@@ -149,14 +133,7 @@
 
   async function creditReward(reward) {
     if (!reward) return;
-    const userRef = getUserRef();
-    await window.fs.runTransaction(window.db, async transaction => {
-      const snap = await transaction.get(userRef);
-      if (!snap.exists()) throw new Error("アカウント情報を取得できません。");
-      const balance = Math.max(0, Math.floor(Number(snap.data().gem) || 0));
-      transaction.update(userRef, {gem:balance + reward});
-    });
-    if (window.refreshGemBalance) await window.refreshGemBalance();
+    await window.SayGemWallet.credit(reward);
   }
 
   function choosePlayMode(mode) {
