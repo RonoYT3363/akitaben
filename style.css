@@ -3975,3 +3975,15 @@ body.game-page-active #gamePage #miniGameFrame {
     width:min(100%,940px);
   }
 }
+
+
+/* Show side panels whenever they fit beside the full-size slot cabinet. */
+@media(min-width:1200px) {
+  #gamePage .sayGameSide {
+    display:block;
+    width:clamp(120px, calc((100% - 964px) / 2), 190px);
+  }
+}
+@media(max-width:1199px) {
+  #gamePage .sayGameSide { display:none; }
+}
