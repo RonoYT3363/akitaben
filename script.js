@@ -587,7 +587,7 @@ function updateTopRight() {
             }
         }
         if (menuBtn) {
-            menuBtn.textContent = "アカウント";
+            // Keep the sidebar icon markup; do not replace the button contents.
             menuBtn.onclick = openAccountEntry;
             menuBtn.style.display = "block";
         }
