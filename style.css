@@ -3934,35 +3934,3 @@ body.game-page-active #gamePage #miniGameFrame {
     #gemShopPage .gemGachaRates>div{padding:8px 2px}
     #gemShopPage .gemGachaCard{padding:12px}
 }
-
-
-/* Header profile photo: keep the image precisely centered in its circular frame */
-#accountBtn{
-    align-items:center !important;
-}
-#accountBtn .accountAvatar{
-    position:relative;
-    display:flex !important;
-    align-items:center !important;
-    justify-content:center !important;
-    flex:0 0 32px !important;
-    width:32px !important;
-    height:32px !important;
-    min-width:32px;
-    min-height:32px;
-    padding:0 !important;
-    overflow:hidden !important;
-    box-sizing:border-box;
-    line-height:0;
-}
-#accountBtn .accountAvatar img{
-    display:block !important;
-    width:100% !important;
-    height:100% !important;
-    max-width:none !important;
-    max-height:none !important;
-    margin:0 !important;
-    object-fit:cover;
-    object-position:center;
-    border-radius:50%;
-}
