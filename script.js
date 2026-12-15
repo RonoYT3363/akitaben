@@ -620,6 +620,30 @@ async function refreshGemBalance() {
 }
 
 // =====================
+// Gem Shop所持アイテム（本人プロフィールのみ）
+// =====================
+async function refreshProfileShopInventory() {
+    const area = document.getElementById("profileShopInventory");
+    if (!currentUser?.docId || !area || !window.fs || !window.db) return;
+    try {
+        const snap = await fs.getDoc(fs.doc(db, "users", currentUser.docId));
+        if (!snap.exists()) return;
+        currentUser.shopInventory = snap.data().shopInventory || {};
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        const items = [["粗品券", "consolationTickets"], ["Y/N質問券", "ynQuestionTickets"], ["フリー質問券", "freeQuestionTickets"], ["命令券", "commandTickets"]];
+        area.replaceChildren();
+        items.forEach(([label, key]) => {
+            const row = document.createElement("div"); row.className = "profileShopInventoryRow";
+            const name = document.createElement("span"); name.textContent = label;
+            const count = document.createElement("strong");
+            const value = Number(currentUser.shopInventory[key] || 0);
+            count.textContent = (Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0).toLocaleString("ja-JP") + "枚";
+            row.append(name, count); area.appendChild(row);
+        });
+    } catch (error) { console.error("所持アイテムの取得に失敗:", error); area.textContent = "所持アイテムを読み込めませんでした。"; }
+}
+
+// =====================
 // プロフィール表示
 // =====================
 function renderProfile() {
@@ -639,6 +663,7 @@ function renderProfile() {
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
             <p style="font-size: 16px; margin: 8px 0;"><b>所持Gem:</b> <span id="profileGemBalance">${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem</span></p>
+            <section class="profileItemInventory"><h3>所持アイテム</h3><div id="profileShopInventory" class="profileShopInventory"><p>読み込み中...</p></div></section>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
@@ -648,6 +673,8 @@ function renderProfile() {
         const avatarPreview=document.getElementById("profileAvatarPreview");
         if(avatarPreview) avatarPreview.replaceWith(createProfileAvatar(currentUser.profileImage,currentUser.nickname,"profileAvatarPreview"));
         setupProfilePhotoPicker();
+
+        refreshProfileShopInventory();
 
         const logoutBtn = document.getElementById("logoutBtn");
         if (logoutBtn) {
@@ -912,6 +939,7 @@ function openMiniGame(game) {
 // ページ切替
 // =====================
 function showPage(id) {
+    if (id === "gemShopPage" && !currentUser?.docId) { alert("Gem Shopを利用するにはログインしてください。"); id = "accountPage"; }
     if (id === "gamePage" && !currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); id = "accountPage"; }
     if(id!=="dmPage") {
         stopDmTyping();
@@ -948,6 +976,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // グローバル公開
 // =====================
 window.SayIsLoggedIn = () => !!currentUser?.docId;
+window.refreshProfileShopInventory = refreshProfileShopInventory;
 window.addPost = addPost;
 window.register = register;
 window.login = login;
