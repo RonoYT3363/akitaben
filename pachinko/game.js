@@ -10,6 +10,7 @@ const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem poc
 let activeBall = null;
 let highlightedHole = -1;
 let jpCelebrationStart = 0;
+let jackpotBalance = 1000;
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
@@ -48,10 +49,20 @@ function randomJackpotIncrement(baseAmount) {
   return baseAmount + randomHundredths / 100;
 }
 
+async function refreshJackpotBalance() {
+  const wallet = getWallet();
+  if (!wallet?.getJackpot) return jackpotBalance;
+  jackpotBalance = await wallet.getJackpot();
+  drawBowl();
+  return jackpotBalance;
+}
+
 async function addJackpot(baseAmount) {
   const wallet = getWallet();
   if (!wallet?.contributeJackpot) throw new Error("JPウォレットが見つかりません。");
-  return wallet.contributeJackpot(randomJackpotIncrement(baseAmount));
+  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount));
+  drawBowl();
+  return jackpotBalance;
 }
 
 async function creditReward(amount) {
@@ -217,6 +228,25 @@ function drawBowl(now = performance.now()) {
       ctx.fillText(label,p.x,p.y);
     }
   }
+
+  // Shared jackpot balance, centered in the bowl.
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(12, 10, 7, 0.88)";
+  ctx.strokeStyle = "#d8b45e";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(CENTER.x - 94, CENTER.y - 31, 188, 62, 12);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#d8b45e";
+  ctx.font = "700 11px sans-serif";
+  ctx.fillText("JACKPOT", CENTER.x, CENTER.y - 15);
+  ctx.fillStyle = "#fff1c7";
+  ctx.font = "800 21px sans-serif";
+  ctx.fillText(jackpotBalance.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Gem", CENTER.x, CENTER.y + 11);
+  ctx.restore();
 
   // The exit itself never rotates.
   ctx.save();
@@ -509,6 +539,7 @@ async function play(){
         const reward=jpcRewards[jpcResult];
         if(reward==="JP"){
           const jackpotResult = await wallet.claimJackpot();
+          jackpotBalance = 1000;
           jpCelebrationStart = performance.now();
           message.textContent="JP獲得！ "+jackpotResult.jackpot.toLocaleString()+" Gem！";
 
@@ -543,3 +574,4 @@ async function play(){
 launchButton.addEventListener("click",play);
 renderSideInfo();
 drawBowl();
+refreshJackpotBalance().catch(error => console.error("JP残高の取得に失敗:", error));
