@@ -429,11 +429,13 @@ async function play(){
     if(stage===0){
       if(result===0){
         currentStage=1;
+        renderSideInfo();
         message.textContent="NEXT！第2クルーンへ";
 
 
       }else{
         currentStage=0;
+        renderSideInfo();
         message.textContent="OUT！";
 
 
@@ -448,6 +450,7 @@ async function play(){
         const reward=stage2Rewards[result];
         earnedGem+=reward;
         currentStage=0;
+        renderSideInfo();
         message.textContent=reward+" Gem獲得！";
 
 
@@ -459,7 +462,7 @@ async function play(){
 
         await new Promise(resolve=>setTimeout(resolve,700));
         currentStage=3;
-
+        renderSideInfo();
 
         const jpcResult=await simulatePhysicalDrop();
         if(jpcResult===null){
@@ -481,6 +484,7 @@ async function play(){
 
         }
         currentStage=0;
+        renderSideInfo();
       }else{
         earnedGem+=20;
         message.textContent="20 Gem獲得！";
