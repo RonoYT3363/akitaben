@@ -516,7 +516,6 @@ async function play(){
         }else{
           earnedGem+=reward;
           await creditReward(reward);
-          await addJackpot(reward);
           message.textContent=reward+" Gem獲得！";
 
 
