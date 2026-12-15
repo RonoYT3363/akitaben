@@ -26,6 +26,7 @@
   let freePlayCount = 0;
   let nextFreePlayAt = 0;
   let walletBusy = false;
+  let refillSyncPending = false;
   const freeModeButton = document.querySelector("#slotFreeMode");
   const gemModeButton = document.querySelector("#slotGemMode");
   const freeCountLabel = document.querySelector("#slotFreeCount");
@@ -65,6 +66,13 @@
       return;
     }
     const remaining = Math.max(0, nextFreePlayAt - Date.now());
+    if (remaining <= 0 && !refillSyncPending) {
+      refillSyncPending = true;
+      syncFreePlayState().catch(error => {
+        console.error("フリープレイ回復の同期に失敗:", error);
+      }).finally(() => { refillSyncPending = false; });
+      return;
+    }
     const minutes = Math.floor(remaining / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
     setPlayNotice("次のフリープレイまで " + minutes + ":" + String(seconds).padStart(2,"0"));
