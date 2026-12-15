@@ -20,15 +20,11 @@
   let earnedGem = 0;
   const FREE_PLAY_MAX = 20;
   const FREE_PLAY_INTERVAL = 5 * 60 * 1000;
-  const GEM_PLAY_COST = 25;
-  let selectedPlayMode = "free";
-  let currentRoundMode = null;
   let freePlayCount = 0;
   let nextFreePlayAt = 0;
   let walletBusy = false;
   let refillSyncPending = false;
   const freeModeButton = document.querySelector("#slotFreeMode");
-  const gemModeButton = document.querySelector("#slotGemMode");
   const freeCountLabel = document.querySelector("#slotFreeCount");
   const playNotice = document.querySelector("#slotPlayNotice");
 
@@ -41,13 +37,11 @@
   function renderPlayModes() {
     if (freeCountLabel) freeCountLabel.textContent = freePlayCount + "/" + FREE_PLAY_MAX;
     if (freeModeButton) freeModeButton.classList.toggle("is-selected", selectedPlayMode === "free");
-    if (gemModeButton) gemModeButton.classList.toggle("is-selected", selectedPlayMode === "gem");
     if (freeModeButton) freeModeButton.disabled = walletBusy;
-    if (gemModeButton) gemModeButton.disabled = walletBusy;
   }
 
   function updateFreeCountdown() {
-    if (selectedPlayMode !== "free" || !playNotice || walletBusy) return;
+    if (!playNotice || walletBusy) return;
     if (freePlayCount >= FREE_PLAY_MAX) {
       setPlayNotice("フリープレイ満タン");
       return;
@@ -89,7 +83,7 @@
     updateFreeCountdown();
   }
 
-  async function consumePlay(mode) {
+  async function consumeFreePlay() {
     const now = Date.now();
     const result = await window.SayGemWallet.transact(({ transaction, userRef, data }) => {
       const balance = window.SayGemWallet.normalizeBalance(data);
@@ -103,25 +97,16 @@
         }
       } else updatedAt = now;
 
-      if (mode === "free") {
-        if (count <= 0) {
-          transaction.update(userRef, {slotFreePlays:count, slotFreePlayUpdatedAt:updatedAt});
-          return {ok:false, reason:"free", count, updatedAt, balance};
-        }
-        count -= 1;
+      if (count <= 0) {
         transaction.update(userRef, {slotFreePlays:count, slotFreePlayUpdatedAt:updatedAt});
-        return {ok:true, count, updatedAt, balance};
+        return {ok:false, reason:"free", count, updatedAt, balance};
       }
-      if (balance < GEM_PLAY_COST) {
-        transaction.update(userRef, {slotFreePlays:count, slotFreePlayUpdatedAt:updatedAt});
-        return {ok:false, reason:"gem", count, updatedAt, balance};
-      }
-      transaction.update(userRef, {gem:balance-GEM_PLAY_COST, slotFreePlays:count, slotFreePlayUpdatedAt:updatedAt});
-      return {ok:true, count, updatedAt, balance:balance-GEM_PLAY_COST};
+      count -= 1;
+      transaction.update(userRef, {slotFreePlays:count, slotFreePlayUpdatedAt:updatedAt});
+      return {ok:true, count, updatedAt, balance};
     });
     freePlayCount = result.count;
     nextFreePlayAt = result.count >= FREE_PLAY_MAX ? 0 : result.updatedAt + FREE_PLAY_INTERVAL;
-    if (window.refreshGemBalance && mode === "gem" && result.ok) window.refreshGemBalance();
     renderPlayModes();
     return result;
   }
@@ -131,16 +116,7 @@
     await window.SayGemWallet.credit(reward);
   }
 
-  function choosePlayMode(mode) {
-    if (roundStarted || walletBusy) return;
-    selectedPlayMode = mode;
-    renderPlayModes();
-    if (mode === "free") updateFreeCountdown();
-    else setPlayNotice("1プレイ " + GEM_PLAY_COST + " Gem");
-  }
-
-  if (freeModeButton) freeModeButton.addEventListener("click", () => choosePlayMode("free"));
-  if (gemModeButton) gemModeButton.addEventListener("click", () => choosePlayMode("gem"));
+  if (freeModeButton) freeModeButton.classList.add("is-selected");
   const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
   let lastFrame = performance.now();
 
@@ -183,17 +159,14 @@
     renderPlayModes();
     setPlayNotice("プレイを準備中...");
     try {
-      const result = await consumePlay(selectedPlayMode);
+      const result = await consumeFreePlay();
       if (!result.ok) {
         if (result.reason === "free") {
-          setPlayNotice("フリープレイがありません。回復を待つかGemプレイを選択してください。", true);
-        } else {
-          setPlayNotice("Gemが不足しています（25 Gem必要）。", true);
+          setPlayNotice("フリープレイがありません。回復をお待ちください。", true);
         }
         return;
       }
-      currentRoundMode = selectedPlayMode;
-      setPlayNotice(currentRoundMode === "free" ? "フリープレイでプレイ中" : "25 Gemでプレイ中");
+      setPlayNotice("フリープレイでプレイ中");
       beginRound();
     } catch (error) {
       console.error("スロットのプレイ開始に失敗:", error);
