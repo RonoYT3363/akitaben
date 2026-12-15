@@ -62,5 +62,53 @@
     return result;
   }
 
-  window.SayGemWallet = Object.freeze({ transact, getBalance, credit, spend, normalizeBalance });
+
+  const JACKPOT_REF = () => window.fs.doc(window.db, "gameState", "jackpot");
+  const INITIAL_JACKPOT = 1000;
+
+  async function contributeJackpot(amount) {
+    const value = Number(amount);
+    if (!Number.isSafeInteger(value) || value <= 0) throw new Error("JP加算額が不正です。");
+    const ref = JACKPOT_REF();
+    return window.fs.runTransaction(window.db, async transaction => {
+      const snapshot = await transaction.get(ref);
+      const current = snapshot.exists() ? Math.max(INITIAL_JACKPOT, Math.floor(Number(snapshot.data()?.balance) || INITIAL_JACKPOT)) : INITIAL_JACKPOT;
+      const next = current + value;
+      transaction.set(ref, { balance: next }, { merge: true });
+      return next;
+    });
+  }
+
+  async function getJackpot() {
+    const ref = JACKPOT_REF();
+    return window.fs.runTransaction(window.db, async transaction => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists()) {
+        transaction.set(ref, { balance: INITIAL_JACKPOT }, { merge: true });
+        return INITIAL_JACKPOT;
+      }
+      return Math.max(INITIAL_JACKPOT, Math.floor(Number(snapshot.data()?.balance) || INITIAL_JACKPOT));
+    });
+  }
+
+  async function claimJackpot() {
+    const userRef = getUserRef();
+    const jackpotRef = JACKPOT_REF();
+    const result = await window.fs.runTransaction(window.db, async transaction => {
+      const userSnapshot = await transaction.get(userRef);
+      const jackpotSnapshot = await transaction.get(jackpotRef);
+      if (!userSnapshot.exists()) throw new Error("アカウント情報を取得できません。");
+      const jackpot = jackpotSnapshot.exists()
+        ? Math.max(INITIAL_JACKPOT, Math.floor(Number(jackpotSnapshot.data()?.balance) || INITIAL_JACKPOT))
+        : INITIAL_JACKPOT;
+      const balance = normalizeBalance(userSnapshot.data());
+      transaction.update(userRef, { gem: balance + jackpot });
+      transaction.set(jackpotRef, { balance: INITIAL_JACKPOT }, { merge: true });
+      return { jackpot, balance: balance + jackpot };
+    });
+    if (typeof window.refreshGemBalance === "function") await window.refreshGemBalance();
+    return result;
+  }
+
+  window.SayGemWallet = Object.freeze({ transact, getBalance, credit, spend, normalizeBalance, contributeJackpot, getJackpot, claimJackpot });
 })();
