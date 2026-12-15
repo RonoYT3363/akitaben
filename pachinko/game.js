@@ -463,6 +463,8 @@ function simulatePhysicalDrop() {
 }
 
 async function play(){
+    if (window.parent && typeof window.parent.SayIsLoggedIn === "function" && !window.parent.SayIsLoggedIn()) { alert("ゲームをプレイするにはログインしてください。"); return; }
+
   if(busy) return;
   renderSideInfo();
   busy=true;
