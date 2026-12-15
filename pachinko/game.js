@@ -31,6 +31,14 @@ function carouselAngle(now) {
   return (now / 1000) * ROTATION_SPEED;
 }
 
+function renderSideInfo() {
+  const stageLabel = ["第1クルーン","第2クルーン","第3クルーン","JPC"][currentStage] || "第1クルーン";
+  const stageEl = document.querySelector("#crune-stage");
+  const earnedEl = document.querySelector("#crune-earned");
+  if (stageEl) stageEl.textContent = stageLabel;
+  if (earnedEl) earnedEl.textContent = String(earnedGem);
+}
+
 function pocketCount() { return currentStage === 3 ? JPC_POCKET_COUNT : BASE_POCKET_COUNT; }
 
 function pocketAngle(index, rotation) {
@@ -402,6 +410,7 @@ function simulatePhysicalDrop() {
 
 async function play(){
   if(busy) return;
+  renderSideInfo();
   busy=true;
   launchButton.disabled=true;
   try{
@@ -484,9 +493,11 @@ async function play(){
     activeBall=null;
     busy=false;
     launchButton.disabled=false;
+    renderSideInfo();
     drawBowl();
   }
 }
 
 launchButton.addEventListener("click",play);
+renderSideInfo();
 drawBowl();
