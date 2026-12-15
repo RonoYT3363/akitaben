@@ -3896,3 +3896,15 @@ body.game-page-active #gamePage #miniGameFrame {
   position:relative; left:auto; top:auto; transform:none;
   flex:0 1 auto; width:min(100%,940px); max-height:100%; min-height:0; margin:auto;
 }
+
+#gamePage .saySlotFreeMode {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  min-width:150px; padding:8px 13px;
+  border:1px solid #e0bd68; border-radius:10px;
+  background:#3a2d16; color:#fff0c2;
+  font:600 .76rem "Noto Sans JP",system-ui,sans-serif;
+}
+#gamePage .saySlotFreeMode strong { color:#f4dda0; font-variant-numeric:tabular-nums; }
+@media(max-height:700px) {
+  #gamePage .saySlotFreeMode { padding:6px 10px; }
+}
