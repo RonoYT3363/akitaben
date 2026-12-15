@@ -569,7 +569,6 @@ function updateTopRight() {
         const userName = document.getElementById("accountUserName");
         const menuBtn = document.getElementById("accountMenuBtn");
         if (btn) {
-            btn.onclick = openAccountEntry;
             const displayName = currentUser?.nickname || "ログイン";
             if (userName) userName.textContent = displayName;
             const avatarWrap=btn.querySelector(".accountAvatar");
@@ -581,10 +580,6 @@ function updateTopRight() {
                     avatarWrap.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.3-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg>';
                 }
             }
-            btn.setAttribute("aria-label", currentUser?.nickname
-                ? `アカウントを開く：${currentUser.nickname}`
-                : "ログイン");
-            btn.title = currentUser?.nickname || "ログイン";
         }
         if (menuBtn) {
             menuBtn.textContent = "アカウント";
