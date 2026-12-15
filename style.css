@@ -4311,3 +4311,29 @@ body.game-page-active #gamePage #miniGameFrame {
   border-radius: 11px 11px 0 0 !important;
   box-sizing: border-box !important;
 }
+
+
+/* Final robust sidebar account icon: monochrome SVG mask */
+#leftMenu #accountMenuBtn > .sidebarAccountIcon {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background-color: currentColor !important;
+  background-image: none !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4' fill='white'/%3E%3Cpath d='M4.5 21a7.5 7.5 0 0 1 15 0' fill='white'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4' fill='white'/%3E%3Cpath d='M4.5 21a7.5 7.5 0 0 1 15 0' fill='white'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#leftMenu #accountMenuBtn > span:last-child {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
