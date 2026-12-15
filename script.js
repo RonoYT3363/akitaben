@@ -197,6 +197,7 @@ window.addEventListener("load", () => {
 // 投稿作成
 // =====================
 async function addPost() {
+    if (!currentUser?.docId) { alert("投稿するにはログインしてください。"); return; }
     const input = document.getElementById("postInput");
     const text = input ? input.value.trim() : "";
     if (!text && selectedPostFiles.length === 0) return;
@@ -883,6 +884,7 @@ function switchMiniGame(game) {
 // ゲームメニュー
 // =====================
 function toggleGameSubmenu() {
+    if (!currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); return; }
     const submenu = document.getElementById("gameSubmenu");
     const toggle = document.getElementById("gameMenuToggle");
     if (!submenu || !toggle) return;
@@ -893,6 +895,7 @@ function toggleGameSubmenu() {
 }
 
 function openMiniGame(game) {
+    if (!currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); showPage("accountPage"); return; }
     if (game !== "slot" && game !== "crune") return;
     const submenu = document.getElementById("gameSubmenu");
     const toggle = document.getElementById("gameMenuToggle");
@@ -909,6 +912,7 @@ function openMiniGame(game) {
 // ページ切替
 // =====================
 function showPage(id) {
+    if (id === "gamePage" && !currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); id = "accountPage"; }
     if(id!=="dmPage") {
         stopDmTyping();
         if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
@@ -943,6 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // =====================
 // グローバル公開
 // =====================
+window.SayIsLoggedIn = () => !!currentUser?.docId;
 window.addPost = addPost;
 window.register = register;
 window.login = login;
