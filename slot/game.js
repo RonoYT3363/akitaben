@@ -152,7 +152,7 @@
   }
 
   function choosePlayMode(mode) {
-    if (roundStarted || walletBusy || finished) return;
+    if (roundStarted || walletBusy) return;
     selectedPlayMode = mode;
     renderPlayModes();
     if (mode === "free") updateFreeCountdown();
@@ -345,6 +345,7 @@
   function stopNext() {
     if (finished) {
       makeRound();
+      startPaidOrFreeRound();
       return;
     }
     if (!roundStarted) {
