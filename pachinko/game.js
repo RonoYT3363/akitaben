@@ -162,10 +162,10 @@ function drawBowl(now = performance.now()) {
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
     const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0);
-    const isJpc = currentStage === 2 && i === 0;
+    const isJpc = false;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
-      currentStage === 2 && !isJpc ? 20 :
+      currentStage === 2 ? (i === 0 ? 100 : 20) :
       currentStage === 3 && !isJp ? jpcRewards[i] : null;
     const isJackpot = currentStage === 1 && gemReward === 50;
 
@@ -192,6 +192,7 @@ function drawBowl(now = performance.now()) {
         isNext ? "#e53935" : isJackpot ? "#d99b16" :
         currentStage === 1 && gemReward === 1 ? "#111111" :
         currentStage === 3 && gemReward !== null ? jpcGemColor :
+        currentStage === 2 && gemReward === 100 ? "#1976d2" :
         currentStage === 2 && gemReward !== null ? "#239b56" : "#090806";
     }
     ctx.fill();
@@ -202,6 +203,7 @@ function drawBowl(now = performance.now()) {
       isJpc || isNext ? "#ffb0ae" : isJackpot ? "#fff0a6" :
       currentStage === 1 && gemReward === 1 ? "#777777" :
       currentStage === 3 && gemReward !== null ? jpcGemBorder :
+      currentStage === 2 && gemReward === 100 ? "#90caf9" :
       currentStage === 2 && gemReward !== null ? "#9ce8b8" : "#a88a4b";
     ctx.lineWidth = isJackpot || isJp ? 4 : 3;
     ctx.stroke();
@@ -212,7 +214,7 @@ function drawBowl(now = performance.now()) {
     ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
       currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
-      currentStage === 2 ? (isJpc ? "JPC" : "20G") :
+      currentStage === 2 ? gemReward + "G" :
       (isJp ? "JP" : gemReward + "G");
     if(isJp){
       ctx.save();
