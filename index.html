@@ -37,6 +37,7 @@
         <span id="accountUserName" class="accountUserName">ログイン</span>
     </button>
     <div id="gemBalancePill" class="gemBalancePill" aria-live="polite"><span aria-hidden="true">◆</span><strong id="gemBalance">— Gem</strong></div>
+    <button type="button" id="cruneChatToggle" class="crune-chat-toggle" onclick="toggleCruneChat()" aria-pressed="false" hidden>チャットを表示</button>
 </div>
 
 
@@ -112,7 +113,7 @@
             <div id="gameSubmenu" class="sidebarGameSubmenu" hidden>
                 <button type="button" id="sidebarSlotButton" onclick="openMiniGame('slot')">スロット</button>
                 <button type="button" id="sidebarCruneButton" onclick="openMiniGame('crune')">クルーン</button>
-                <button type="button" id="cruneChatToggle" class="crune-chat-toggle" onclick="toggleCruneChat()" aria-pressed="false" hidden>チャットを表示</button>
+
             </div>
         </div>
         <button id="accountMenuBtn" class="sidebarAccountButton" type="button" onclick="openAccountEntry()">
