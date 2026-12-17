@@ -10,7 +10,7 @@ const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem poc
 let activeBall = null;
 let highlightedHole = -1;
 let jpCelebrationStart = 0;
-let jackpotBalance = 1000;
+let jackpotBalance = 10000;
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
@@ -531,7 +531,7 @@ async function play(){
         if(!wallet?.claimJackpot) throw new Error("JPウォレットが見つかりません。");
         const payout = await wallet.claimJackpot();
         earnedGem += payout.jackpot;
-        jackpotBalance = 1000;
+        jackpotBalance = 10000;
         jpCelebrationStart = performance.now();
         message.textContent="JP獲得！ "+payout.jackpot.toLocaleString("ja-JP",{minimumFractionDigits:2,maximumFractionDigits:2})+" Gem！";
       }else{
