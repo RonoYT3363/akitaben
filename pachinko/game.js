@@ -515,46 +515,12 @@ async function play(){
 
       }
     }else if(stage===2){
-      if(result===0){
-        message.textContent="JPC突入！";
-        await addJackpot(100);
-
-        await new Promise(resolve=>setTimeout(resolve,700));
-        currentStage=3;
-        renderSideInfo();
-
-        const jpcResult=await simulatePhysicalDrop();
-        if(jpcResult===null){
-          message.textContent="JPCで玉が出口に届かなかったよ。";
-
-
-          return;
-        }
-        const reward=jpcRewards[jpcResult];
-        if(reward==="JP"){
-          const jackpotResult = await wallet.claimJackpot();
-          jackpotBalance = 1000;
-          jpCelebrationStart = performance.now();
-          message.textContent="JP獲得！ "+jackpotResult.jackpot.toLocaleString()+" Gem！";
-
-
-        }else{
-          earnedGem+=reward;
-          await creditReward(reward);
-          message.textContent=reward+" Gem獲得！";
-
-
-        }
-        currentStage=0;
-        renderSideInfo();
-      }else{
-        earnedGem+=20;
-        await creditReward(20);
-        message.textContent="20 Gem獲得！";
-
-
-        currentStage=0;
-      }
+      const reward = result === 0 ? 100 : 20;
+      earnedGem += reward;
+      await creditReward(reward);
+      currentStage=0;
+      renderSideInfo();
+      message.textContent=reward+" Gem獲得！";
     }
   }finally{
     activeBall=null;
