@@ -2,7 +2,7 @@
   "use strict";
   const PRIZES = [
     { tier: "N", label: "Gem", key: null, amount: 1, weight: 90000 },
-    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 9700 },
+    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 1, weight: 9700 },
     { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 240 },
     { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 50 },
     { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 10 }
