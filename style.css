@@ -4365,17 +4365,12 @@ body.game-page-active #gamePage #miniGameFrame {
 }
 
 
-/* クルーン画面：ゲームiframeとコメント欄を横並び。重ね合わせない */
+/* クルーン本体は従来どおり全幅を維持し、コメント欄はゲームの下に配置 */
 #gamePage.gameHubPage.is-crune-layout {
-  display:grid !important;
-  grid-template-columns:minmax(0,860px) 290px;
-  gap:16px;
-  justify-content:center;
-  align-items:stretch;
+  display:block !important;
 }
 #gamePage.is-crune-layout #miniGameFrame {
-  grid-column:1;
-  grid-row:1;
+  display:block;
   width:100%;
   height:100%;
   min-width:0;
@@ -4383,12 +4378,12 @@ body.game-page-active #gamePage #miniGameFrame {
 #gamePage.is-crune-layout .say-crune-chat {
   position:relative;
   inset:auto;
-  grid-column:2;
-  grid-row:1;
-  width:290px;
-  height:100%;
+  width:100%;
+  max-width:860px;
+  height:260px;
   min-width:0;
   min-height:0;
+  margin:16px auto 0;
   display:flex;
   flex-direction:column;
   overflow:hidden;
@@ -4413,9 +4408,3 @@ body.game-page-active #gamePage #miniGameFrame {
 #gamePage.is-crune-layout .crune-chat-form button { border:0; border-radius:8px; padding:0 12px; color:#251b08; background:#d8b45e; font-weight:800; cursor:pointer; }
 #gamePage.is-crune-layout .crune-chat-form button:disabled { opacity:.5; cursor:wait; }
 #gamePage.is-crune-layout .crune-chat-note { margin:0; padding:0 11px 9px; color:#b9ad91; font-size:10px; }
-/* 横幅が足りない場合はコメント欄を隠し、ゲームに重ねたり縮小したりしない */
-@media(max-width:1180px) {
-  #gamePage.is-crune-layout .say-crune-chat { display:none !important; }
-  #gamePage.is-crune-layout { display:block !important; }
-  #gamePage.is-crune-layout #miniGameFrame { width:100%; }
-}
