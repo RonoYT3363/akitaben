@@ -888,10 +888,12 @@ function switchMiniGame(game) {
     activeMiniGame = game;
     const slotMount = document.getElementById("slotGameMount");
     const frame = document.getElementById("miniGameFrame");
+    const cruneChat = document.getElementById("say-crune-chat");
     const slotTab = document.getElementById("sidebarSlotButton");
     const cruneTab = document.getElementById("sidebarCruneButton");
     if (slotMount) slotMount.hidden = game !== "slot";
     if (frame) frame.hidden = game !== "crune";
+    if (cruneChat) cruneChat.hidden = game !== "crune";
     if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
         frame.src = "pachinko/index.html?embedded=1";
     }
