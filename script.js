@@ -893,6 +893,8 @@ function switchMiniGame(game) {
     const cruneTab = document.getElementById("sidebarCruneButton");
     if (slotMount) slotMount.hidden = game !== "slot";
     if (frame) frame.hidden = game !== "crune";
+    const gamePage = document.getElementById("gamePage");
+    if (gamePage) gamePage.classList.toggle("is-crune-layout", game === "crune");
     if (cruneChat) cruneChat.hidden = game !== "crune";
     if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
         frame.src = "pachinko/index.html?embedded=1";
