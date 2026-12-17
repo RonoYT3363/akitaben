@@ -161,7 +161,7 @@ function drawBowl(now = performance.now()) {
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0) || (currentStage === 2 && i === 5);
+    const isNext = (currentStage === 0 && i % 2 === 0) || (currentStage === 1 && i === 0) || (currentStage === 2 && i === 5);
     const isJpc = false;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
@@ -482,7 +482,7 @@ async function play(){
     }
 
     if(stage===0){
-      if(result < 5){
+      if(result % 2 === 0){
         currentStage=1;
         renderSideInfo();
         message.textContent="NEXT！第2クルーンへ";
