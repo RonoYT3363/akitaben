@@ -883,15 +883,44 @@ function setupProfilePhotoPicker() {
 
 
 let activeMiniGame = "slot";
+let cruneChatOpen = false;
+function toggleCruneChat() {
+    if (activeMiniGame !== "crune") return;
+    cruneChatOpen = !cruneChatOpen;
+    const gamePage = document.getElementById("gamePage");
+    const chat = document.getElementById("say-crune-chat");
+    const toggle = document.getElementById("cruneChatToggle");
+    if (gamePage) gamePage.classList.toggle("chat-open", cruneChatOpen);
+    if (chat) chat.hidden = !cruneChatOpen;
+    if (toggle) {
+        toggle.textContent = cruneChatOpen ? "チャットを閉じる" : "チャットを表示";
+        toggle.setAttribute("aria-pressed", String(cruneChatOpen));
+    }
+    if (cruneChatOpen) window.dispatchEvent(new Event("say:crune-chat-open"));
+}
 function switchMiniGame(game) {
     if (game !== "slot" && game !== "crune") return;
     activeMiniGame = game;
     const slotMount = document.getElementById("slotGameMount");
     const frame = document.getElementById("miniGameFrame");
+    const cruneChat = document.getElementById("say-crune-chat");
     const slotTab = document.getElementById("sidebarSlotButton");
     const cruneTab = document.getElementById("sidebarCruneButton");
     if (slotMount) slotMount.hidden = game !== "slot";
     if (frame) frame.hidden = game !== "crune";
+    const gamePage = document.getElementById("gamePage");
+    if (gamePage) {
+        gamePage.classList.toggle("is-crune-layout", game === "crune");
+        gamePage.classList.remove("chat-open");
+    }
+    cruneChatOpen = false;
+    if (cruneChat) cruneChat.hidden = true;
+    const chatToggle = document.getElementById("cruneChatToggle");
+    if (chatToggle) {
+        chatToggle.hidden = game !== "crune";
+        chatToggle.textContent = "チャットを表示";
+        chatToggle.setAttribute("aria-pressed", "false");
+    }
     if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
         frame.src = "pachinko/index.html?embedded=1";
     }
@@ -946,6 +975,14 @@ function showPage(id) {
         if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
     }
     document.body.classList.toggle("game-page-active", id === "gamePage");
+    if (id !== "gamePage") {
+        const gamePage = document.getElementById("gamePage");
+        if (gamePage) gamePage.classList.remove("is-crune-layout");
+        const cruneChat = document.getElementById("say-crune-chat");
+        if (cruneChat) cruneChat.hidden = true;
+        const chatToggle = document.getElementById("cruneChatToggle");
+        if (chatToggle) chatToggle.hidden = true;
+    }
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });

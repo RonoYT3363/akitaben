@@ -4363,3 +4363,248 @@ body.game-page-active #gamePage #miniGameFrame {
   background-clip:text;
   color:transparent !important;
 }
+
+
+
+/* クルーンは通常時フルサイズ。チャットON時のみ左右2分割 */
+#gamePage.gameHubPage.is-crune-layout { display:block !important; }
+#gamePage.is-crune-layout #miniGameFrame {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+}
+#topRight .crune-chat-toggle {
+  display:block;
+  width:calc(100% - 8px) !important;
+  min-width:0 !important;
+  min-height:42px !important;
+  height:42px !important;
+  margin:10px 4px 0 !important;
+  padding:0 14px !important;
+  border:1px solid color-mix(in srgb, var(--primary-color) 42%, var(--border-color)) !important;
+  border-radius:10px !important;
+  background:var(--surface-color) !important;
+  color:var(--text-main) !important;
+  box-shadow:0 2px 8px #00000012 !important;
+  font:700 13px/1.2 "Noto Sans JP",system-ui,sans-serif !important;
+  text-align:center !important;
+  white-space:nowrap;
+  transform:none !important;
+  cursor:pointer;
+}
+#topRight .crune-chat-toggle[hidden] { display:none !important; }
+#topRight { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+#gamePage.is-crune-layout .crune-chat-toggle[hidden] { display:none !important; }
+#gamePage.is-crune-layout .say-crune-chat {
+  display:none;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  width:100%;
+  margin:0;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #66532d;
+  border-radius:14px;
+  color:#f7f0df;
+  background:#17140f;
+  box-shadow:0 8px 26px #0005;
+  font-family:"Noto Sans JP",system-ui,sans-serif;
+}
+#gamePage.is-crune-layout.chat-open {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  gap:12px;
+  align-items:stretch;
+}
+#gamePage.is-crune-layout.chat-open #miniGameFrame {
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  height:100%;
+}
+#gamePage.is-crune-layout.chat-open .say-crune-chat {
+  display:flex;
+  grid-column:2;
+  grid-row:1;
+  flex-direction:column;
+}
+#gamePage.is-crune-layout .say-crune-chat[hidden] { display:none !important; }
+#gamePage.is-crune-layout .say-crune-chat-header { display:flex; align-items:center; justify-content:flex-end; padding:10px 14px; border-bottom:1px solid #514329; }
+#gamePage.is-crune-layout .say-crune-chat-header strong { font-size:13px; font-weight:700; }
+#gamePage.is-crune-layout .crune-chat-messages { flex:1; min-height:0; overflow-y:auto; padding:12px; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+#gamePage.is-crune-layout .crune-chat-line { margin:0 0 6px; color:#eee4cd; white-space:pre-wrap; }
+#gamePage.is-crune-layout .crune-chat-name { color:#e5c477; font-weight:800; }
+#gamePage.is-crune-layout .crune-chat-placeholder { margin:0; color:#b9ad91; }
+#gamePage.is-crune-layout .crune-chat-form { display:flex; gap:7px; padding:10px; border-top:1px solid #514329; }
+#gamePage.is-crune-layout .crune-chat-form input { flex:1; min-width:0; width:0; padding:9px 10px; border:1px solid #66532d; border-radius:8px; outline:none; color:#f7f0df; background:#100e0a; font:inherit; font-size:13px; }
+#gamePage.is-crune-layout .crune-chat-form input:focus { border-color:#d8b45e; }
+#gamePage.is-crune-layout .crune-chat-form button { border:0; border-radius:8px; padding:0 12px; color:#251b08; background:#d8b45e; font-weight:800; cursor:pointer; }
+#gamePage.is-crune-layout .crune-chat-form button:disabled { opacity:.5; cursor:wait; }
+#gamePage.is-crune-layout .crune-chat-note { margin:0; padding:0 11px 9px; color:#b9ad91; font-size:10px; }
+body.game-page-active #main:has(#gamePage.is-crune-layout) {
+  overflow:hidden !important;
+}
+body.game-page-active #gamePage.gameHubPage.is-crune-layout {
+  height:100% !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
+  height:100% !important;
+  min-height:0 !important;
+}
+
+
+/* ユーザー名・Gem・チャットの3要素をまとめて少し右へ移動 */
+#topRight {
+  transform: translateX(12px) !important;
+}
+@media (max-width: 600px) {
+  #topRight {
+    transform: translateX(6px) !important;
+  }
+}
+
+
+/* クルーンチャット：入力欄と送信ボタンを一体感のある操作エリアに */
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form {
+  display:flex !important;
+  align-items:center !important;
+  gap:9px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+  padding:12px 12px 10px !important;
+  border-top:1px solid rgba(255,255,255,.09) !important;
+  background:#171b23 !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form input#crune-chat-input {
+  display:block !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  width:0 !important;
+  height:42px !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:0 14px !important;
+  border:1px solid #3a4352 !important;
+  border-radius:11px !important;
+  outline:none !important;
+  background:#222936 !important;
+  color:#f3f5f8 !important;
+  box-shadow:none !important;
+  font:400 13px/1.4 "Noto Sans JP",system-ui,sans-serif !important;
+  transition:border-color .15s ease, background .15s ease, box-shadow .15s ease !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form input#crune-chat-input::placeholder {
+  color:#929baa !important;
+  opacity:1 !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form input#crune-chat-input:focus {
+  border-color:#7398e8 !important;
+  background:#252e3d !important;
+  box-shadow:0 0 0 3px rgba(115,152,232,.16) !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send {
+  display:inline-flex !important;
+  flex:0 0 68px !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:68px !important;
+  min-width:68px !important;
+  height:42px !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:0 10px !important;
+  border:1px solid #7899df !important;
+  border-radius:11px !important;
+  background:#7899df !important;
+  color:#111827 !important;
+  box-shadow:0 2px 7px rgba(0,0,0,.18) !important;
+  font:700 13px/1 "Noto Sans JP",system-ui,sans-serif !important;
+  letter-spacing:.02em !important;
+  white-space:nowrap !important;
+  cursor:pointer !important;
+  transition:background .15s ease, border-color .15s ease, transform .15s ease, opacity .15s ease !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:hover:not(:disabled) {
+  border-color:#91adf0 !important;
+  background:#91adf0 !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:active:not(:disabled) {
+  transform:translateY(1px) !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:disabled {
+  opacity:.48 !important;
+  cursor:not-allowed !important;
+  box-shadow:none !important;
+}
+@media (max-width:700px) {
+  #gamePage.is-crune-layout .say-crune-chat .crune-chat-form {
+    gap:7px !important;
+    padding:9px !important;
+  }
+  #gamePage.is-crune-layout .say-crune-chat .crune-chat-form input#crune-chat-input {
+    padding:0 10px !important;
+    font-size:12px !important;
+  }
+  #gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send {
+    flex-basis:60px !important;
+    width:60px !important;
+    min-width:60px !important;
+    font-size:12px !important;
+  }
+}
+
+
+/* クルーンチャット送信：DMと同じ丸型の上矢印 */
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send {
+  display:grid !important;
+  place-items:center !important;
+  flex:0 0 42px !important;
+  width:42px !important;
+  min-width:42px !important;
+  height:42px !important;
+  min-height:42px !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:var(--say-gold, #d8b45e) !important;
+  color:#211b10 !important;
+  box-shadow:0 2px 7px rgba(0,0,0,.12) !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send svg {
+  display:block !important;
+  width:21px !important;
+  height:21px !important;
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:2.2 !important;
+  stroke-linecap:round !important;
+  stroke-linejoin:round !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:hover:not(:disabled) {
+  background:var(--say-gold-deep, #b88d36) !important;
+  color:#fff !important;
+  transform:translateY(-1px) !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:active:not(:disabled) {
+  transform:scale(.96) !important;
+}
+#gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send:disabled {
+  opacity:.48 !important;
+  cursor:not-allowed !important;
+  box-shadow:none !important;
+}
+@media(max-width:700px) {
+  #gamePage.is-crune-layout .say-crune-chat .crune-chat-form button#crune-chat-send {
+    flex-basis:38px !important;
+    width:38px !important;
+    min-width:38px !important;
+    height:38px !important;
+    min-height:38px !important;
+  }
+}

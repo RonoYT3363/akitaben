@@ -10,7 +10,7 @@ const stage2Rewards = [null, 1, 1, 1, 1, 50, 1, 1, 1, 1]; // Remove 5/20 Gem poc
 let activeBall = null;
 let highlightedHole = -1;
 let jpCelebrationStart = 0;
-let jackpotBalance = 1000;
+let jackpotBalance = 10000;
 
 const CENTER = { x: 360, y: 232 };
 const WALL_RADIUS = 0.91;
@@ -60,7 +60,7 @@ async function refreshJackpotBalance() {
 async function addJackpot(baseAmount) {
   const wallet = getWallet();
   if (!wallet?.contributeJackpot) throw new Error("JPウォレットが見つかりません。");
-  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount));
+  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount) * 5);
   drawBowl();
   return jackpotBalance;
 }
@@ -161,11 +161,11 @@ function drawBowl(now = performance.now()) {
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0);
+    const isNext = (currentStage === 0 && i % 2 === 0) || (currentStage === 1 && i === 0) || (currentStage === 2 && i === 5);
     const isJpc = false;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
-      currentStage === 2 ? (i === 0 ? 100 : 20) :
+      currentStage === 2 ? (i === 0 ? 100 : i === 5 ? null : 20) :
       currentStage === 3 && !isJp ? jpcRewards[i] : null;
     const isJackpot = (currentStage === 1 && gemReward === 50) || (currentStage === 2 && gemReward === 100);
 
@@ -212,7 +212,7 @@ function drawBowl(now = performance.now()) {
     ctx.textAlign="center"; ctx.textBaseline="middle";
     const label = currentStage === 0 ? (isNext ? "NEXT" : "OUT") :
       currentStage === 1 ? (isNext ? "NEXT" : gemReward + "G") :
-      currentStage === 2 ? gemReward + "G" :
+      currentStage === 2 ? (isNext ? "NEXT" : gemReward + "G") :
       (isJp ? "JP" : gemReward + "G");
     if(isJp){
       ctx.save();
@@ -482,7 +482,7 @@ async function play(){
     }
 
     if(stage===0){
-      if(result < 5){
+      if(result % 2 === 0){
         currentStage=1;
         renderSideInfo();
         message.textContent="NEXT！第2クルーンへ";
@@ -513,12 +513,37 @@ async function play(){
 
       }
     }else if(stage===2){
-      const reward = result === 0 ? 100 : 20;
-      earnedGem += reward;
-      await creditReward(reward);
+      if(result===5){
+        currentStage=3;
+        renderSideInfo();
+        message.textContent="NEXT！JPCへ";
+      }else{
+        const reward = result === 0 ? 100 : 20;
+        earnedGem += reward;
+        await creditReward(reward);
+        currentStage=0;
+        renderSideInfo();
+        message.textContent=reward+" Gem獲得！";
+      }
+    }else if(stage===3){
+      if(result===0){
+        const wallet = getWallet();
+        if(!wallet?.claimJackpot) throw new Error("JPウォレットが見つかりません。");
+        const payout = await wallet.claimJackpot();
+        earnedGem += payout.jackpot;
+        jackpotBalance = 10000;
+        jpCelebrationStart = performance.now();
+        message.textContent="JP獲得！ "+payout.jackpot.toLocaleString("ja-JP",{minimumFractionDigits:2,maximumFractionDigits:2})+" Gem！";
+      }else{
+        const reward = jpcRewards[result];
+        earnedGem += reward;
+        const wallet = getWallet();
+        if(!wallet?.credit) throw new Error("Gemウォレットが見つかりません。");
+        await wallet.credit(reward);
+        message.textContent=reward+" Gem獲得！";
+      }
       currentStage=0;
       renderSideInfo();
-      message.textContent=reward+" Gem獲得！";
     }
   }finally{
     activeBall=null;
