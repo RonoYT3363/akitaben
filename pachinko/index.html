@@ -14,25 +14,8 @@
       <button class="launch-button" id="launch-button" type="button">START！</button>
     </section>
   </main>
-  <aside class="crune-chat" aria-label="クルーンチャット">
-    <button class="crune-chat-toggle" id="crune-chat-toggle" type="button" aria-expanded="false">チャット</button>
-    <section class="crune-chat-panel" id="crune-chat-panel" hidden aria-label="クルーンチャット">
-      <header class="crune-chat-header">
-        <strong>クルーンチャット</strong>
-        <button id="crune-chat-close" type="button" aria-label="チャットを閉じる">×</button>
-      </header>
-      <div class="crune-chat-messages" id="crune-chat-messages" aria-live="polite">
-        <p class="crune-chat-placeholder">メッセージを読み込み中...</p>
-      </div>
-      <form class="crune-chat-form" id="crune-chat-form">
-        <input id="crune-chat-input" type="text" maxlength="200" autocomplete="off" placeholder="メッセージを入力..." aria-label="メッセージ">
-        <button type="submit" id="crune-chat-send">送信</button>
-      </form>
-      <p class="crune-chat-note" id="crune-chat-note">ログインすると参加できます（200文字まで）</p>
-    </section>
-  </aside>
+
   <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-game");</script>
   <script type="module" src="./game.js"></script>
-  <script type="module" src="./chat.js"></script>
 </body>
 </html>
