@@ -4457,3 +4457,14 @@ body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
   height:100% !important;
   min-height:0 !important;
 }
+
+
+/* ユーザー名・Gem・チャットの3要素をまとめて少し右へ移動 */
+#topRight {
+  transform: translateX(12px) !important;
+}
+@media (max-width: 600px) {
+  #topRight {
+    transform: translateX(6px) !important;
+  }
+}
