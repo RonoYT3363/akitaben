@@ -950,6 +950,12 @@ function showPage(id) {
         if(dmTypingUnsubscribe){dmTypingUnsubscribe();dmTypingUnsubscribe=null;}
     }
     document.body.classList.toggle("game-page-active", id === "gamePage");
+    if (id !== "gamePage") {
+        const gamePage = document.getElementById("gamePage");
+        if (gamePage) gamePage.classList.remove("is-crune-layout");
+        const cruneChat = document.getElementById("say-crune-chat");
+        if (cruneChat) cruneChat.hidden = true;
+    }
     document.querySelectorAll(".page").forEach(page => {
         page.style.display = "none";
     });
