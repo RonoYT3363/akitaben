@@ -4432,9 +4432,8 @@ body.game-page-active #gamePage #miniGameFrame {
   flex-direction:column;
 }
 #gamePage.is-crune-layout .say-crune-chat[hidden] { display:none !important; }
-#gamePage.is-crune-layout .say-crune-chat-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #514329; }
-#gamePage.is-crune-layout .say-crune-chat-header strong { font-size:14px; }
-#gamePage.is-crune-layout .say-crune-chat-header span { color:#f87171; font-size:10px; font-weight:900; letter-spacing:.12em; }
+#gamePage.is-crune-layout .say-crune-chat-header { display:flex; align-items:center; justify-content:flex-end; padding:10px 14px; border-bottom:1px solid #514329; }
+#gamePage.is-crune-layout .say-crune-chat-header strong { font-size:13px; font-weight:700; }
 #gamePage.is-crune-layout .crune-chat-messages { flex:1; min-height:0; overflow-y:auto; padding:12px; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
 #gamePage.is-crune-layout .crune-chat-line { margin:0 0 6px; color:#eee4cd; white-space:pre-wrap; }
 #gamePage.is-crune-layout .crune-chat-name { color:#e5c477; font-weight:800; }
