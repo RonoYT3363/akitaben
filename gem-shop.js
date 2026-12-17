@@ -2,9 +2,9 @@
   "use strict";
   const PRIZES = [
     { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 7000 },
-    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 2700 },
-    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 150 },
-    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 1, weight: 40 },
+    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 2900 },
+    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 70 },
+    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 1, weight: 20 },
     { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 10 }
   ];
   let drawing = false;
