@@ -1,16 +1,16 @@
 (() => {
   "use strict";
   const PRIZES = [
-    { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 7000 },
-    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 2700 },
-    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 200 },
-    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 75 },
-    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 25 }
+    { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 90000 },
+    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 9700 },
+    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 240 },
+    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 50 },
+    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 10 }
   ];
   let drawing = false;
   function getUser() { try { return JSON.parse(localStorage.getItem("user") || "null"); } catch (_) { return null; } }
   function drawPrize() {
-    const roll = Math.floor(Math.random() * 10000);
+    const roll = Math.floor(Math.random() * 100000);
     let total = 0;
     for (const prize of PRIZES) { total += prize.weight; if (roll < total) return prize; }
     return PRIZES[0];
