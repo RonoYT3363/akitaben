@@ -1,48 +1,47 @@
-const toggle = document.getElementById("crune-chat-toggle");
-const panel = document.getElementById("crune-chat-panel");
-const closeButton = document.getElementById("crune-chat-close");
+// SAY クルーン共通コメント欄（親ページで動作）
 const messagesEl = document.getElementById("crune-chat-messages");
 const form = document.getElementById("crune-chat-form");
 const input = document.getElementById("crune-chat-input");
 const sendButton = document.getElementById("crune-chat-send");
 const note = document.getElementById("crune-chat-note");
 
-let unsubscribeMessages = null;
-let lastSentAt = 0;
 const CHAT_COLLECTION = "cruneChatMessages";
 const MAX_MESSAGE_LENGTH = 200;
-
-function setChatOpen(open) {
-  panel.hidden = !open;
-  toggle.setAttribute("aria-expanded", String(open));
-  toggle.textContent = open ? "チャットを閉じる" : "チャット";
-  if (open) {
-    input.focus();
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-}
-toggle.addEventListener("click", () => setChatOpen(panel.hidden));
-closeButton.addEventListener("click", () => setChatOpen(false));
+let unsubscribeMessages = null;
+let initializing = false;
+let activeUserId = "";
+let lastSentAt = 0;
 
 function getUser() {
   try {
     if (typeof window.SayIsLoggedIn === "function" && !window.SayIsLoggedIn()) return null;
     const raw = window.localStorage.getItem("user");
     const user = raw ? JSON.parse(raw) : null;
-    return user && user.docId && user.nickname ? user : null;
-  } catch (_) {
+    if (!user?.docId || !user?.nickname) return null;
+    return { id: String(user.docId), nickname: String(user.nickname).slice(0, 30) };
+  } catch {
     return null;
   }
 }
 
-function showNotice(message) {
-  note.textContent = message;
+function setNotice(message) {
+  if (note) note.textContent = message;
+}
+
+function setSendingEnabled(enabled) {
+  if (input) input.disabled = !enabled;
+  if (sendButton) sendButton.disabled = !enabled;
 }
 
 function renderMessages(snapshot) {
+  if (!messagesEl) return;
   const entries = [];
-  snapshot.forEach(docSnap => entries.push(docSnap.data()));
+  snapshot.forEach(docSnap => entries.push({ id: docSnap.id, ...docSnap.data() }));
   entries.reverse();
+
+  const wasNearBottom =
+    messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+
   messagesEl.replaceChildren();
   if (!entries.length) {
     const empty = document.createElement("p");
@@ -51,26 +50,28 @@ function renderMessages(snapshot) {
     messagesEl.appendChild(empty);
     return;
   }
+
   for (const entry of entries) {
     const line = document.createElement("p");
     line.className = "crune-chat-line";
+
     const name = document.createElement("span");
     name.className = "crune-chat-name";
     name.textContent = String(entry.nickname || "名無し");
-    const body = document.createTextNode("：" + String(entry.text || ""));
-    line.append(name, body);
+
+    line.append(name, document.createTextNode("：" + String(entry.text || "")));
     messagesEl.appendChild(line);
   }
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  if (wasNearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
 async function waitForFirebase() {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    try {
-      const host = window;
-      if (host.db && host.fs && host.fs.onSnapshot && host.fs.addDoc) return host;
-    } catch (_) {}
-    await new Promise(resolve => setTimeout(resolve, 250));
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (window.db && window.fs?.collection && window.fs?.onSnapshot && window.fs?.addDoc) {
+      return { db: window.db, fs: window.fs };
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
   }
   throw new Error("Firebaseに接続できませんでした。");
 }
@@ -78,74 +79,105 @@ async function waitForFirebase() {
 async function initializeChat() {
   const user = getUser();
   if (!user) {
-    messagesEl.textContent = "チャットに参加するにはSAYへログインしてください。";
-    input.disabled = true;
-    sendButton.disabled = true;
-    showNotice("ログイン後にチャットを利用できます。");
+    if (unsubscribeMessages) unsubscribeMessages();
+    unsubscribeMessages = null;
+    activeUserId = "";
+    if (messagesEl) messagesEl.textContent = "チャットに参加するにはSAYへログインしてください。";
+    setSendingEnabled(false);
+    setNotice("ログイン後にコメントできます。");
     return;
   }
+
+  if (unsubscribeMessages && activeUserId === user.id) {
+    setSendingEnabled(true);
+    return;
+  }
+  if (initializing) return;
+  initializing = true;
+
   try {
-    const host = await waitForFirebase();
-    const fs = host.fs;
+    if (unsubscribeMessages) unsubscribeMessages();
+    unsubscribeMessages = null;
+
+    const { db, fs } = await waitForFirebase();
+    const latestUser = getUser();
+    if (!latestUser) {
+      initializing = false;
+      return initializeChat();
+    }
+
     const q = fs.query(
-      fs.collection(host.db, CHAT_COLLECTION),
+      fs.collection(db, CHAT_COLLECTION),
       fs.orderBy("createdAt", "desc"),
       fs.limit(60)
     );
-    unsubscribeMessages = fs.onSnapshot(q, renderMessages, error => {
-      console.error("クルーンチャットの読み込みに失敗:", error);
-      showNotice("メッセージを読み込めませんでした。");
-    });
-    showNotice("ニックネーム：メッセージ（最大200文字）");
+
+    unsubscribeMessages = fs.onSnapshot(
+      q,
+      renderMessages,
+      error => {
+        console.error("クルーンチャット読み込みエラー:", error);
+        setNotice("読み込みに失敗しました。Firestoreの読み取りルールを確認してください。");
+      }
+    );
+    activeUserId = latestUser.id;
+    setSendingEnabled(true);
+    setNotice("全員に公開されるコメントです（最大200文字）。");
   } catch (error) {
     console.error("クルーンチャット初期化エラー:", error);
-    messagesEl.textContent = "チャットに接続できませんでした。";
-    showNotice("通信状態を確認してください。");
-    input.disabled = true;
-    sendButton.disabled = true;
+    if (messagesEl) messagesEl.textContent = "チャットに接続できませんでした。";
+    setSendingEnabled(false);
+    setNotice("接続できません。時間をおいて再度開いてください。");
+  } finally {
+    initializing = false;
   }
 }
 
-form.addEventListener("submit", async event => {
+form?.addEventListener("submit", async event => {
   event.preventDefault();
-  const text = input.value.trim().slice(0, MAX_MESSAGE_LENGTH);
+  const text = String(input?.value || "").trim().slice(0, MAX_MESSAGE_LENGTH);
   if (!text) return;
+
   const user = getUser();
   if (!user) {
-    showNotice("送信するにはログインしてください。");
+    setSendingEnabled(false);
+    setNotice("送信するにはログインしてください。");
     return;
   }
+
   const now = Date.now();
-  if (now - lastSentAt < 900) {
-    showNotice("少し待ってから送信してください。");
+  if (now - lastSentAt < 800) {
+    setNotice("少し待ってから送信してください。");
     return;
   }
-  const host = window;
-  if (!host?.db || !host?.fs) {
-    showNotice("チャットに接続できません。");
+
+  if (!window.db || !window.fs?.addDoc) {
+    setNotice("チャットに接続できません。");
     return;
   }
+
   sendButton.disabled = true;
   try {
-    await host.fs.addDoc(host.fs.collection(host.db, CHAT_COLLECTION), {
-      authorId: String(user.docId),
-      nickname: String(user.nickname).slice(0, 30),
+    await window.fs.addDoc(window.fs.collection(window.db, CHAT_COLLECTION), {
+      authorId: user.id,
+      nickname: user.nickname,
       text,
-      createdAt: host.fs.serverTimestamp()
+      createdAt: window.fs.serverTimestamp()
     });
     lastSentAt = Date.now();
     input.value = "";
     input.focus();
-    showNotice("送信しました。");
+    setNotice("送信しました。");
   } catch (error) {
     console.error("クルーンチャット送信エラー:", error);
-    showNotice("送信できませんでした。");
+    setNotice("送信できませんでした。Firestoreの書き込みルールを確認してください。");
   } finally {
     sendButton.disabled = false;
   }
 });
 
-initializeChat();
+// チャットを開いた時に初期化。未ログイン状態からログインした場合も再試行できる。
+window.addEventListener("say:crune-chat-open", initializeChat);
 window.addEventListener("pagehide", () => {
   if (unsubscribeMessages) unsubscribeMessages();
 });
