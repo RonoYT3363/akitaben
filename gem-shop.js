@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const PRIZES = [
-    { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 90000 },
+    { tier: "N", label: "Gem", key: null, amount: 1, weight: 90000 },
     { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 9700 },
     { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 240 },
     { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 50 },
@@ -48,8 +48,12 @@
         const cost = price * 100;
         if (!Number.isSafeInteger(balance) || balance < cost) return { insufficient: true };
         const inventory = { ...(data.shopInventory || {}) };
-        results.forEach(prize => { inventory[prize.key] = Math.max(0, Math.floor(Number(inventory[prize.key] || 0))) + prize.amount; });
-        const nextBalance = balance - cost;
+        let gemReward = 0;
+        results.forEach(prize => {
+          if (prize.key) inventory[prize.key] = Math.max(0, Math.floor(Number(inventory[prize.key] || 0))) + prize.amount;
+          else gemReward += prize.amount;
+        });
+        const nextBalance = balance - cost + gemReward * 100;
         transaction.update(userRef, { gem: nextBalance / 100, shopInventory: inventory });
         return { insufficient: false, balance: nextBalance / 100, inventory };
       });
