@@ -2,10 +2,10 @@
   "use strict";
   const PRIZES = [
     { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 7000 },
-    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 2990 },
-    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 5 },
-    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 1, weight: 4 },
-    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 1 }
+    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 2700 },
+    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 150 },
+    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 1, weight: 40 },
+    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 10 }
   ];
   let drawing = false;
   function getUser() { try { return JSON.parse(localStorage.getItem("user") || "null"); } catch (_) { return null; } }
