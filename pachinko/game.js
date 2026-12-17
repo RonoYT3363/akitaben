@@ -162,7 +162,7 @@ function drawBowl(now = performance.now()) {
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
     const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0);
-    const isJpc = currentStage === 2 && (i === 0 || i === 5);
+    const isJpc = currentStage === 2 && i === 0;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
       currentStage === 2 && !isJpc ? 20 :
@@ -513,7 +513,7 @@ async function play(){
 
       }
     }else if(stage===2){
-      if(result===0||result===5){
+      if(result===0){
         message.textContent="JPC突入！";
         await addJackpot(100);
 
