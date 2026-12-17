@@ -82,10 +82,7 @@ async function creditReward(amount) {
   }
 }
 
-function pocketCount() {
-  if (currentStage === 2) return BASE_POCKET_COUNT + 1;
-  return currentStage === 3 ? JPC_POCKET_COUNT : BASE_POCKET_COUNT;
-}
+function pocketCount() { return currentStage === 3 ? JPC_POCKET_COUNT : BASE_POCKET_COUNT; }
 
 function pocketAngle(index, rotation) {
   return GATE_ANGLE + rotation + index * Math.PI * 2 / pocketCount();
@@ -164,11 +161,11 @@ function drawBowl(now = performance.now()) {
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0) || (currentStage === 2 && i === 1);
+    const isNext = (currentStage === 0 && i < 5) || (currentStage === 1 && i === 0) || (currentStage === 2 && i === 5);
     const isJpc = false;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
-      currentStage === 2 ? (i === 0 ? 100 : i === 1 ? null : 20) :
+      currentStage === 2 ? (i === 0 ? 100 : i === 5 ? null : 20) :
       currentStage === 3 && !isJp ? jpcRewards[i] : null;
     const isJackpot = (currentStage === 1 && gemReward === 50) || (currentStage === 2 && gemReward === 100);
 
@@ -516,7 +513,7 @@ async function play(){
 
       }
     }else if(stage===2){
-      if(result===1){
+      if(result===5){
         currentStage=3;
         renderSideInfo();
         message.textContent="NEXT！JPCへ";
