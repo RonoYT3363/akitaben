@@ -4365,27 +4365,37 @@ body.game-page-active #gamePage #miniGameFrame {
 }
 
 
-/* クルーン本体は従来どおり全幅を維持し、コメント欄はゲームの下に配置 */
-#gamePage.gameHubPage.is-crune-layout {
-  display:block !important;
-}
+
+/* クルーンは通常時フルサイズ。チャットON時のみ左右2分割 */
+#gamePage.gameHubPage.is-crune-layout { display:block !important; }
 #gamePage.is-crune-layout #miniGameFrame {
   display:block;
   width:100%;
   height:100%;
   min-width:0;
 }
+#gamePage.is-crune-layout .crune-chat-toggle {
+  position:fixed;
+  z-index:1000;
+  top:88px;
+  right:18px;
+  padding:8px 13px;
+  border:1px solid #8a713e;
+  border-radius:9px;
+  color:#f7e7bd;
+  background:#282012;
+  font:700 12px "Noto Sans JP",system-ui,sans-serif;
+  cursor:pointer;
+}
+#gamePage.is-crune-layout .crune-chat-toggle[hidden] { display:none !important; }
 #gamePage.is-crune-layout .say-crune-chat {
-  position:relative;
-  inset:auto;
-  width:100%;
-  max-width:860px;
-  height:260px;
+  display:none;
   min-width:0;
   min-height:0;
-  margin:16px auto 0;
-  display:flex;
-  flex-direction:column;
+  height:100%;
+  width:100%;
+  margin:0;
+  position:relative;
   overflow:hidden;
   border:1px solid #66532d;
   border-radius:14px;
@@ -4393,6 +4403,25 @@ body.game-page-active #gamePage #miniGameFrame {
   background:#17140f;
   box-shadow:0 8px 26px #0005;
   font-family:"Noto Sans JP",system-ui,sans-serif;
+}
+#gamePage.is-crune-layout.chat-open {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  gap:12px;
+  align-items:stretch;
+}
+#gamePage.is-crune-layout.chat-open #miniGameFrame {
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  height:100%;
+}
+#gamePage.is-crune-layout.chat-open .say-crune-chat {
+  display:flex;
+  grid-column:2;
+  grid-row:1;
+  flex-direction:column;
 }
 #gamePage.is-crune-layout .say-crune-chat[hidden] { display:none !important; }
 #gamePage.is-crune-layout .say-crune-chat-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #514329; }
@@ -4408,29 +4437,15 @@ body.game-page-active #gamePage #miniGameFrame {
 #gamePage.is-crune-layout .crune-chat-form button { border:0; border-radius:8px; padding:0 12px; color:#251b08; background:#d8b45e; font-weight:800; cursor:pointer; }
 #gamePage.is-crune-layout .crune-chat-form button:disabled { opacity:.5; cursor:wait; }
 #gamePage.is-crune-layout .crune-chat-note { margin:0; padding:0 11px 9px; color:#b9ad91; font-size:10px; }
-
-
-/* クルーン画面ではゲームの元の表示高を保ち、下のコメント欄までスクロール可能にする */
 body.game-page-active #main:has(#gamePage.is-crune-layout) {
-  overflow-y:auto !important;
-  overflow-x:hidden !important;
+  overflow:hidden !important;
 }
 body.game-page-active #gamePage.gameHubPage.is-crune-layout {
-  height:auto !important;
+  height:100% !important;
   min-height:0 !important;
-  overflow:visible !important;
+  overflow:hidden !important;
 }
 body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
-  display:block !important;
-  width:100% !important;
-  height:calc(100dvh - 82px) !important;
-  min-height:560px !important;
-}
-body.game-page-active #gamePage.is-crune-layout .say-crune-chat {
-  display:flex !important;
-  position:relative !important;
-  width:100% !important;
-  max-width:860px !important;
-  height:260px !important;
-  margin:16px auto 20px !important;
+  height:100% !important;
+  min-height:0 !important;
 }
