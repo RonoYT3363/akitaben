@@ -4375,16 +4375,29 @@ body.game-page-active #gamePage #miniGameFrame {
   min-width:0;
 }
 #gamePage.is-crune-layout .crune-chat-toggle {
-  position:fixed;
+  position:fixed !important;
   z-index:1000;
   top:88px;
   right:18px;
-  padding:8px 13px;
-  border:1px solid #8a713e;
-  border-radius:9px;
-  color:#f7e7bd;
-  background:#282012;
-  font:700 12px "Noto Sans JP",system-ui,sans-serif;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:max-content;
+  height:30px !important;
+  min-height:30px !important;
+  padding:0 11px !important;
+  margin:0 !important;
+  border:1px solid #8a713e !important;
+  border-radius:8px !important;
+  color:#f7e7bd !important;
+  background:#282012 !important;
+  box-shadow:none !important;
+  font:600 11px/1 "Noto Sans JP",system-ui,sans-serif !important;
+  letter-spacing:0 !important;
+  white-space:nowrap;
+  transform:none !important;
   cursor:pointer;
 }
 #gamePage.is-crune-layout .crune-chat-toggle[hidden] { display:none !important; }
