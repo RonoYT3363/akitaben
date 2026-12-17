@@ -896,6 +896,7 @@ function toggleCruneChat() {
         toggle.textContent = cruneChatOpen ? "チャットを閉じる" : "チャットを表示";
         toggle.setAttribute("aria-pressed", String(cruneChatOpen));
     }
+    if (cruneChatOpen) window.dispatchEvent(new Event("say:crune-chat-open"));
 }
 function switchMiniGame(game) {
     if (game !== "slot" && game !== "crune") return;
