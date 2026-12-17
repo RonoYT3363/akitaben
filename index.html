@@ -140,6 +140,15 @@
                 </section>
             </section>
             <iframe id="miniGameFrame" class="miniGameFrame" src="pachinko/index.html?embedded=1" title="SAYクルーンゲーム" loading="lazy" hidden></iframe>
+            <aside class="say-crune-chat" id="say-crune-chat" aria-label="クルーンコメント欄" hidden>
+              <header class="say-crune-chat-header"><strong>クルーン コメント</strong><span>LIVE</span></header>
+              <div class="crune-chat-messages" id="crune-chat-messages" aria-live="polite"><p class="crune-chat-placeholder">メッセージを読み込み中...</p></div>
+              <form class="crune-chat-form" id="crune-chat-form">
+                <input id="crune-chat-input" type="text" maxlength="200" autocomplete="off" placeholder="コメントを入力..." aria-label="コメント">
+                <button type="submit" id="crune-chat-send">送信</button>
+              </form>
+              <p class="crune-chat-note" id="crune-chat-note">ログインすると参加できます（200文字まで）</p>
+            </aside>
         </div>
 
         <div id="gemShopPage" class="page gemShopPage" style="display:none;">
@@ -334,6 +343,7 @@ window.fs = {
 <script src="group-chat.js?v=say-group-chat-20261207-1"></script>
 <script src="gem-wallet.js?v=say-gem-wallet-20261215-1"></script>
 <script src="gem-shop.js?v=say-gacha-rarity-colors-20261215-1"></script>
+<script type="module" src="pachinko/chat.js?v=crune-chat-parent-20261217-1"></script>
 <script src="slot/game.js?v=say-gem-wallet-20261215-1"></script>
 </body>
 </html>
