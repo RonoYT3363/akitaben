@@ -77,7 +77,7 @@
 
 
   const JACKPOT_REF = () => window.fs.doc(window.db, "gameState", "jackpot");
-  const INITIAL_JACKPOT_HUNDREDTHS = 100000;
+  const INITIAL_JACKPOT_HUNDREDTHS = 1000000;
 
   function readJackpotHundredths(data) {
     if (Number.isSafeInteger(data?.balanceHundredths)) {
