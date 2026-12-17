@@ -26,7 +26,7 @@ closeButton.addEventListener("click", () => setChatOpen(false));
 
 function getUser() {
   try {
-    if (window.parent && typeof window.parent.SayIsLoggedIn === "function" && !window.parent.SayIsLoggedIn()) return null;
+    if (typeof window.SayIsLoggedIn === "function" && !window.SayIsLoggedIn()) return null;
     const raw = window.localStorage.getItem("user");
     const user = raw ? JSON.parse(raw) : null;
     return user && user.docId && user.nickname ? user : null;
@@ -67,8 +67,8 @@ function renderMessages(snapshot) {
 async function waitForFirebase() {
   for (let attempt = 0; attempt < 40; attempt++) {
     try {
-      const host = window.parent;
-      if (host && host.db && host.fs && host.fs.onSnapshot && host.fs.addDoc) return host;
+      const host = window;
+      if (host.db && host.fs && host.fs.onSnapshot && host.fs.addDoc) return host;
     } catch (_) {}
     await new Promise(resolve => setTimeout(resolve, 250));
   }
@@ -120,7 +120,7 @@ form.addEventListener("submit", async event => {
     showNotice("少し待ってから送信してください。");
     return;
   }
-  const host = window.parent;
+  const host = window;
   if (!host?.db || !host?.fs) {
     showNotice("チャットに接続できません。");
     return;
