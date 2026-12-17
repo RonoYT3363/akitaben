@@ -4363,3 +4363,32 @@ body.game-page-active #gamePage #miniGameFrame {
   background-clip:text;
   color:transparent !important;
 }
+
+
+/* クルーンのコメント欄：SAY側の空きスペースに配置。iframe内のゲーム寸法は変更しない */
+#gamePage.gameHubPage { position:relative; }
+#gamePage .say-crune-chat {
+  position:absolute; z-index:8; top:12px; right:12px; bottom:12px;
+  width:clamp(230px,25vw,310px); display:flex; flex-direction:column;
+  min-height:0; overflow:hidden; border:1px solid #66532d; border-radius:14px;
+  color:#f7f0df; background:#17140f; box-shadow:0 8px 26px #0005;
+  font-family:"Noto Sans JP",system-ui,sans-serif;
+}
+#gamePage .say-crune-chat[hidden] { display:none !important; }
+.say-crune-chat-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #514329; }
+.say-crune-chat-header strong { font-size:14px; }
+.say-crune-chat-header span { color:#f87171; font-size:10px; font-weight:900; letter-spacing:.12em; }
+#gamePage .say-crune-chat .crune-chat-messages { flex:1; min-height:0; overflow-y:auto; padding:12px; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+#gamePage .say-crune-chat .crune-chat-line { margin:0 0 6px; color:#eee4cd; white-space:pre-wrap; }
+#gamePage .say-crune-chat .crune-chat-name { color:#e5c477; font-weight:800; }
+#gamePage .say-crune-chat .crune-chat-placeholder { margin:0; color:#b9ad91; }
+#gamePage .say-crune-chat .crune-chat-form { display:flex; gap:7px; padding:10px; border-top:1px solid #514329; }
+#gamePage .say-crune-chat .crune-chat-form input { flex:1; min-width:0; width:0; padding:9px 10px; border:1px solid #66532d; border-radius:8px; outline:none; color:#f7f0df; background:#100e0a; font:inherit; font-size:13px; }
+#gamePage .say-crune-chat .crune-chat-form input:focus { border-color:#d8b45e; }
+#gamePage .say-crune-chat .crune-chat-form button { border:0; border-radius:8px; padding:0 12px; color:#251b08; background:#d8b45e; font-weight:800; cursor:pointer; }
+#gamePage .say-crune-chat .crune-chat-form button:disabled { opacity:.5; cursor:wait; }
+#gamePage .say-crune-chat .crune-chat-note { margin:0; padding:0 11px 9px; color:#b9ad91; font-size:10px; }
+@media(max-width:900px) {
+  #gamePage .say-crune-chat { top:auto; left:12px; right:12px; bottom:12px; width:auto; height:min(38vh,300px); }
+  #gamePage #miniGameFrame { height:100%; }
+}
