@@ -4374,31 +4374,36 @@ body.game-page-active #gamePage #miniGameFrame {
   height:100%;
   min-width:0;
 }
-#gamePage.is-crune-layout .crune-chat-toggle {
-  position:fixed !important;
-  z-index:1000;
-  top:88px;
-  right:18px;
-  display:inline-flex !important;
-  align-items:center;
-  justify-content:center;
-  width:auto !important;
+#leftMenu .sidebarGameSubmenu button.crune-chat-toggle {
+  display:block;
+  width:100% !important;
   min-width:0 !important;
-  max-width:max-content;
-  height:30px !important;
   min-height:30px !important;
-  padding:0 11px !important;
-  margin:0 !important;
-  border:1px solid #8a713e !important;
+  height:30px !important;
+  padding:5px 10px 5px 17px !important;
+  margin:2px 0 0 !important;
+  border:1px solid color-mix(in srgb, var(--primary-color) 35%, transparent) !important;
   border-radius:8px !important;
-  color:#f7e7bd !important;
-  background:#282012 !important;
+  background:color-mix(in srgb, var(--primary-color) 7%, var(--surface-color)) !important;
+  color:var(--text-main) !important;
   box-shadow:none !important;
-  font:600 11px/1 "Noto Sans JP",system-ui,sans-serif !important;
-  letter-spacing:0 !important;
+  font:600 11px/1.2 "Noto Sans JP",system-ui,sans-serif !important;
+  text-align:left !important;
   white-space:nowrap;
   transform:none !important;
-  cursor:pointer;
+}
+#leftMenu .sidebarGameSubmenu button.crune-chat-toggle[hidden] { display:none !important; }
+@media (max-width:640px) {
+  #leftMenu .sidebarGameSubmenu button.crune-chat-toggle {
+    width:50px !important;
+    min-height:34px !important;
+    height:auto !important;
+    padding:5px 2px !important;
+    font-size:9px !important;
+    white-space:normal;
+    text-align:center !important;
+  }
+  #leftMenu .sidebarGameSubmenu button.crune-chat-toggle::before { content:none !important; display:none !important; }
 }
 #gamePage.is-crune-layout .crune-chat-toggle[hidden] { display:none !important; }
 #gamePage.is-crune-layout .say-crune-chat {
