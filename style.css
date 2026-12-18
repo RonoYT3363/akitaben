@@ -4669,3 +4669,64 @@ body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
     animation:none !important;
   }
 }
+
+
+/* UR: vivid saturated rainbow frame and lettering */
+.gemGachaRates > div.gemRarityUR,
+.gemGachaResult.gemRarityUR {
+  border:3px solid transparent !important;
+  background:
+    linear-gradient(125deg,#160d2d 0%,#251044 42%,#160d2d 100%) padding-box,
+    linear-gradient(105deg,#ff003c 0%,#ff7a00 13%,#ffe600 26%,#38ff38 40%,#00e5ff 55%,#245bff 69%,#a000ff 83%,#ff00a8 94%,#ff003c 100%) border-box !important;
+  background-size:100% 100%, 260% 260% !important;
+  box-shadow:
+    0 0 8px #ff174d,
+    0 0 18px #ff8a00,
+    0 0 28px #b000ff,
+    0 0 42px rgba(0,210,255,.72),
+    inset 0 0 22px rgba(255,255,255,.12) !important;
+  animation:sayUrRainbowBorder 2.4s linear infinite, sayUrRainbowGlow 1.8s ease-in-out infinite alternate !important;
+}
+.gemGachaRates > div.gemRarityUR::before,
+.gemGachaResult.gemRarityUR::before {
+  background:linear-gradient(112deg,
+    transparent 20%,
+    rgba(255,0,70,.18) 31%,
+    rgba(255,210,0,.34) 39%,
+    rgba(0,255,120,.28) 46%,
+    rgba(0,190,255,.38) 53%,
+    rgba(180,0,255,.3) 60%,
+    transparent 72%) !important;
+  animation:sayUrHologramSweep 2.7s ease-in-out infinite !important;
+}
+.gemGachaRates > div.gemRarityUR b,
+.gemGachaRates > div.gemRarityUR span,
+.gemGachaRates > div.gemRarityUR small,
+.gemGachaResult.gemRarityUR strong,
+.gemGachaResult.gemRarityUR span {
+  background:linear-gradient(90deg,
+    #ff1744 0%,#ff7a00 16%,#ffe600 31%,#35ff45 47%,
+    #00e5ff 62%,#3568ff 77%,#c000ff 90%,#ff28b8 100%) !important;
+  background-size:220% 100% !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent !important;
+  text-shadow:0 0 9px rgba(255,70,190,.5),0 0 17px rgba(40,190,255,.42) !important;
+  animation:sayUrTextRainbow 3s linear infinite !important;
+}
+@keyframes sayUrTextRainbow {
+  from { background-position:0% 50%; }
+  to { background-position:220% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gemGachaRates > div.gemRarityUR,
+  .gemGachaResult.gemRarityUR,
+  .gemGachaRates > div.gemRarityUR::before,
+  .gemGachaResult.gemRarityUR::before,
+  .gemGachaRates > div.gemRarityUR b,
+  .gemGachaRates > div.gemRarityUR span,
+  .gemGachaRates > div.gemRarityUR small,
+  .gemGachaResult.gemRarityUR strong,
+  .gemGachaResult.gemRarityUR span { animation:none !important; }
+}
