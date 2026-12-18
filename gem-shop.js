@@ -1,11 +1,11 @@
 (() => {
   "use strict";
   const PRIZES = [
-    { tier: "N", label: "Gem", key: null, amount: 1, weight: 90000 },
-    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 1, weight: 9700 },
-    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 240 },
-    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 50 },
-    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 10 }
+    { tier: "N", label: "粗品券", key: "consolationTickets", amount: 1, weight: 75000 },
+    { tier: "R", label: "粗品券", key: "consolationTickets", amount: 5, weight: 23000 },
+    { tier: "SR", label: "Y/N質問券", key: "ynQuestionTickets", amount: 1, weight: 1500 },
+    { tier: "SSR", label: "フリー質問券", key: "freeQuestionTickets", amount: 2, weight: 300 },
+    { tier: "UR", label: "命令券", key: "commandTickets", amount: 1, weight: 200 }
   ];
   let drawing = false;
   function getUser() { try { return JSON.parse(localStorage.getItem("user") || "null"); } catch (_) { return null; } }
