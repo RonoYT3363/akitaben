@@ -4608,3 +4608,64 @@ body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
     min-height:38px !important;
   }
 }
+
+
+/* UR rarity: premium rainbow holographic finish */
+.gemGachaRates .gemRarityUR,
+.gemGachaResult.gemRarityUR {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(20,20,34,.96), rgba(38,25,55,.94)) padding-box,
+    linear-gradient(115deg, #ff4d6d, #ffb347, #fff36b, #55e6a5, #52c7ff, #9b7bff, #ff65c8, #ff4d6d) border-box !important;
+  background-size:100% 100%, 300% 300% !important;
+  box-shadow:0 0 10px rgba(255,105,210,.24), 0 0 22px rgba(91,190,255,.16), inset 0 0 16px rgba(255,255,255,.07) !important;
+  animation: sayUrRainbowBorder 5s linear infinite, sayUrRainbowGlow 2.8s ease-in-out infinite alternate;
+}
+.gemGachaRates .gemRarityUR::before,
+.gemGachaResult.gemRarityUR::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-45%;
+  pointer-events:none;
+  background:linear-gradient(115deg, transparent 34%, rgba(255,255,255,.04) 42%, rgba(255,255,255,.38) 49%, rgba(255,255,255,.05) 56%, transparent 64%);
+  transform:translateX(-65%) rotate(12deg);
+  animation:sayUrHologramSweep 3.6s ease-in-out infinite;
+}
+.gemGachaRates .gemRarityUR > *,
+.gemGachaResult.gemRarityUR > * {
+  position:relative;
+  z-index:1;
+}
+.gemGachaRates .gemRarityUR b,
+.gemGachaRates .gemRarityUR span,
+.gemGachaRates .gemRarityUR small,
+.gemGachaResult.gemRarityUR strong,
+.gemGachaResult.gemRarityUR span {
+  color:#fff !important;
+  text-shadow:0 0 5px rgba(255,255,255,.72), 0 0 12px rgba(255,110,220,.55), 0 0 20px rgba(90,190,255,.38);
+}
+@keyframes sayUrRainbowBorder {
+  0% { background-position:0 0, 0% 50%; }
+  100% { background-position:0 0, 100% 50%; }
+}
+@keyframes sayUrRainbowGlow {
+  from { filter:saturate(1.08) brightness(1); }
+  to { filter:saturate(1.35) brightness(1.16); }
+}
+@keyframes sayUrHologramSweep {
+  0%, 18% { transform:translateX(-75%) rotate(12deg); opacity:0; }
+  38% { opacity:.9; }
+  68%, 100% { transform:translateX(75%) rotate(12deg); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gemGachaRates .gemRarityUR,
+  .gemGachaResult.gemRarityUR,
+  .gemGachaRates .gemRarityUR::before,
+  .gemGachaResult.gemRarityUR::before {
+    animation:none !important;
+  }
+}
