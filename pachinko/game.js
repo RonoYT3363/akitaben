@@ -60,7 +60,7 @@ async function refreshJackpotBalance() {
 async function addJackpot(baseAmount) {
   const wallet = getWallet();
   if (!wallet?.contributeJackpot) throw new Error("JPウォレットが見つかりません。");
-  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount) * 5);
+  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount) * 20);
   drawBowl();
   return jackpotBalance;
 }
