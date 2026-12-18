@@ -60,7 +60,7 @@ async function refreshJackpotBalance() {
 async function addJackpot(baseAmount) {
   const wallet = getWallet();
   if (!wallet?.contributeJackpot) throw new Error("JPウォレットが見つかりません。");
-  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount) * 20);
+  jackpotBalance = await wallet.contributeJackpot(randomJackpotIncrement(baseAmount) * 100);
   drawBowl();
   return jackpotBalance;
 }
@@ -161,7 +161,7 @@ function drawBowl(now = performance.now()) {
   const count = pocketCount();
   for(let i=0;i<count;i++){
     const p=pocketPosition(i,rotation);
-    const isNext = (currentStage === 0 && i % 2 === 0) || (currentStage === 1 && i === 3) || (currentStage === 2 && i === 5);
+    const isNext = (currentStage === 0 && i % 2 === 0) || (currentStage === 1 && i % 2 === 1) || (currentStage === 2 && i === 5);
     const isJpc = false;
     const isJp = currentStage === 3 && jpcRewards[i] === "JP";
     const gemReward = currentStage === 1 ? stage2Rewards[i] :
@@ -497,7 +497,7 @@ async function play(){
 
       }
     }else if(stage===1){
-      if(result===3){
+      if(result % 2 === 1){
         currentStage=2;
         message.textContent="NEXT！第3クルーンへ";
 
