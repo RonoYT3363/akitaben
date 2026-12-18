@@ -4730,3 +4730,23 @@ body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
   .gemGachaResult.gemRarityUR strong,
   .gemGachaResult.gemRarityUR span { animation:none !important; }
 }
+
+
+/* UR frame: unmistakable full-spectrum rainbow foil */
+.gemGachaRates > div.gemRarityUR,
+.gemGachaResult.gemRarityUR {
+  border:4px solid transparent !important;
+  background:
+    linear-gradient(135deg,#170b2c 0%,#211039 48%,#170b2c 100%) padding-box,
+    conic-gradient(from var(--say-ur-angle,0deg),
+      #ff003c 0deg,#ff7a00 48deg,#fff000 96deg,#35ff00 144deg,
+      #00f0ff 192deg,#174bff 240deg,#9b00ff 288deg,#ff00a8 336deg,#ff003c 360deg) border-box !important;
+  box-shadow:
+    0 0 7px #ff174d,
+    0 0 15px #ff8a00,
+    0 0 23px #38ff38,
+    0 0 32px #00d9ff,
+    0 0 43px rgba(175,0,255,.9),
+    inset 0 0 18px rgba(255,255,255,.13) !important;
+  animation:sayUrRainbowBorder 2.2s linear infinite, sayUrRainbowGlow 1.6s ease-in-out infinite alternate !important;
+}
