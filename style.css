@@ -4750,3 +4750,40 @@ body.game-page-active #gamePage.is-crune-layout #miniGameFrame {
     inset 0 0 18px rgba(255,255,255,.13) !important;
   animation:sayUrRainbowBorder 2.2s linear infinite, sayUrRainbowGlow 1.6s ease-in-out infinite alternate !important;
 }
+
+
+/* UR frame: deeper, denser neon rainbow */
+.gemGachaRates > div.gemRarityUR,
+.gemGachaResult.gemRarityUR {
+  border:5px solid transparent !important;
+  background:
+    linear-gradient(135deg,#10051f 0%,#1b082b 48%,#10051f 100%) padding-box,
+    conic-gradient(from var(--say-ur-angle,0deg),
+      #ff002b 0deg,#ff4d00 35deg,#ffb800 70deg,#faff00 105deg,
+      #35ff00 140deg,#00ff9d 175deg,#00eaff 210deg,#005bff 245deg,
+      #6500ff 280deg,#d000ff 315deg,#ff008c 345deg,#ff002b 360deg) border-box !important;
+  box-shadow:
+    0 0 5px #ff003c,
+    0 0 13px #ff3d00,
+    0 0 22px #ffe000,
+    0 0 30px #00ff62,
+    0 0 39px #00cfff,
+    0 0 50px rgba(110,0,255,1),
+    0 0 62px rgba(255,0,150,.75),
+    inset 0 0 20px rgba(255,255,255,.2) !important;
+  filter:saturate(1.9) brightness(1.12) !important;
+  animation:sayUrRainbowBorder 1.8s linear infinite, sayUrRainbowGlow 1.25s ease-in-out infinite alternate !important;
+}
+.gemGachaRates > div.gemRarityUR::before,
+.gemGachaResult.gemRarityUR::before {
+  background:linear-gradient(112deg,
+    transparent 12%,
+    rgba(255,0,45,.34) 25%,
+    rgba(255,170,0,.48) 36%,
+    rgba(190,255,0,.42) 44%,
+    rgba(0,255,100,.42) 51%,
+    rgba(0,210,255,.5) 59%,
+    rgba(85,0,255,.48) 68%,
+    rgba(255,0,170,.4) 78%,
+    transparent 90%) !important;
+}
