@@ -20,7 +20,7 @@
     await window.SayGemWallet.credit(reward);
   }
 
-  const payouts = {"●":1,"◇":2,"◆":5,"BAR":10,"CHERRY":15,"BELL":20,"7":50};
+  const payouts = {"●":10,"◇":20,"◆":50,"BAR":100,"CHERRY":150,"BELL":200,"7":500};
   let lastFrame = performance.now();
 
   function makeRound() {
