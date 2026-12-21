@@ -899,15 +899,18 @@ function toggleCruneChat() {
     if (cruneChatOpen) window.dispatchEvent(new Event("say:crune-chat-open"));
 }
 function switchMiniGame(game) {
-    if (game !== "slot" && game !== "crune") return;
+    if (!["slot", "crune", "pachinko"].includes(game)) return;
     activeMiniGame = game;
     const slotMount = document.getElementById("slotGameMount");
     const frame = document.getElementById("miniGameFrame");
     const cruneChat = document.getElementById("say-crune-chat");
-    const slotTab = document.getElementById("sidebarSlotButton");
-    const cruneTab = document.getElementById("sidebarCruneButton");
+    const tabs = {
+        slot: document.getElementById("sidebarSlotButton"),
+        crune: document.getElementById("sidebarCruneButton"),
+        pachinko: document.getElementById("sidebarPachinkoButton")
+    };
     if (slotMount) slotMount.hidden = game !== "slot";
-    if (frame) frame.hidden = game !== "crune";
+    if (frame) frame.hidden = game === "slot";
     const gamePage = document.getElementById("gamePage");
     if (gamePage) {
         gamePage.classList.toggle("is-crune-layout", game === "crune");
@@ -921,19 +924,14 @@ function switchMiniGame(game) {
         chatToggle.textContent = "チャットを表示";
         chatToggle.setAttribute("aria-pressed", "false");
     }
-    if (frame && game === "crune" && !frame.src.endsWith("pachinko/index.html?embedded=1")) {
-        frame.src = "pachinko/index.html?embedded=1";
-    }
-    if (slotTab) {
-        const active = game === "slot";
-        slotTab.classList.toggle("is-active", active);
-        slotTab.setAttribute("aria-selected", String(active));
-    }
-    if (cruneTab) {
-        const active = game === "crune";
-        cruneTab.classList.toggle("is-active", active);
-        cruneTab.setAttribute("aria-selected", String(active));
-    }
+    const targetSrc = game === "crune" ? "pachinko/index.html?embedded=1" : "lcd-pachinko/index.html?embedded=1";
+    if (frame && game !== "slot" && !frame.src.endsWith(targetSrc)) frame.src = targetSrc;
+    Object.entries(tabs).forEach(([name, tab]) => {
+        if (!tab) return;
+        const active = game === name;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+    });
 }
 
 // =====================
