@@ -65,7 +65,7 @@ async function normalStep(){
 }
 async function rushStep(){
  if(chance(43)){
-  await credit(500);await finish(["偶","偶","偶"],"偶数ぞろい！ 500 Gem獲得。Rushチャレンジへ",true);
+  const even=pick(["2","4","6","8"]);await credit(500);await finish([even,even,even],"偶数ぞろい！ 500 Gem獲得。Rushチャレンジへ",true);
   enterChallenge(false);return;
  }
  if(chance(14)){
