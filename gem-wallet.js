@@ -78,17 +78,16 @@
 
   const JACKPOT_REF = () => window.fs.doc(window.db, "gameState", "jackpot");
   const INITIAL_JACKPOT_HUNDREDTHS = 1000000;
-  const MAX_JACKPOT_HUNDREDTHS = 9999999;
 
   function readJackpotHundredths(data) {
     if (Number.isSafeInteger(data?.balanceHundredths)) {
-      return Math.min(MAX_JACKPOT_HUNDREDTHS, Math.max(INITIAL_JACKPOT_HUNDREDTHS, data.balanceHundredths));
+      return Math.max(INITIAL_JACKPOT_HUNDREDTHS, data.balanceHundredths);
     }
     const legacyBalance = Number(data?.balance);
     const legacyHundredths = Number.isFinite(legacyBalance)
       ? Math.round(legacyBalance * 100)
       : INITIAL_JACKPOT_HUNDREDTHS;
-    return Math.min(MAX_JACKPOT_HUNDREDTHS, Math.max(INITIAL_JACKPOT_HUNDREDTHS, legacyHundredths));
+    return Math.max(INITIAL_JACKPOT_HUNDREDTHS, Math.min(Number.MAX_SAFE_INTEGER, legacyHundredths));
   }
 
   async function contributeJackpot(amount) {
@@ -99,7 +98,8 @@
       const current = snapshot.exists()
         ? readJackpotHundredths(snapshot.data())
         : INITIAL_JACKPOT_HUNDREDTHS;
-      const next = Math.min(MAX_JACKPOT_HUNDREDTHS, current + value);
+      const next = current + value;
+      if (!Number.isSafeInteger(next)) throw new Error("JP残高が数値の上限に達しました。");
       transaction.set(ref, {
         balance: fromHundredths(next),
         balanceHundredths: next
