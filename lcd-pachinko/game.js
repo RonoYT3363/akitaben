@@ -14,10 +14,10 @@ function setMode(next){
  $("mode").textContent=({normal:"通常時",rush:"RUSH",lt:"LT",challenge:"RUSH CHALLENGE"})[mode];
  if($("lcdMode"))$("lcdMode").textContent=({normal:"NORMAL",rush:"RUSH",lt:"LIMIT BREAK",challenge:"CHALLENGE"})[mode];
  if($("modeInfo"))$("modeInfo").textContent=({normal:"NORMAL",rush:"RUSH",lt:"LIMIT BREAK",challenge:"CHALLENGE"})[mode];
- $("roundInfo").textContent=({normal:"通常時・1/199",rush:"Rush・大当たり1/14／偶数転落1/43",lt:"LT・大当たり1/14／転落1/71.8",challenge:"チャレンジ・最大5回転／1回転1/9.9"})[mode];
+ $("roundInfo").textContent=({normal:"通常時・1/1",rush:"Rush・大当たり1/14／偶数転落1/43",lt:"LT・大当たり1/14／転落1/71.8",challenge:"チャレンジ・最大5回転／1回転1/9.9"})[mode];
  $("spin").textContent=mode==="normal"?"START":mode==="challenge"?"CHALLENGE IN PROGRESS":"AUTO PLAY";
  $("spin").disabled=mode!=="normal"||busy;
- $("challengeInfo").textContent=mode==="challenge"?"残り "+challengeLeft+" 回転":({normal:"通常時：大当たり確率 1/199",rush:"偶数揃いでチャレンジへ",lt:"3・7・Sで大当たり",challenge:"5回転以内の当たりで成功"})[mode];
+ $("challengeInfo").textContent=mode==="challenge"?"残り "+challengeLeft+" 回転":({normal:"通常時：大当たり確率 1/1",rush:"偶数揃いでチャレンジへ",lt:"3・7・Sで大当たり",challenge:"5回転以内の当たりで成功"})[mode];
  if($("attemptInfo"))$("attemptInfo").textContent=mode==="challenge"?challengeLeft+" SPINS":"—";
 }
 async function credit(amount){
@@ -57,7 +57,7 @@ async function challengeStep(){
  $("history").textContent="5回転すべてハズレ。通常時へ戻りました。";$("spin").disabled=false;
 }
 async function normalStep(){
- if(chance(199)){
+ if(chance(1)){
   const symbol=pick(allSymbols);await credit(reward[symbol]);
   await finish([symbol,symbol,symbol],symbol+"揃い！ "+reward[symbol].toLocaleString("ja-JP")+" Gem獲得",true);
   if(symbol==="3"||symbol==="7"){setMode("rush");$("history").textContent="3・7揃いからRush直行。自動回転を開始します。";startAuto();}
