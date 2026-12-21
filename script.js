@@ -663,7 +663,7 @@ function renderProfile() {
                 <b>名前:</b> <span style="margin-left: 6px;">${currentUser.nickname}</span> ${badgeHtml}
             </p>
             <p style="font-size: 16px; margin: 8px 0;"><b>所持Gem:</b> <span id="profileGemBalance">${Number(currentUser.gem || 0).toLocaleString("ja-JP")} Gem</span></p>
-            <section class="profileItemInventory"><h3>所持アイテム</h3><div id="profileShopInventory" class="profileShopInventory"><p>読み込み中...</p></div><p class="profileInventoryNotice">注意事項：金銭的な利益を目的とする内容、または法令に抵触するおそれのある命令・質問は禁止されています。</p></section>
+            <section class="profileItemInventory"><h3>所持アイテム</h3><div id="profileShopInventory" class="profileShopInventory"><p>読み込み中...</p></div><p class="profileInventoryNotice">注意事項：金銭的な利益を目的とする内容、または法令に抵触するおそれのある命令・質問は禁止されています。また、命令券を使用する場合は、関係者全員の同意が必要です。同意が得られていない場合、命令は実行できません。</p></section>
             <p style="font-size: 16px; margin: 8px 0;"><b>権限:</b> ${currentUser.role || "user"}</p>
             <button id="logoutBtn" style="background-color: #ff4d4d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; transition: background-color 0.2s;">
                 ログアウト
