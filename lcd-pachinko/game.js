@@ -41,7 +41,10 @@ async function challengeStep(){
   const symbol=pick(recoveryChallenge?["3","7","S"]:allSymbols);
   await credit(reward[symbol]);
   await finish([symbol,symbol,symbol],symbol+"揃い！ "+reward[symbol].toLocaleString("ja-JP")+" Gem獲得。"+(recoveryChallenge?"LT復帰！":"3・7・SのためLT昇格！"),true);
-  setMode("lt");$("history").textContent="チャレンジ成功。LTへ移行しました。";startAuto();return;
+  const promote=recoveryChallenge||["3","7","S"].includes(symbol);
+  setMode(promote?"lt":"rush");
+  $("history").textContent=promote?"チャレンジ成功。LTへ移行しました。":"チャレンジ成功。Rushへ復帰しました。";
+  startAuto();return;
  }
  const miss=pick(allSymbols);await finish([miss,pick(allSymbols),pick(allSymbols)],"はずれ。残り "+challengeLeft+" 回");
  if(challengeLeft>0){startAuto();return;}
