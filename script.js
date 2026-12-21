@@ -950,7 +950,7 @@ function toggleGameSubmenu() {
 
 function openMiniGame(game) {
     if (!currentUser?.docId) { alert("ゲームをプレイするにはログインしてください。"); showPage("accountPage"); return; }
-    if (game !== "slot" && game !== "crune") return;
+    if (!["slot", "crune", "pachinko"].includes(game)) return;
     const submenu = document.getElementById("gameSubmenu");
     const toggle = document.getElementById("gameMenuToggle");
     if (submenu) submenu.hidden = false;
