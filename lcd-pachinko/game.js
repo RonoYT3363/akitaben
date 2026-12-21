@@ -1,7 +1,8 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
-const reels=[$("left"),$("right"),$("center")];
+const reels=[$("left"),$("center"),$("right")];
+const stopOrder=[0,2,1];
 const allSymbols=["1","2","3","4","5","6","7","8","9","S"];
 let mode="normal",busy=false,challengeLeft=0,recoveryChallenge=false,autoTimer=null;
 const reward={"1":1500,"2":500,"3":4500,"4":500,"5":1500,"6":500,"7":4500,"8":500,"9":1500,"S":7500};
@@ -11,10 +12,13 @@ const chance=d=>Math.random()<1/d;
 function setMode(next){
  mode=next;
  $("mode").textContent=({normal:"通常時",rush:"RUSH",lt:"LT",challenge:"RUSH CHALLENGE"})[mode];
+ if($("lcdMode"))$("lcdMode").textContent=({normal:"NORMAL",rush:"RUSH",lt:"LIMIT BREAK",challenge:"CHALLENGE"})[mode];
+ if($("modeInfo"))$("modeInfo").textContent=({normal:"NORMAL",rush:"RUSH",lt:"LIMIT BREAK",challenge:"CHALLENGE"})[mode];
  $("roundInfo").textContent=({normal:"通常時・1/199",rush:"Rush・大当たり1/14／偶数転落1/43",lt:"LT・大当たり1/14／転落1/71.8",challenge:"チャレンジ・最大5回転／1回転1/9.9"})[mode];
- $("spin").textContent=mode==="normal"?"START":mode==="challenge"?"チャレンジ中…":"自動回転中";
+ $("spin").textContent=mode==="normal"?"START":mode==="challenge"?"CHALLENGE IN PROGRESS":"AUTO PLAY";
  $("spin").disabled=mode!=="normal"||busy;
- $("challengeInfo").textContent=mode==="challenge"?"残り "+challengeLeft+" 回":"";
+ $("challengeInfo").textContent=mode==="challenge"?"残り "+challengeLeft+" 回転":({normal:"通常時：大当たり確率 1/199",rush:"偶数揃いでチャレンジへ",lt:"3・7・Sで大当たり",challenge:"5回転以内の当たりで成功"})[mode];
+ if($("attemptInfo"))$("attemptInfo").textContent=mode==="challenge"?challengeLeft+" SPINS":"—";
 }
 async function credit(amount){
  if(!amount)return;
@@ -22,12 +26,13 @@ async function credit(amount){
  await parent.SayGemWallet.credit(amount);
 }
 async function stopReels(symbols){
- busy=true;$("spin").disabled=true;
- for(let i=0;i<3;i++){const el=reels[i];el.classList.add("stopping");await sleep(260);el.textContent=symbols[i];el.classList.remove("stopping");}
+ busy=true;$("spin").disabled=true;reels.forEach(el=>el.classList.add("spinning"));
+ await sleep(450);
+ for(const index of stopOrder){const el=reels[index];el.classList.remove("spinning");el.classList.add("stopping");await sleep(340);el.textContent=symbols[index];el.classList.remove("stopping");}
  busy=false;
 }
 async function finish(symbols,message,hit=false){
- await stopReels(symbols);reels.forEach(el=>el.classList.toggle("hit",hit));$("status").textContent=message;
+ await stopReels(symbols);reels.forEach(el=>el.classList.toggle("hit",hit));$("status").textContent=message;if($("resultInfo"))$("resultInfo").textContent=hit?"HIT":"MISS";
 }
 function startAuto(){clearTimeout(autoTimer);autoTimer=setTimeout(autoStep,1050);}
 function enterChallenge(recovery){
